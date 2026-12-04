@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>AdapterContractTests</RootNamespace>
+    <AssemblyName>AdapterContractTests</AssemblyName>
+    <!-- Deterministic, offline regression tests for the REFINE-01 adapter contracts.
+         Mocked envelopes are used ONLY here, as unit-test fixtures; they are never
+         capability evidence (see research/refinement-01/ADAPTER-CONTRACTS.md). -->
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\ExperimentalAdapters\ExperimentalAdapters.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,58 @@
+{
+  "experiment": "r17-offline-cache-reverify",
+  "browser": "Chrome/158.0.8127.88",
+  "url": "http://127.0.0.1:8321/refinement/harness/runner.html?exp=r17-offline",
+  "prime": {
+    "phase": "prime",
+    "env": {
+      "at": "2026-12-04T12:09:39.291Z",
+      "url": "http://127.0.0.1:8321/refinement/harness/runner.html?exp=r17-offline",
+      "origin": "http://127.0.0.1:8321",
+      "secureContext": true,
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "language": "en-GB",
+      "hardwareConcurrency": 18,
+      "deviceMemoryGB": 16,
+      "platform": "Win32",
+      "webAssembly": true,
+      "sharedArrayBuffer": false,
+      "crossOriginIsolated": false,
+      "indexedDB": true,
+      "caches": true,
+      "opfs": true,
+      "cdpBrowser": null
+    },
+    "allowRemote": true,
+    "boot": {
+      "bootMs": 151.5,
+      "loadMs": 74.8,
+      "loadRc": 0
+    },
+    "sources": {
+      "js": "/artifacts/wasm-4.1.4/cactus.js",
+      "wasm": "/artifacts/wasm-4.1.4/cactus.wasm",
+      "model": "/artifacts/model/needle3.cact"
+    },
+    "verified": {
+      "js": "707341e44776ab0eb8dfc8f6a579ed5ac41e2ffc6419a18012f61619a6dfc70c",
+      "wasm": "fae56a5aae883224e8b196d2bc2fcd6ba1db5347ed2fcfd733f545775c7d3be0",
+      "model": "c9d915eca282ed42d1a09b143b592adb4cc6744ffe2d294adf5cfc5548170c38"
+    },
+    "session": {
+      "ok": true,
+      "rc": 1109,
+      "ms": 17630.4
+    },
+    "completion": {
+      "ok": true,
+      "rc": 39,
+      "ms": 1269.4,
+      "conf": 0.8974,
+      "rawHead": "{\"type\":\"call\",\"success\":true,\"error\":null,\"error_code\":null,\"reason\":null,\"function_calls\":[{\"name\":\"cancel_reservation\",\"arguments\":{\"reservation_id\":\"ABC-123\"}}],\"suppressed_calls\":[],\"reasoning\":\""
+    }
+  },
+  "offline": {
+    "phase": "offline",
+    "error": "Error: Artifact verification failed for /artifacts/wasm-4.1.4/cactus.js: cache:/artifacts/wasm-4.1.4/cactus.js: no entry; /artifacts/wasm-4.1.4/cactus.js: Failed to fetch\n    at fetchVerifiedArtifact (http://127.0.0.1:8321/harness/lib/pins.js:99:9)\n    at async NeedleWasmEngine.initialize (http://127.0.0.1:8321/harness/lib/needle-wasm.js:131:22)\n    at async makeEngineAndRun (http://127.0.0.1:8321/refinement/harness/exp/r17-offline.js:15:16)\n    at async Object.offlinePhase (http://127.0.0.1:8321/refinement/harness/exp/r17-offline.js:47:42)"
+  }
+}

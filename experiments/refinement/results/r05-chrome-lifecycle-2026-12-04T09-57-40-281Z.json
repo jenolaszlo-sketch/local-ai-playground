@@ -1,0 +1,321 @@
+{
+  "experiment": "r05-chrome-lifecycle",
+  "url": "http://127.0.0.1:8321/refinement/harness/runner.html?exp=r05-chrome-lifecycle",
+  "browser": "Chrome/158.0.8127.88",
+  "finished": true,
+  "result": {
+    "experiment": "r05-chrome-lifecycle",
+    "env": {
+      "at": "2026-12-04T09:55:54.121Z",
+      "url": "http://127.0.0.1:8321/refinement/harness/runner.html?exp=r05-chrome-lifecycle",
+      "origin": "http://127.0.0.1:8321",
+      "secureContext": true,
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "language": "en-GB",
+      "hardwareConcurrency": 18,
+      "deviceMemoryGB": 16,
+      "platform": "Win32",
+      "webAssembly": true,
+      "sharedArrayBuffer": false,
+      "crossOriginIsolated": false,
+      "indexedDB": true,
+      "caches": true,
+      "opfs": true,
+      "cdpBrowser": null
+    },
+    "surface": {
+      "present": true,
+      "availability": "available",
+      "staticMembers": [
+        "length",
+        "name",
+        "prototype",
+        "availability",
+        "create"
+      ],
+      "prototypeMembers": [
+        "contextUsage",
+        "contextWindow",
+        "oncontextoverflow",
+        "append",
+        "clone",
+        "destroy",
+        "measureContextUsage",
+        "prompt",
+        "promptStreaming",
+        "constructor"
+      ],
+      "sessionMembers": [
+        "contextUsage",
+        "contextWindow",
+        "oncontextoverflow",
+        "append",
+        "clone",
+        "destroy",
+        "measureContextUsage",
+        "prompt",
+        "promptStreaming",
+        "constructor"
+      ],
+      "params": null
+    },
+    "createMs": 6491.8,
+    "appendGrowth": [
+      {
+        "i": 0,
+        "appendError": null,
+        "contextUsage": 2106,
+        "contextWindow": 9216,
+        "overflowEvents": 0
+      },
+      {
+        "i": 1,
+        "appendError": null,
+        "contextUsage": 4212,
+        "contextWindow": 9216,
+        "overflowEvents": 0
+      },
+      {
+        "i": 2,
+        "appendError": null,
+        "contextUsage": 6318,
+        "contextWindow": 9216,
+        "overflowEvents": 0
+      },
+      {
+        "i": 3,
+        "appendError": null,
+        "contextUsage": 8424,
+        "contextWindow": 9216,
+        "overflowEvents": 0
+      },
+      {
+        "i": 4,
+        "appendError": null,
+        "contextUsage": 8424,
+        "contextWindow": 9216,
+        "overflowEvents": 1
+      }
+    ],
+    "overflowEvents": [
+      {
+        "at": "2026-12-04T09:56:27.403Z",
+        "usage": 8424
+      }
+    ],
+    "measureOversized": {
+      "ok": true,
+      "usage": 420006
+    },
+    "promptAfterGrowth": {
+      "ok": true,
+      "error": null,
+      "ms": 474.3,
+      "text": "ok",
+      "context": {
+        "contextUsage": 8439,
+        "contextWindow": 9216,
+        "hasMeasureContextUsage": true,
+        "hasAppend": true,
+        "hasOnContextOverflow": true
+      }
+    },
+    "clone": {
+      "ok": true,
+      "cloneContext": {
+        "contextUsage": 8439,
+        "contextWindow": 9216,
+        "hasMeasureContextUsage": true,
+        "hasAppend": true,
+        "hasOnContextOverflow": true
+      },
+      "prompt": {
+        "ok": true,
+        "error": null,
+        "text": "ok"
+      }
+    },
+    "useAfterDestroy": {
+      "ok": false,
+      "error": "InvalidStateError: Failed to execute 'prompt' on 'LanguageModel': The model execution session has been destroyed."
+    },
+    "destroyTwice": {
+      "ok": true
+    },
+    "kError": {
+      "createError": null,
+      "runs": [
+        {
+          "i": 0,
+          "id": "w-single",
+          "ok": true,
+          "error": null,
+          "ms": 2964.5,
+          "len": 56
+        },
+        {
+          "i": 1,
+          "id": "w-multi",
+          "ok": true,
+          "error": null,
+          "ms": 3089.4,
+          "len": 66
+        },
+        {
+          "i": 2,
+          "id": "w-alias-unit",
+          "ok": true,
+          "error": null,
+          "ms": 2626.9,
+          "len": 59
+        },
+        {
+          "i": 3,
+          "id": "w-iso",
+          "ok": true,
+          "error": null,
+          "ms": 2825.2,
+          "len": 61
+        },
+        {
+          "i": 4,
+          "id": "w-negation",
+          "ok": true,
+          "error": null,
+          "ms": 2868.2,
+          "len": 61
+        },
+        {
+          "i": 5,
+          "id": "w-borders",
+          "ok": true,
+          "error": null,
+          "ms": 3128.8,
+          "len": 66
+        },
+        {
+          "i": 6,
+          "id": "w-abstain",
+          "ok": true,
+          "error": null,
+          "ms": 3739.3,
+          "len": 120
+        },
+        {
+          "i": 7,
+          "id": "w-ambiguous",
+          "ok": true,
+          "error": null,
+          "ms": 3266.5,
+          "len": 97
+        },
+        {
+          "i": 8,
+          "id": "w-missing",
+          "ok": true,
+          "error": null,
+          "ms": 3792.6,
+          "len": 129
+        },
+        {
+          "i": 9,
+          "id": "w-contradiction",
+          "ok": true,
+          "error": null,
+          "ms": 2659.2,
+          "len": 59
+        },
+        {
+          "i": 10,
+          "id": "t-hotel",
+          "ok": true,
+          "error": null,
+          "ms": 3743.5,
+          "len": 120
+        },
+        {
+          "i": 11,
+          "id": "t-knowledge",
+          "ok": true,
+          "error": null,
+          "ms": 3705.3,
+          "len": 120
+        },
+        {
+          "i": 12,
+          "id": "t-hotel-missing",
+          "ok": true,
+          "error": null,
+          "ms": 3657.3,
+          "len": 120
+        },
+        {
+          "i": 13,
+          "id": "t-cancel-hesitant",
+          "ok": true,
+          "error": null,
+          "ms": 3719.1,
+          "len": 120
+        },
+        {
+          "i": 14,
+          "id": "t-currency",
+          "ok": true,
+          "error": null,
+          "ms": 3700.9,
+          "len": 120
+        },
+        {
+          "i": 15,
+          "id": "t-flights",
+          "ok": true,
+          "error": null,
+          "ms": 4481.8,
+          "len": 133
+        },
+        {
+          "i": 16,
+          "id": "t-weather-tool",
+          "ok": true,
+          "error": null,
+          "ms": 3358.1,
+          "len": 88
+        },
+        {
+          "i": 17,
+          "id": "x-invoice",
+          "ok": true,
+          "error": null,
+          "ms": 3951,
+          "len": 120
+        },
+        {
+          "i": 18,
+          "id": "x-travel",
+          "ok": true,
+          "error": null,
+          "ms": 4515.9,
+          "len": 133
+        },
+        {
+          "i": 19,
+          "id": "w-single",
+          "ok": true,
+          "error": null,
+          "ms": 3300,
+          "len": 87
+        }
+      ],
+      "kErrorUnknownSeen": false,
+      "recovery": null,
+      "finalContext": {
+        "contextUsage": 3497,
+        "contextWindow": 9216,
+        "hasMeasureContextUsage": true,
+        "hasAppend": true,
+        "hasOnContextOverflow": true
+      }
+    }
+  },
+  "error": null
+}

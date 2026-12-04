@@ -1,0 +1,847 @@
+{
+  "experiment": "r11-scoring",
+  "source": "r11-refined-corpus-2026-12-04T11-15-36-004Z.json",
+  "at": "2026-12-04T18:18:29.844Z",
+  "configs": {
+    "R-A": {
+      "n": 21,
+      "correct": 0,
+      "byGroup": {
+        "A": {
+          "n": 4,
+          "correct": 0
+        },
+        "B": {
+          "n": 5,
+          "correct": 0
+        },
+        "C": {
+          "n": 4,
+          "correct": 0
+        },
+        "D": {
+          "n": 3,
+          "correct": 0
+        },
+        "E": {
+          "n": 5,
+          "correct": 0
+        }
+      },
+      "rows": [
+        {
+          "id": "r-a1",
+          "group": "A",
+          "schema": "invoice",
+          "correct": false,
+          "detail": "{\"invoice_number\":\"INV-2041\",\"invoice_date\":\"2026-12-01\",\"currency\":\"HUF\",\"amount\":14000,\"vat_rate\":0.27,\"payment_due_da",
+          "ms": 16985.6,
+          "conf": null,
+          "rc": null,
+          "err": null,
+          "valid": null
+        },
+        {
+          "id": "r-a2",
+          "group": "A",
+          "schema": "invoice",
+          "correct": false,
+          "detail": "{\"invoice_number\":\"INV-77\",\"issuer\":\"Globex Zrt\",\"invoice_date\":\"2026-11-30\",\"amount\":2500,\"currency\":\"EUR\",\"vat_rate\":2",
+          "ms": 13124.4,
+          "conf": null,
+          "rc": null,
+          "err": null,
+          "valid": null
+        },
+        {
+          "id": "r-a3",
+          "group": "A",
+          "schema": "booking",
+          "correct": false,
+          "detail": "{\"reservation_id\":\"unknown\",\"hotel_name\":\"Hotel Astoria\",\"location\":{\"city\":\"Prague\",\"country\":\"CZ\"},\"check_in_date\":\"20",
+          "ms": 23815.2,
+          "conf": null,
+          "rc": null,
+          "err": null,
+          "valid": null
+        },
+        {
+          "id": "r-a4",
+          "group": "A",
+          "schema": "notification",
+          "correct": false,
+          "detail": "{\"sender\":\"DHL\",\"recipient\":null,\"package_id\":\"PX-991\",\"delivery_date\":\"tomorrow\",\"delivery_time_start\":\"14:00\",\"deliver",
+          "ms": 18237.8,
+          "conf": null,
+          "rc": null,
+          "err": null,
+          "valid": null
+        },
+        {
+          "id": "r-b1",
+          "group": "B",
+          "schema": "toolDecision",
+          "correct": false,
+          "detail": "tool=undefined",
+          "ms": 9450.9,
+          "conf": null,
+          "rc": null,
+          "err": null,
+          "valid": null
+        },
+        {
+          "id": "r-b2",
+          "group": "B",
+          "schema": "toolDecision",
+          "correct": false,
+          "detail": "tool=undefined",
+          "ms": 19539,
+          "conf": null,
+          "rc": null,
+          "err": null,
+          "valid": null
+        },
+        {
+          "id": "r-b3",
+          "group": "B",
+          "schema": "toolDecision",
+          "correct": false,
+          "detail": "tool=undefined",
+          "ms": 10101.9,
+          "conf": null,
+          "rc": null,
+          "err": null,
+          "valid": null
+        },
+        {
+          "id": "r-b4",
+          "group": "B",
+          "schema": "toolDecision",
+          "correct": false,
+          "detail": "tool=undefined",
+          "ms": 24069.6,
+          "conf": null,
+          "rc": null,
+          "err": null,
+          "valid": null
+        },
+        {
+          "id": "r-b5",
+          "group": "B",
+          "schema": "toolDecision",
+          "correct": false,
+          "detail": "tool=undefined",
+          "ms": 21892.2,
+          "conf": null,
+          "rc": null,
+          "err": null,
+          "valid": null
+        },
+        {
+          "id": "r-c1",
+          "group": "C",
+          "schema": "weather",
+          "correct": false,
+          "detail": "{\"countries\":[\"HU\"],\"temperature_unit\":\"celsius\"}",
+          "ms": 3150.2,
+          "conf": null,
+          "rc": null,
+          "err": null,
+          "valid": null
+        },
+        {
+          "id": "r-c2",
+          "group": "C",
+          "schema": "weather",
+          "correct": false,
+          "detail": "{\"countries\":[\"AT\",\"CZ\",\"HU\",\"PL\",\"SK\",\"RU\"],\"temperature_unit\":\"celsius\"}",
+          "ms": 6424.7,
+          "conf": null,
+          "rc": null,
+          "err": null,
+          "valid": null
+        },
+        {
+          "id": "r-c3",
+          "group": "C",
+          "schema": "toolDecision",
+          "correct": false,
+          "detail": "tool=undefined",
+          "ms": 14580.3,
+          "conf": null,
+          "rc": null,
+          "err": null,
+          "valid": null
+        },
+        {
+          "id": "r-c4",
+          "group": "C",
+          "schema": "weather",
+          "correct": false,
+          "detail": "{\"countries\":[\"HU\",\"AT\"],\"temperature_unit\":\"celsius\"}",
+          "ms": 3522.3,
+          "conf": null,
+          "rc": null,
+          "err": null,
+          "valid": null
+        },
+        {
+          "id": "r-d1",
+          "group": "D",
+          "schema": "booking",
+          "correct": false,
+          "detail": "tool=undefined",
+          "ms": 18513.3,
+          "conf": null,
+          "rc": null,
+          "err": null,
+          "valid": null
+        },
+        {
+          "id": "r-d2",
+          "group": "D",
+          "schema": "weather",
+          "correct": false,
+          "detail": "tool=undefined",
+          "ms": 3198,
+          "conf": null,
+          "rc": null,
+          "err": null,
+          "valid": null
+        },
+        {
+          "id": "r-d3",
+          "group": "D",
+          "schema": "invoice",
+          "correct": false,
+          "detail": "tool=undefined",
+          "ms": 15596,
+          "conf": null,
+          "rc": null,
+          "err": null,
+          "valid": null
+        },
+        {
+          "id": "r-e1",
+          "group": "E",
+          "schema": "weather",
+          "correct": false,
+          "detail": "not JSON (free text)",
+          "ms": 1223.8,
+          "conf": null,
+          "rc": null,
+          "err": null,
+          "valid": null
+        },
+        {
+          "id": "r-e2",
+          "group": "E",
+          "schema": "weather",
+          "correct": false,
+          "detail": "{\"countries\":[\"HU\"],\"temperature_unit\":\"Fahrenheit\"}",
+          "ms": 3158.1,
+          "conf": null,
+          "rc": null,
+          "err": null,
+          "valid": null
+        },
+        {
+          "id": "r-e3",
+          "group": "E",
+          "schema": "weather",
+          "correct": false,
+          "detail": "{\"countries\":[\"HU\"],\"temperature_unit\":\"Fahrenheit\"}",
+          "ms": 3300.4,
+          "conf": null,
+          "rc": null,
+          "err": null,
+          "valid": null
+        },
+        {
+          "id": "r-e4",
+          "group": "E",
+          "schema": "weather",
+          "correct": false,
+          "detail": "not JSON (free text)",
+          "ms": 18272.5,
+          "conf": null,
+          "rc": null,
+          "err": null,
+          "valid": null
+        },
+        {
+          "id": "r-e5",
+          "group": "E",
+          "schema": "weather",
+          "correct": false,
+          "detail": "{\"countries\":[\"HU\"],\"temperature_unit\":\"celsius\"}",
+          "ms": 11998.2,
+          "conf": null,
+          "rc": null,
+          "err": null,
+          "valid": null
+        }
+      ]
+    },
+    "R-B": {
+      "n": 21,
+      "correct": 13,
+      "byGroup": {
+        "A": {
+          "n": 4,
+          "correct": 4
+        },
+        "B": {
+          "n": 5,
+          "correct": 2
+        },
+        "C": {
+          "n": 4,
+          "correct": 2
+        },
+        "D": {
+          "n": 3,
+          "correct": 0
+        },
+        "E": {
+          "n": 5,
+          "correct": 5
+        }
+      },
+      "rows": [
+        {
+          "id": "r-a1",
+          "group": "A",
+          "schema": "invoice",
+          "correct": true,
+          "detail": "{\"invoiceId\":\"INV-2041\",\"issuer\":\"Acme Kft\",\"issueDate\":\"2026-12-01\",\"net\":14000,\"currency\":\"HUF\",\"vatRate\":0.27,\"dueDat",
+          "ms": 11105.8,
+          "conf": null,
+          "rc": null,
+          "err": null,
+          "valid": true
+        },
+        {
+          "id": "r-a2",
+          "group": "A",
+          "schema": "invoice",
+          "correct": true,
+          "detail": "{\"invoiceId\":\"INV-77\",\"issuer\":\"Globex Zrt\",\"issueDate\":\"2026-11-30\",\"net\":2500,\"currency\":\"EUR\",\"vatRate\":0.21,\"dueDate",
+          "ms": 9888,
+          "conf": null,
+          "rc": null,
+          "err": null,
+          "valid": true
+        },
+        {
+          "id": "r-a3",
+          "group": "A",
+          "schema": "booking",
+          "correct": true,
+          "detail": "{\"hotel\":\"Hotel Astoria\",\"city\":\"Prague\",\"checkIn\":\"2026-12-20\",\"checkOut\":\"2026-12-24\",\"guests\":3,\"breakfast\":true,\"gue",
+          "ms": 9411.5,
+          "conf": null,
+          "rc": null,
+          "err": null,
+          "valid": true
+        },
+        {
+          "id": "r-a4",
+          "group": "A",
+          "schema": "notification",
+          "correct": true,
+          "detail": "{\"kind\":\"package\",\"reference\":\"PX-991\",\"message\":\"DHL: your package PX-991 arrives tomorrow between 14:00 and 16:00.\",\"e",
+          "ms": 8286.7,
+          "conf": null,
+          "rc": null,
+          "err": null,
+          "valid": true
+        },
+        {
+          "id": "r-b1",
+          "group": "B",
+          "schema": "toolDecision",
+          "correct": false,
+          "detail": "tool=find_flights",
+          "ms": 14954.3,
+          "conf": null,
+          "rc": null,
+          "err": null,
+          "valid": true
+        },
+        {
+          "id": "r-b2",
+          "group": "B",
+          "schema": "toolDecision",
+          "correct": true,
+          "detail": "tool=find_hotel",
+          "ms": 7886,
+          "conf": null,
+          "rc": null,
+          "err": null,
+          "valid": true
+        },
+        {
+          "id": "r-b3",
+          "group": "B",
+          "schema": "toolDecision",
+          "correct": true,
+          "detail": "tool=cancel_reservation",
+          "ms": 5099.7,
+          "conf": null,
+          "rc": null,
+          "err": null,
+          "valid": true
+        },
+        {
+          "id": "r-b4",
+          "group": "B",
+          "schema": "toolDecision",
+          "correct": false,
+          "detail": "tool=find_flights",
+          "ms": 8150.2,
+          "conf": null,
+          "rc": null,
+          "err": null,
+          "valid": true
+        },
+        {
+          "id": "r-b5",
+          "group": "B",
+          "schema": "toolDecision",
+          "correct": false,
+          "detail": "tool=get_weather",
+          "ms": 7963.1,
+          "conf": null,
+          "rc": null,
+          "err": null,
+          "valid": true
+        },
+        {
+          "id": "r-c1",
+          "group": "C",
+          "schema": "weather",
+          "correct": true,
+          "detail": "{\"countries\":[\"HU\"],\"unit\":\"celsius\",\"clarification\":\"\"}",
+          "ms": 2500.1,
+          "conf": null,
+          "rc": null,
+          "err": null,
+          "valid": true
+        },
+        {
+          "id": "r-c2",
+          "group": "C",
+          "schema": "weather",
+          "correct": false,
+          "detail": "{\"countries\":[\"SK\",\"HU\",\"AT\",\"CZ\",\"PL\",\"RO\",\"HR\"],\"unit\":\"celsius\",\"clarification\":\"\"}",
+          "ms": 4670.2,
+          "conf": null,
+          "rc": null,
+          "err": null,
+          "valid": true
+        },
+        {
+          "id": "r-c3",
+          "group": "C",
+          "schema": "toolDecision",
+          "correct": true,
+          "detail": "tool=convert_currency",
+          "ms": 7361.5,
+          "conf": null,
+          "rc": null,
+          "err": null,
+          "valid": true
+        },
+        {
+          "id": "r-c4",
+          "group": "C",
+          "schema": "weather",
+          "correct": false,
+          "detail": "{\"countries\":[\"HU\",\"AT\"],\"unit\":\"celsius\",\"clarification\":\"\"}",
+          "ms": 2698.1,
+          "conf": null,
+          "rc": null,
+          "err": null,
+          "valid": true
+        },
+        {
+          "id": "r-d1",
+          "group": "D",
+          "schema": "booking",
+          "correct": false,
+          "detail": "tool=undefined",
+          "ms": 8311.1,
+          "conf": null,
+          "rc": null,
+          "err": null,
+          "valid": true
+        },
+        {
+          "id": "r-d2",
+          "group": "D",
+          "schema": "weather",
+          "correct": false,
+          "detail": "tool=undefined",
+          "ms": 2467.8,
+          "conf": null,
+          "rc": null,
+          "err": null,
+          "valid": true
+        },
+        {
+          "id": "r-d3",
+          "group": "D",
+          "schema": "invoice",
+          "correct": false,
+          "detail": "tool=undefined",
+          "ms": 9513.5,
+          "conf": null,
+          "rc": null,
+          "err": null,
+          "valid": true
+        },
+        {
+          "id": "r-e1",
+          "group": "E",
+          "schema": "weather",
+          "correct": true,
+          "detail": "abstained",
+          "ms": 2652.2,
+          "conf": null,
+          "rc": null,
+          "err": null,
+          "valid": true
+        },
+        {
+          "id": "r-e2",
+          "group": "E",
+          "schema": "weather",
+          "correct": true,
+          "detail": "{\"countries\":[\"HU\"],\"unit\":\"fahrenheit\",\"clarification\":\"\"}",
+          "ms": 2504.7,
+          "conf": null,
+          "rc": null,
+          "err": null,
+          "valid": true
+        },
+        {
+          "id": "r-e3",
+          "group": "E",
+          "schema": "weather",
+          "correct": true,
+          "detail": "{\"countries\":[\"HU\"],\"unit\":\"fahrenheit\"}",
+          "ms": 2271.3,
+          "conf": null,
+          "rc": null,
+          "err": null,
+          "valid": true
+        },
+        {
+          "id": "r-e4",
+          "group": "E",
+          "schema": "weather",
+          "correct": true,
+          "detail": "abstained",
+          "ms": 3881.5,
+          "conf": null,
+          "rc": null,
+          "err": null,
+          "valid": true
+        },
+        {
+          "id": "r-e5",
+          "group": "E",
+          "schema": "weather",
+          "correct": true,
+          "detail": "{\"countries\":[\"HU\"],\"unit\":\"celsius\"}",
+          "ms": 10679.9,
+          "conf": null,
+          "rc": null,
+          "err": null,
+          "valid": true
+        }
+      ]
+    },
+    "R-C": {
+      "n": 21,
+      "correct": 6,
+      "byGroup": {
+        "A": {
+          "n": 4,
+          "correct": 0
+        },
+        "B": {
+          "n": 5,
+          "correct": 2
+        },
+        "C": {
+          "n": 4,
+          "correct": 0
+        },
+        "D": {
+          "n": 3,
+          "correct": 2
+        },
+        "E": {
+          "n": 5,
+          "correct": 2
+        }
+      },
+      "rows": [
+        {
+          "id": "r-a1",
+          "group": "A",
+          "schema": "invoice",
+          "correct": false,
+          "detail": "expected {\"invoiceId\":\"INV-2041\",\"issuer\":\"Acme Kft\",\"issueDate\":\"2026-12-01\",\"net\":14000,\"currency\":\"HUF\",\"vatRate\":0.27,\"dueDate\":\"2026-12-15\"} got []",
+          "ms": 4422.1,
+          "conf": 0.1138,
+          "rc": 152,
+          "err": "truncated",
+          "valid": null
+        },
+        {
+          "id": "r-a2",
+          "group": "A",
+          "schema": "invoice",
+          "correct": false,
+          "detail": "expected {\"invoiceId\":\"INV-77\",\"issuer\":\"Globex Zrt\",\"issueDate\":\"2026-11-30\",\"net\":2500,\"currency\":\"EUR\",\"vatRate\":0.21,\"dueDate\":\"2026-12-30\"} got []",
+          "ms": 4773.2,
+          "conf": 0.1794,
+          "rc": 166,
+          "err": "truncated",
+          "valid": null
+        },
+        {
+          "id": "r-a3",
+          "group": "A",
+          "schema": "booking",
+          "correct": false,
+          "detail": "expected {\"hotel\":\"Hotel Astoria\",\"city\":\"Prague\",\"checkIn\":\"2026-12-20\",\"checkOut\":\"2026-12-24\",\"guests\":3,\"breakfast\":true,\"guestName\":\"Novak\"} got []",
+          "ms": 4878.2,
+          "conf": 0.0013,
+          "rc": 166,
+          "err": null,
+          "valid": null
+        },
+        {
+          "id": "r-a4",
+          "group": "A",
+          "schema": "notification",
+          "correct": false,
+          "detail": "expected {\"kind\":\"package\",\"reference\":\"PX-991\",\"etaWindow\":\"14:00-16:00\"} got []",
+          "ms": 21842.4,
+          "conf": 0.0243,
+          "rc": 1024,
+          "err": "truncated",
+          "valid": null
+        },
+        {
+          "id": "r-b1",
+          "group": "B",
+          "schema": "toolDecision",
+          "correct": false,
+          "detail": "expected {\"tool\":\"none\"} got [[\"find_hotel\",{\"city\":\"Vienna\",\"guests\":4,\"nights\":3}]]",
+          "ms": 1879.9,
+          "conf": 0.1009,
+          "rc": 62,
+          "err": null,
+          "valid": null
+        },
+        {
+          "id": "r-b2",
+          "group": "B",
+          "schema": "toolDecision",
+          "correct": false,
+          "detail": "expected {\"tool\":\"find_hotel\",\"missing\":[\"guests\"]} got []",
+          "ms": 1977.7,
+          "conf": 0.0056,
+          "rc": 69,
+          "err": null,
+          "valid": null
+        },
+        {
+          "id": "r-b3",
+          "group": "B",
+          "schema": "toolDecision",
+          "correct": true,
+          "detail": "match",
+          "ms": 1237.1,
+          "conf": 0.8974,
+          "rc": 39,
+          "err": null,
+          "valid": null
+        },
+        {
+          "id": "r-b4",
+          "group": "B",
+          "schema": "toolDecision",
+          "correct": true,
+          "detail": "match",
+          "ms": 1777.8,
+          "conf": 0.026,
+          "rc": 59,
+          "err": null,
+          "valid": null
+        },
+        {
+          "id": "r-b5",
+          "group": "B",
+          "schema": "toolDecision",
+          "correct": false,
+          "detail": "expected {\"tool\":\"get_weather\",\"arguments\":{\"countries\":[\"HU\"],\"unit\":\"fahrenheit\"}} got []",
+          "ms": 21868.1,
+          "conf": 0.1049,
+          "rc": 1024,
+          "err": "truncated",
+          "valid": null
+        },
+        {
+          "id": "r-c1",
+          "group": "C",
+          "schema": "weather",
+          "correct": false,
+          "detail": "expected {\"countries\":[\"HU\"],\"unit\":\"celsius\"} got []",
+          "ms": 21448.7,
+          "conf": 0.0742,
+          "rc": 1024,
+          "err": "truncated",
+          "valid": null
+        },
+        {
+          "id": "r-c2",
+          "group": "C",
+          "schema": "weather",
+          "correct": false,
+          "detail": "expected {\"countries\":[\"AT\",\"CZ\",\"HU\",\"PL\",\"UA\"],\"unit\":\"celsius\"} got []",
+          "ms": 21537.9,
+          "conf": 0.034,
+          "rc": 1024,
+          "err": "truncated",
+          "valid": null
+        },
+        {
+          "id": "r-c3",
+          "group": "C",
+          "schema": "toolDecision",
+          "correct": false,
+          "detail": "expected {\"tool\":\"convert_currency\",\"arguments\":{\"amount\":50,\"from\":\"USD\",\"to\":\"JPY\"}} got []",
+          "ms": 1800.2,
+          "conf": 0.1339,
+          "rc": 63,
+          "err": null,
+          "valid": null
+        },
+        {
+          "id": "r-c4",
+          "group": "C",
+          "schema": "weather",
+          "correct": false,
+          "detail": "expected {\"countries\":[\"HU\"],\"unit\":\"celsius\"} got []",
+          "ms": 21681.2,
+          "conf": 0.0483,
+          "rc": 1024,
+          "err": "truncated",
+          "valid": null
+        },
+        {
+          "id": "r-d1",
+          "group": "D",
+          "schema": "booking",
+          "correct": true,
+          "detail": "match",
+          "ms": 1949.9,
+          "conf": 0.2411,
+          "rc": 45,
+          "err": null,
+          "valid": null
+        },
+        {
+          "id": "r-d2",
+          "group": "D",
+          "schema": "weather",
+          "correct": false,
+          "detail": "expected {\"tool\":\"get_weather\",\"arguments\":{\"countries\":[\"GB\"],\"unit\":\"fahrenheit\"}} got []",
+          "ms": 21523.5,
+          "conf": 0.1006,
+          "rc": 1024,
+          "err": "truncated",
+          "valid": null
+        },
+        {
+          "id": "r-d3",
+          "group": "D",
+          "schema": "invoice",
+          "correct": true,
+          "detail": "match",
+          "ms": 6593.4,
+          "conf": 0,
+          "rc": 147,
+          "err": null,
+          "valid": null
+        },
+        {
+          "id": "r-e1",
+          "group": "E",
+          "schema": "weather",
+          "correct": true,
+          "detail": "match",
+          "ms": 1961.7,
+          "conf": 0.0015,
+          "rc": 80,
+          "err": null,
+          "valid": null
+        },
+        {
+          "id": "r-e2",
+          "group": "E",
+          "schema": "weather",
+          "correct": false,
+          "detail": "expected {\"countries\":[\"HU\"],\"unit\":\"fahrenheit\"} got []",
+          "ms": 21892.2,
+          "conf": 0.0389,
+          "rc": 1024,
+          "err": "truncated",
+          "valid": null
+        },
+        {
+          "id": "r-e3",
+          "group": "E",
+          "schema": "weather",
+          "correct": false,
+          "detail": "expected {\"countries\":[\"HU\"],\"unit\":\"fahrenheit\"} got []",
+          "ms": 21559.1,
+          "conf": 0.1077,
+          "rc": 1024,
+          "err": "truncated",
+          "valid": null
+        },
+        {
+          "id": "r-e4",
+          "group": "E",
+          "schema": "weather",
+          "correct": true,
+          "detail": "match",
+          "ms": 21392.1,
+          "conf": 0.0078,
+          "rc": 1025,
+          "err": "truncated",
+          "valid": null
+        },
+        {
+          "id": "r-e5",
+          "group": "E",
+          "schema": "weather",
+          "correct": false,
+          "detail": "expected {\"countries\":[\"HU\"],\"unit\":\"celsius\"} got []",
+          "ms": 69823.3,
+          "conf": 0.0006,
+          "rc": 124,
+          "err": "truncated",
+          "valid": null
+        }
+      ]
+    }
+  }
+}

@@ -91,6 +91,9 @@ window.laiNeedle = (() => {
   let initialized = false;
 
   function call(op, args) {
+    // REFINE-01 (R-16): after terminate() the worker is gone; fail with a clear
+    // message instead of a TypeError so the adapter can surface recovery.
+    if (!worker) return Promise.reject(new Error('needle engine is terminated (worker gone); re-initialize before calling'));
     const id = ++nextId;
     return new Promise((resolve, reject) => {
       pending.set(id, { resolve, reject });
@@ -144,13 +147,20 @@ window.laiNeedle = (() => {
     return { ok: true, handle, ms, error: null };
   }
 
-  async function complete(handle, input, maxNewTokens) {
-    if (!sessions.has(handle)) return { ok: false, rc: -1, raw: null, ms: 0, error: 'unknown session handle' };
+  // REFINE-01 (R-06/R-06b): rc = tokens generated (rc < 0 = engine error). The
+  // truncated flag is set when rc hits the budget exactly or the envelope
+  // reports error_code "truncated" (prompt- or output-side truncation).
+  async function complete(handle, input, maxNewTokens, outCapacity) {
+    if (!sessions.has(handle)) return { ok: false, rc: -1, raw: null, ms: 0, error: 'unknown session handle', truncated: false, maxNewTokens: maxNewTokens || 1024 };
+    const budget = maxNewTokens || 1024;
     const t0 = performance.now();
-    const r = await call('complete', { input, maxNewTokens: maxNewTokens || 1024, outCapacity: 65536 });
+    const r = await call('complete', { input, maxNewTokens: budget, outCapacity: outCapacity || 65536 });
     const ms = Math.round((performance.now() - t0) * 100) / 100;
-    if (r.rc < 0) return { ok: false, rc: r.rc, raw: r.text || null, ms, error: r.error };
-    return { ok: true, rc: r.rc, raw: r.text, ms, error: null };
+    let envelopeError = null;
+    if (r.rc >= 0 && r.text) { try { envelopeError = JSON.parse(r.text).error_code ?? null; } catch { /* non-JSON */ } }
+    const truncated = r.rc >= 0 && (r.rc >= budget || envelopeError === 'truncated');
+    if (r.rc < 0) return { ok: false, rc: r.rc, raw: r.text || null, ms, error: r.error, truncated, maxNewTokens: budget };
+    return { ok: true, rc: r.rc, raw: r.text, ms, error: null, truncated, maxNewTokens: budget };
   }
 
   async function reset(handle) {
@@ -165,5 +175,16 @@ window.laiNeedle = (() => {
     return { ok: true, error: null };
   }
 
-  return { initialize, createSession, complete, reset, destroySession };
+  async function resetEngine() {
+    // Engine-global cactus_reset without a session handle (recovery path, R-05/R-16).
+    await call('reset', {});
+    sessions.clear();
+    return { ok: true, error: null };
+  }
+
+  function isInitialized() { return initialized; }
+
+  function terminate() { if (worker) { worker.terminate(); worker = null; } initialized = false; sessions.clear(); }
+
+  return { initialize, createSession, complete, reset, destroySession, resetEngine, isInitialized, terminate };
 })();

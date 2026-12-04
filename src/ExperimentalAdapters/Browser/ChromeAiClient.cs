@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.JSInterop;
 
 namespace LocalAIPlayground.Adapters.Browser;
@@ -8,6 +9,16 @@ public sealed record ChromeCreateResult(bool Ok, int Handle, double CreateMs, st
 public sealed record ChromePromptResult(bool Ok, string? Text, double Ms, int Chunks, string? Error);
 public sealed record ChromeContextInfo(double? ContextUsage, double? ContextWindow);
 public sealed record ChromeCloneResult(bool Ok, int Handle, string? Error);
+
+/// <summary>
+/// Result of a schema-constrained prompt. REFINE-01 (R-02) established that on Chrome 158
+/// the enforced option is <c>responseConstraint</c> (per-call, prompt()/promptStreaming());
+/// <c>responseJSONSchema</c> is silently ignored and create()-time schema options are not
+/// enforced, so this client always sends the per-call <c>responseConstraint</c>.
+/// </summary>
+public sealed record ChromeStructuredResult(
+    bool Ok, string? Text, double Ms, string? ParsedJson,
+    bool? SchemaValid, string? ValidationMessage, string? Error);
 
 /// <summary>
 /// Minimal JS-interop client for Chrome's built-in Prompt API. Browser-specific
@@ -22,6 +33,19 @@ public sealed class ChromeAiClient
 
     public async ValueTask<ChromeProbe> ProbeAsync() =>
         await _js.InvokeAsync<ChromeProbe>("laiChrome.probe");
+
+    /// <summary>availability() with the same options that will be used for prompting (per Chrome docs).</summary>
+    public async ValueTask<string> AvailabilityAsync(object? options = null, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            return await _js.InvokeAsync<string>("laiChrome.availability", options, cancellationToken);
+        }
+        catch (JSException e)
+        {
+            return $"{e.Message}";
+        }
+    }
 
     public async ValueTask<ChromeAiSession> CreateSessionAsync(
         string? systemPrompt = null, double? temperature = null, int? topK = null,
@@ -50,6 +74,48 @@ public sealed class ChromeAiSession : IAsyncDisposable
 
     public ValueTask<ChromePromptResult> PromptAsync(string input, object options, CancellationToken ct = default) =>
         ChromeAiClient.PromptRawAsync(_js, Handle, input, options, ct);
+
+    /// <summary>
+    /// Schema-constrained prompt using the option Chrome 158 actually enforces
+    /// (<c>responseConstraint</c>; see R-02/R-03). Parses and locally validates the
+    /// response against <paramref name="schema"/> (deterministic, fail-closed).
+    /// </summary>
+    public async ValueTask<ChromeStructuredResult> PromptStructuredAsync(string input, JsonElement schema, CancellationToken ct = default)
+    {
+        var r = await ChromeAiClient.PromptRawAsync(_js, Handle, input, new { responseConstraint = schema }, ct);
+        if (!r.Ok || r.Text is null)
+            return new ChromeStructuredResult(r.Ok, r.Text, r.Ms, null, null, null, r.Error);
+        string? parsed = null;
+        bool? valid = null;
+        string? message = null;
+        try
+        {
+            using var doc = JsonDocument.Parse(r.Text);
+            parsed = JsonSerializer.Serialize(doc.RootElement, new JsonSerializerOptions { WriteIndented = true });
+            var check = SchemaValidator.Check(doc.RootElement, schema);
+            valid = check.Valid;
+            message = check.Message;
+        }
+        catch (JsonException e)
+        {
+            valid = false;
+            message = $"response is not JSON: {e.Message}";
+        }
+        return new ChromeStructuredResult(true, r.Text, r.Ms, parsed, valid, message, null);
+    }
+
+    /// <summary>measureContextUsage, optionally with a responseConstraint (counts toward context unless omitted).</summary>
+    public async ValueTask<double?> MeasureContextUsageAsync(string input, object? options = null, CancellationToken ct = default)
+    {
+        try
+        {
+            return await _js.InvokeAsync<double?>("laiChrome.measureContextUsage", Handle, input, options, ct);
+        }
+        catch (JSException)
+        {
+            return null;
+        }
+    }
 
     public async ValueTask<ChromePromptResult> PromptStreamingAsync(string input, Action<string> onChunk, CancellationToken ct = default)
     {

@@ -1,0 +1,126 @@
+{
+  "experiment": "r17-offline-cache-reverify",
+  "browser": "Chrome/158.0.8127.88",
+  "url": "http://127.0.0.1:8321/refinement/harness/runner.html?exp=r17-offline",
+  "prime": {
+    "phase": "prime",
+    "cacheWritten": [
+      {
+        "url": "/artifacts/wasm-4.1.4/cactus.js",
+        "size": 62247,
+        "sha256": "707341e44776ab0eb8dfc8f6a579ed5ac41e2ffc6419a18012f61619a6dfc70c",
+        "verified": true,
+        "source": "/artifacts/wasm-4.1.4/cactus.js"
+      },
+      {
+        "url": "/artifacts/wasm-4.1.4/cactus.wasm",
+        "size": 1274011,
+        "sha256": "fae56a5aae883224e8b196d2bc2fcd6ba1db5347ed2fcfd733f545775c7d3be0",
+        "verified": true,
+        "source": "/artifacts/wasm-4.1.4/cactus.wasm"
+      },
+      {
+        "url": "/artifacts/model/needle3.cact",
+        "size": 35335380,
+        "sha256": "c9d915eca282ed42d1a09b143b592adb4cc6744ffe2d294adf5cfc5548170c38",
+        "verified": true,
+        "source": "/artifacts/model/needle3.cact"
+      }
+    ],
+    "env": {
+      "at": "2026-12-04T12:26:20.354Z",
+      "url": "http://127.0.0.1:8321/refinement/harness/runner.html?exp=r17-offline",
+      "origin": "http://127.0.0.1:8321",
+      "secureContext": true,
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "language": "en-GB",
+      "hardwareConcurrency": 18,
+      "deviceMemoryGB": 16,
+      "platform": "Win32",
+      "webAssembly": true,
+      "sharedArrayBuffer": false,
+      "crossOriginIsolated": false,
+      "indexedDB": true,
+      "caches": true,
+      "opfs": true,
+      "cdpBrowser": null
+    },
+    "allowRemote": true,
+    "boot": {
+      "bootMs": 111.3,
+      "loadMs": 75.7,
+      "loadRc": 0
+    },
+    "sources": {
+      "js": "cache:/artifacts/wasm-4.1.4/cactus.js",
+      "wasm": "cache:/artifacts/wasm-4.1.4/cactus.wasm",
+      "model": "cache:/artifacts/model/needle3.cact"
+    },
+    "verified": {
+      "js": "707341e44776ab0eb8dfc8f6a579ed5ac41e2ffc6419a18012f61619a6dfc70c",
+      "wasm": "fae56a5aae883224e8b196d2bc2fcd6ba1db5347ed2fcfd733f545775c7d3be0",
+      "model": "c9d915eca282ed42d1a09b143b592adb4cc6744ffe2d294adf5cfc5548170c38"
+    },
+    "session": {
+      "ok": true,
+      "rc": 1109,
+      "ms": 17376.2
+    },
+    "completion": {
+      "ok": true,
+      "rc": 39,
+      "ms": 1295.4,
+      "conf": 0.8974,
+      "rawHead": "{\"type\":\"call\",\"success\":true,\"error\":null,\"error_code\":null,\"reason\":null,\"function_calls\":[{\"name\":\"cancel_reservation\",\"arguments\":{\"reservation_id\":\"ABC-123\"}}],\"suppressed_calls\":[],\"reasoning\":\""
+    }
+  },
+  "offline": {
+    "phase": "offline",
+    "env": {
+      "at": "2026-12-04T12:26:39.217Z",
+      "url": "http://127.0.0.1:8321/refinement/harness/runner.html?exp=r17-offline",
+      "origin": "http://127.0.0.1:8321",
+      "secureContext": true,
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "language": "en-GB",
+      "hardwareConcurrency": 18,
+      "deviceMemoryGB": 16,
+      "platform": "Win32",
+      "webAssembly": true,
+      "sharedArrayBuffer": false,
+      "crossOriginIsolated": false,
+      "indexedDB": true,
+      "caches": true,
+      "opfs": true,
+      "cdpBrowser": null
+    },
+    "allowRemote": false,
+    "boot": {
+      "bootMs": 113.5,
+      "loadMs": 80.8,
+      "loadRc": 0
+    },
+    "sources": {
+      "js": "cache:/artifacts/wasm-4.1.4/cactus.js",
+      "wasm": "cache:/artifacts/wasm-4.1.4/cactus.wasm",
+      "model": "cache:/artifacts/model/needle3.cact"
+    },
+    "verified": {
+      "js": "707341e44776ab0eb8dfc8f6a579ed5ac41e2ffc6419a18012f61619a6dfc70c",
+      "wasm": "fae56a5aae883224e8b196d2bc2fcd6ba1db5347ed2fcfd733f545775c7d3be0",
+      "model": "c9d915eca282ed42d1a09b143b592adb4cc6744ffe2d294adf5cfc5548170c38"
+    },
+    "session": {
+      "ok": true,
+      "rc": 1109,
+      "ms": 17411.2
+    },
+    "completion": {
+      "ok": true,
+      "rc": 39,
+      "ms": 1267.8,
+      "conf": 0.8974,
+      "rawHead": "{\"type\":\"call\",\"success\":true,\"error\":null,\"error_code\":null,\"reason\":null,\"function_calls\":[{\"name\":\"cancel_reservation\",\"arguments\":{\"reservation_id\":\"ABC-123\"}}],\"suppressed_calls\":[],\"reasoning\":\""
+    }
+  }
+}

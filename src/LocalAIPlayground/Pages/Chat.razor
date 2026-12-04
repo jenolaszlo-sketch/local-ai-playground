@@ -14,6 +14,12 @@
     <button @onclick="RunAsync" disabled="@_busy">Send</button>
     <button class="secondary" @onclick="ResetAsync" disabled="@(_session is null)">New session</button>
     <button class="secondary" @onclick="ShowContextAsync" disabled="@(_session is null)">Context</button>
+    <button class="secondary" @onclick="ShowAvailabilityAsync" disabled="@_busy">Availability</button>
+    @if (_error is not null)
+    {
+        <button class="secondary" @onclick="RecoverAsync" disabled="@_busy">Recover (new session)</button>
+    }
+    @if (_availability is not null) { <p class="label">availability: @_availability</p> }
 </div>
 
 @if (_session is not null)
@@ -43,6 +49,7 @@
     private double _lastMs;
     private ChromeAiSession? _session;
     private ChromeContextInfo? _context;
+    private string? _availability;
 
     private async Task EnsureSessionAsync()
     {
@@ -83,6 +90,18 @@
     private async Task ShowContextAsync()
     {
         if (_session is not null) _context = await _session.ContextAsync();
+    }
+
+    private async Task ShowAvailabilityAsync()
+    {
+        _availability = await Chrome.AvailabilityAsync(new { temperature = _temperature });
+    }
+
+    // REFINE-01 (R-05): after a session error the bounded recovery is destroy + create.
+    private async Task RecoverAsync()
+    {
+        await ResetAsync();
+        await RunAsync();
     }
 
     public async ValueTask DisposeAsync()

@@ -1,0 +1,271 @@
+{
+  "experiment": "r15-latency",
+  "url": "http://127.0.0.1:8321/refinement/harness/runner.html?exp=r15-latency",
+  "browser": "Chrome/158.0.8127.88",
+  "finished": true,
+  "result": {
+    "experiment": "r15-latency",
+    "env": {
+      "at": "2026-12-04T12:07:09.390Z",
+      "url": "http://127.0.0.1:8321/refinement/harness/runner.html?exp=r15-latency",
+      "origin": "http://127.0.0.1:8321",
+      "secureContext": true,
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "language": "en-GB",
+      "hardwareConcurrency": 18,
+      "deviceMemoryGB": 16,
+      "platform": "Win32",
+      "webAssembly": true,
+      "sharedArrayBuffer": false,
+      "crossOriginIsolated": false,
+      "indexedDB": true,
+      "caches": true,
+      "opfs": true,
+      "cdpBrowser": null
+    },
+    "reps": 5,
+    "runs": [
+      {
+        "engine": "chrome-free",
+        "rep": 0,
+        "createMs": 12441.2,
+        "ms": 3034.9,
+        "wallMs": 3035.2,
+        "ok": true,
+        "error": null,
+        "len": 64
+      },
+      {
+        "engine": "chrome-free",
+        "rep": 1,
+        "createMs": 1033.3,
+        "ms": 3025.4,
+        "wallMs": 3025.5,
+        "ok": true,
+        "error": null,
+        "len": 73
+      },
+      {
+        "engine": "chrome-free",
+        "rep": 2,
+        "createMs": 1015.9,
+        "ms": 3012.8,
+        "wallMs": 3012.8,
+        "ok": true,
+        "error": null,
+        "len": 73
+      },
+      {
+        "engine": "chrome-free",
+        "rep": 3,
+        "createMs": 1015,
+        "ms": 3716,
+        "wallMs": 3716,
+        "ok": true,
+        "error": null,
+        "len": 82
+      },
+      {
+        "engine": "chrome-free",
+        "rep": 4,
+        "createMs": 1022.7,
+        "ms": 2912.3,
+        "wallMs": 2912.4,
+        "ok": true,
+        "error": null,
+        "len": 64
+      },
+      {
+        "engine": "chrome-schema",
+        "rep": 0,
+        "createMs": 1015.3,
+        "ms": 3113,
+        "wallMs": 3113,
+        "ok": true,
+        "error": null,
+        "len": 64
+      },
+      {
+        "engine": "chrome-schema",
+        "rep": 1,
+        "createMs": 1020.7,
+        "ms": 2377.9,
+        "wallMs": 2377.9,
+        "ok": true,
+        "error": null,
+        "len": 59
+      },
+      {
+        "engine": "chrome-schema",
+        "rep": 2,
+        "createMs": 1018,
+        "ms": 2357.2,
+        "wallMs": 2357.2,
+        "ok": true,
+        "error": null,
+        "len": 59
+      },
+      {
+        "engine": "chrome-schema",
+        "rep": 3,
+        "createMs": 1040,
+        "ms": 2384.4,
+        "wallMs": 2384.4,
+        "ok": true,
+        "error": null,
+        "len": 59
+      },
+      {
+        "engine": "chrome-schema",
+        "rep": 4,
+        "createMs": 1010.9,
+        "ms": 2359.3,
+        "wallMs": 2359.3,
+        "ok": true,
+        "error": null,
+        "len": 59
+      },
+      {
+        "engine": "needle-256",
+        "rep": 0,
+        "ms": 1922.7,
+        "wallMs": 1923,
+        "ok": true,
+        "rc": 62,
+        "conf": 0.4171,
+        "decode_tps": 45.5,
+        "prefill_tps": 50.9
+      },
+      {
+        "engine": "needle-256",
+        "rep": 1,
+        "ms": 1859.8,
+        "wallMs": 1859.8,
+        "ok": true,
+        "rc": 62,
+        "conf": 0.4171,
+        "decode_tps": 46.3,
+        "prefill_tps": 52.1
+      },
+      {
+        "engine": "needle-256",
+        "rep": 2,
+        "ms": 1858.2,
+        "wallMs": 1858.2,
+        "ok": true,
+        "rc": 62,
+        "conf": 0.4171,
+        "decode_tps": 46.2,
+        "prefill_tps": 52.4
+      },
+      {
+        "engine": "needle-256",
+        "rep": 3,
+        "ms": 1912.5,
+        "wallMs": 1912.6,
+        "ok": true,
+        "rc": 62,
+        "conf": 0.4171,
+        "decode_tps": 45.2,
+        "prefill_tps": 50
+      },
+      {
+        "engine": "needle-256",
+        "rep": 4,
+        "ms": 1890.6,
+        "wallMs": 1890.7,
+        "ok": true,
+        "rc": 62,
+        "conf": 0.4171,
+        "decode_tps": 45.5,
+        "prefill_tps": 51.4
+      },
+      {
+        "engine": "needle-2048",
+        "rep": 0,
+        "ms": 1866.3,
+        "wallMs": 1866.4,
+        "ok": true,
+        "rc": 62,
+        "conf": 0.4171,
+        "decode_tps": 46.1,
+        "prefill_tps": 51.9
+      },
+      {
+        "engine": "needle-2048",
+        "rep": 1,
+        "ms": 1889.1,
+        "wallMs": 1889.1,
+        "ok": true,
+        "rc": 62,
+        "conf": 0.4171,
+        "decode_tps": 45.7,
+        "prefill_tps": 50.7
+      },
+      {
+        "engine": "needle-2048",
+        "rep": 2,
+        "ms": 1868.4,
+        "wallMs": 1868.5,
+        "ok": true,
+        "rc": 62,
+        "conf": 0.4171,
+        "decode_tps": 45.9,
+        "prefill_tps": 52.3
+      },
+      {
+        "engine": "needle-2048",
+        "rep": 3,
+        "ms": 1864.5,
+        "wallMs": 1864.5,
+        "ok": true,
+        "rc": 62,
+        "conf": 0.4171,
+        "decode_tps": 46.1,
+        "prefill_tps": 52
+      },
+      {
+        "engine": "needle-2048",
+        "rep": 4,
+        "ms": 1869.1,
+        "wallMs": 1869.2,
+        "ok": true,
+        "rc": 62,
+        "conf": 0.4171,
+        "decode_tps": 46,
+        "prefill_tps": 51.9
+      }
+    ],
+    "provenance": {
+      "engine": {
+        "name": "Cactus",
+        "version": "4.1.4",
+        "repository": "Cactus-Compute/cactus",
+        "revision": "f4ab2741203a282c6e7b89983de2b5e5b2e805a8",
+        "license": "Apache-2.0",
+        "js": {
+          "source": "/artifacts/wasm-4.1.4/cactus.js",
+          "size": 62247,
+          "sha256": "707341e44776ab0eb8dfc8f6a579ed5ac41e2ffc6419a18012f61619a6dfc70c"
+        },
+        "wasm": {
+          "source": "/artifacts/wasm-4.1.4/cactus.wasm",
+          "size": 1274011,
+          "sha256": "fae56a5aae883224e8b196d2bc2fcd6ba1db5347ed2fcfd733f545775c7d3be0"
+        }
+      },
+      "model": {
+        "name": "needle3.cact",
+        "repository": "Cactus-Compute/needle3",
+        "revision": "d6c7d6a2e9655505e0f8e23339356dd1705900eb",
+        "license": "Apache-2.0",
+        "source": "/artifacts/model/needle3.cact",
+        "size": 35335380,
+        "sha256": "c9d915eca282ed42d1a09b143b592adb4cc6744ffe2d294adf5cfc5548170c38"
+      },
+      "verifiedAgainst": "CactusNeedleSharp 0.3.0 pins (a6be373), sha256 size+digest match"
+    },
+    "bootMs": 256.8
+  },
+  "error": null
+}

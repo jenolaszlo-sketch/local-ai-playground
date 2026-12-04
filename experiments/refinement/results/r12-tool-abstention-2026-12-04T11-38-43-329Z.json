@@ -1,0 +1,8 @@
+{
+  "experiment": "r12-tool-abstention",
+  "url": "http://127.0.0.1:8321/refinement/harness/runner.html?exp=r12-tool-abstention",
+  "browser": "Chrome/158.0.8127.88",
+  "finished": true,
+  "result": null,
+  "error": "TypeError: Cannot read properties of undefined (reading 'scenario')\n    at Module.run (http://127.0.0.1:8321/refinement/harness/exp/r12-tool-abstention.js:71:22)\n    at async http://127.0.0.1:8321/refinement/harness/runner.js:23:25"
+}

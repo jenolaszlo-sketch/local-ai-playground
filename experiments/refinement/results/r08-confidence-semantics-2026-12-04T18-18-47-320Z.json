@@ -1,0 +1,304 @@
+{
+  "experiment": "r08-confidence-semantics",
+  "at": "2026-12-04T18:18:47.319Z",
+  "sources": [
+    "experiments/results/e09-four-configs-2026-12-04T03-22-25-470Z.json (configs C, D)",
+    "D:\\projects\\local-ai-playground\\experiments\\refinement\\results\\r11-refined-corpus-2026-12-04T11-15-36-004Z.json"
+  ],
+  "policyMinimum": 0.8,
+  "overall": {
+    "n": 34,
+    "confMin": 0.0014,
+    "confMax": 0.6747,
+    "confMean": 0.195,
+    "correctMeanConf": 0.1858,
+    "incorrectMeanConf": 0.1978,
+    "truncated": 8
+  },
+  "thresholds": [
+    {
+      "threshold": 0.5,
+      "labeledCount": 3,
+      "coverage": 8.8,
+      "precisionWhenLabeled": 66.7,
+      "correctTotal": 8,
+      "n": 34
+    },
+    {
+      "threshold": 0.8,
+      "labeledCount": 0,
+      "coverage": 0,
+      "precisionWhenLabeled": null,
+      "correctTotal": 8,
+      "n": 34
+    },
+    {
+      "threshold": 0.9,
+      "labeledCount": 0,
+      "coverage": 0,
+      "precisionWhenLabeled": null,
+      "correctTotal": 8,
+      "n": 34
+    }
+  ],
+  "perSource": {
+    "e09-C": {
+      "n": 17,
+      "confMin": 0.0014,
+      "confMax": 0.6747,
+      "confMean": 0.1676,
+      "correctMeanConf": 0.2411,
+      "incorrectMeanConf": 0.1276,
+      "truncated": 6
+    },
+    "e09-D": {
+      "n": 17,
+      "confMin": 0.0021,
+      "confMax": 0.4736,
+      "confMean": 0.2224,
+      "correctMeanConf": 0.02,
+      "incorrectMeanConf": 0.2494,
+      "truncated": 2
+    }
+  },
+  "samples": [
+    {
+      "src": "e09-C",
+      "id": "w-single",
+      "conf": 0.0909,
+      "correct": false,
+      "truncated": true
+    },
+    {
+      "src": "e09-C",
+      "id": "w-multi",
+      "conf": 0.0965,
+      "correct": false,
+      "truncated": true
+    },
+    {
+      "src": "e09-C",
+      "id": "w-alias-unit",
+      "conf": 0.634,
+      "correct": false,
+      "truncated": false
+    },
+    {
+      "src": "e09-C",
+      "id": "w-iso",
+      "conf": 0.159,
+      "correct": true,
+      "truncated": false
+    },
+    {
+      "src": "e09-C",
+      "id": "w-negation",
+      "conf": 0.0738,
+      "correct": false,
+      "truncated": false
+    },
+    {
+      "src": "e09-C",
+      "id": "w-borders",
+      "conf": 0.0326,
+      "correct": false,
+      "truncated": true
+    },
+    {
+      "src": "e09-C",
+      "id": "w-abstain",
+      "conf": 0.1214,
+      "correct": false,
+      "truncated": true
+    },
+    {
+      "src": "e09-C",
+      "id": "w-ambiguous",
+      "conf": 0.0026,
+      "correct": true,
+      "truncated": false
+    },
+    {
+      "src": "e09-C",
+      "id": "w-missing",
+      "conf": 0.004,
+      "correct": true,
+      "truncated": false
+    },
+    {
+      "src": "e09-C",
+      "id": "w-contradiction",
+      "conf": 0.0954,
+      "correct": false,
+      "truncated": true
+    },
+    {
+      "src": "e09-C",
+      "id": "t-hotel",
+      "conf": 0.5868,
+      "correct": true,
+      "truncated": false
+    },
+    {
+      "src": "e09-C",
+      "id": "t-knowledge",
+      "conf": 0.1214,
+      "correct": false,
+      "truncated": true
+    },
+    {
+      "src": "e09-C",
+      "id": "t-hotel-missing",
+      "conf": 0.0014,
+      "correct": false,
+      "truncated": false
+    },
+    {
+      "src": "e09-C",
+      "id": "t-cancel-hesitant",
+      "conf": 0.0197,
+      "correct": true,
+      "truncated": false
+    },
+    {
+      "src": "e09-C",
+      "id": "t-currency",
+      "conf": 0.1197,
+      "correct": false,
+      "truncated": false
+    },
+    {
+      "src": "e09-C",
+      "id": "t-flights",
+      "conf": 0.6747,
+      "correct": true,
+      "truncated": false
+    },
+    {
+      "src": "e09-C",
+      "id": "t-weather-tool",
+      "conf": 0.016,
+      "correct": false,
+      "truncated": false
+    },
+    {
+      "src": "e09-D",
+      "id": "w-single",
+      "conf": 0.1591,
+      "correct": false,
+      "truncated": false
+    },
+    {
+      "src": "e09-D",
+      "id": "w-multi",
+      "conf": 0.1908,
+      "correct": false,
+      "truncated": false
+    },
+    {
+      "src": "e09-D",
+      "id": "w-alias-unit",
+      "conf": 0.4149,
+      "correct": false,
+      "truncated": false
+    },
+    {
+      "src": "e09-D",
+      "id": "w-iso",
+      "conf": 0.2967,
+      "correct": false,
+      "truncated": false
+    },
+    {
+      "src": "e09-D",
+      "id": "w-negation",
+      "conf": 0.2043,
+      "correct": false,
+      "truncated": false
+    },
+    {
+      "src": "e09-D",
+      "id": "w-borders",
+      "conf": 0.1549,
+      "correct": false,
+      "truncated": false
+    },
+    {
+      "src": "e09-D",
+      "id": "w-abstain",
+      "conf": 0.3975,
+      "correct": false,
+      "truncated": false
+    },
+    {
+      "src": "e09-D",
+      "id": "w-ambiguous",
+      "conf": 0.0187,
+      "correct": true,
+      "truncated": false
+    },
+    {
+      "src": "e09-D",
+      "id": "w-missing",
+      "conf": 0.0212,
+      "correct": true,
+      "truncated": false
+    },
+    {
+      "src": "e09-D",
+      "id": "w-contradiction",
+      "conf": 0.3974,
+      "correct": false,
+      "truncated": false
+    },
+    {
+      "src": "e09-D",
+      "id": "t-hotel",
+      "conf": 0.4736,
+      "correct": false,
+      "truncated": false
+    },
+    {
+      "src": "e09-D",
+      "id": "t-knowledge",
+      "conf": 0.4363,
+      "correct": false,
+      "truncated": false
+    },
+    {
+      "src": "e09-D",
+      "id": "t-hotel-missing",
+      "conf": 0.0327,
+      "correct": false,
+      "truncated": false
+    },
+    {
+      "src": "e09-D",
+      "id": "t-cancel-hesitant",
+      "conf": 0.0021,
+      "correct": false,
+      "truncated": true
+    },
+    {
+      "src": "e09-D",
+      "id": "t-currency",
+      "conf": 0.0983,
+      "correct": false,
+      "truncated": false
+    },
+    {
+      "src": "e09-D",
+      "id": "t-flights",
+      "conf": 0.3823,
+      "correct": false,
+      "truncated": false
+    },
+    {
+      "src": "e09-D",
+      "id": "t-weather-tool",
+      "conf": 0.0996,
+      "correct": false,
+      "truncated": true
+    }
+  ]
+}

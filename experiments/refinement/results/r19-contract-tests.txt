@@ -1,0 +1,37 @@
+﻿PASS  parse: valid envelope parses
+PASS  parse: accepted call matches tool schema
+PASS  parse: negative peak_ram_mb rejected (fail-closed)
+PASS  parse: confidence > 1 rejected
+PASS  parse: negative confidence rejected
+PASS  parse: NaN metric rejected
+PASS  parse: non-JSON rejected
+PASS  parse: duplicate properties rejected
+PASS  parse: incomplete envelope rejected (success without function_calls)
+PASS  parse: call with unknown tool lands in RejectedCalls
+PASS  sanitize: garbage WASM peak_ram_mb nulled
+PASS  sanitize: rest of envelope preserved
+PASS  sanitize: valid native peak_ram_mb preserved
+PASS  sanitize: non-JSON passes through untouched
+PASS  budget: rc == maxNewTokens ΓçÆ exhausted
+PASS  budget: rc > budget ΓçÆ exhausted (off-by-one observed in R-11 r-e4)
+PASS  budget: error_code truncated ΓçÆ exhausted
+PASS  budget: rc < budget, no error ΓçÆ not exhausted
+PASS  outcome: conf 0.80 boundary ΓçÆ Success (policy minimum)
+PASS  outcome: conf 0.79 ΓçÆ LowConfidence
+PASS  outcome: no calls ΓçÆ NoCall
+PASS  outcome: success=false ΓçÆ Failed
+PASS  outcome: suppressed calls ΓçÆ Suppressed
+PASS  policy default minimum is 0.80
+PASS  schema: valid value + core schema ΓçÆ Valid & Verifiable
+PASS  schema: enum violation ΓçÆ Invalid
+PASS  schema: 'not' keyword ΓçÆ unverifiable (browser rejects it, R-04)
+PASS  schema: malformed required ΓçÆ unverifiable
+PASS  schema: 'format' flagged as accepted-but-unenforced (R-04)
+PASS  pins: engine wasm.js sha256
+PASS  pins: engine wasm sha256
+PASS  pins: model sha256
+PASS  pins: model size
+PASS  pins: engine version/revision
+PASS  wire: tools serialize as camelCase array with function name
+
+ALL TESTS PASSED

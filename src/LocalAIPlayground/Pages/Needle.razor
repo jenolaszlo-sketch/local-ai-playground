@@ -19,23 +19,36 @@
     <textarea rows="2" @bind="_input"></textarea>
     <div class="label">Tool definitions (CactusNeedleSharp wire format, JSON array)</div>
     <textarea rows="10" @bind="_toolsText"></textarea>
-    <div class="label">Max new tokens: <input type="number" style="width:100px" @bind="_maxNewTokens" /></div>
+    <div class="label">Max new tokens: <input type="number" style="width:100px" @bind="_maxNewTokens" /> (rc == budget or error_code "truncated" ⇒ budget-exhausted, R-06)</div>
+    <div class="label">Predefined scenario</div>
+    <select @bind="_scenario" @bind:after="ApplyScenario">
+        <option value="hotel">hotel booking</option>
+        <option value="cancel">explicit cancel (high confidence, R-12)</option>
+        <option value="weather-abstain">weather abstention</option>
+        <option value="weather-multi">weather multi-country</option>
+    </select>
     <button @onclick="RunAsync" disabled="@(!Engines.NeedleReady || _busy)">Compile tool calls</button>
+    <button class="secondary" @onclick="ResetEngineAsync" disabled="@(!Engines.NeedleReady || _busy)">Reset engine state (cactus_reset)</button>
 </div>
 
-@if (_compilation is not null)
+@if (_detail is not null)
 {
     <div class="card">
-        <div class="label">Outcome: <b>@_outcome</b> (policy: minimum confidence 0.80) — confidence: @(_compilation.Confidence?.ToString("0.0000") ?? "n/a") — @_ms ms</div>
+        <div class="label">
+            Outcome: <b>@_outcome</b> (policy: minimum confidence 0.80) — confidence: @(_detail.Compilation.Confidence?.ToString("0.0000") ?? "n/a") —
+            wall @Math.Round(_ms) ms, complete @Math.Round(_detail.Ms) ms —
+            rc=@_detail.Rc / @_detail.MaxNewTokens tokens @if (_detail.BudgetExhausted) { <b class="err">(budget-exhausted / truncated)</b> } —
+            envelope error_code: @(_detail.EnvelopeErrorCode ?? "none")
+        </div>
         <div class="label">Accepted calls</div>
-        <pre>@CallsJson(_compilation.Calls)</pre>
-        @if (_compilation.RejectedCalls.Count > 0) { <div class="label warn">Rejected calls</div><pre>@CallsJson(_compilation.RejectedCalls)</pre> }
-        @if (_compilation.SuppressedCalls.Count > 0) { <div class="label warn">Suppressed calls (native engine withheld)</div><pre>@CallsJson(_compilation.SuppressedCalls)</pre> }
-        @if (_compilation.Validation is not null) { <div class="label">native validation: negation=@_compilation.Validation.Negation ungrounded=[@string.Join(",", _compilation.Validation.Ungrounded ?? Array.Empty<string>())]</div> }
-        @if (_compilation.Reasoning is not null) { <div class="label">reasoning</div><pre>@_compilation.Reasoning</pre> }
-        <div class="label">Raw native envelope</div>
+        <pre>@CallsJson(_detail.Compilation.Calls)</pre>
+        @if (_detail.Compilation.RejectedCalls.Count > 0) { <div class="label warn">Rejected calls</div><pre>@CallsJson(_detail.Compilation.RejectedCalls)</pre> }
+        @if (_detail.Compilation.SuppressedCalls.Count > 0) { <div class="label warn">Suppressed calls (engine withheld)</div><pre>@CallsJson(_detail.Compilation.SuppressedCalls)</pre> }
+        @if (_detail.Compilation.Validation is not null) { <div class="label">native validation: negation=@_detail.Compilation.Validation.Negation ungrounded=[@string.Join(",", _detail.Compilation.Validation.Ungrounded ?? Array.Empty<string>())]</div> }
+        @if (_detail.Compilation.Reasoning is not null) { <div class="label">reasoning</div><pre>@_detail.Compilation.Reasoning</pre> }
+        <div class="label">Raw native envelope (WASM peak_ram_mb sanitized to null before fail-closed parse, R-06)</div>
         <pre>@_raw</pre>
-        @if (_compilation.Error is not null) { <p class="err">@_compilation.Error (@_compilation.ErrorCode)</p> }
+        @if (_detail.Compilation.Error is not null) { <p class="err">@_detail.Compilation.Error (@_detail.Compilation.ErrorCode)</p> }
         <p class="label">Generated tool calls are never executed.</p>
     </div>
 }
@@ -74,8 +87,9 @@
         ]
         """;
     private int _maxNewTokens = 1024;
+    private string _scenario = "hotel";
     private bool _busy;
-    private ToolCallCompilation? _compilation;
+    private BrowserNeedleResult? _detail;
     private NeedleCompilationOutcome _outcome;
     private string? _raw;
     private double _ms;
@@ -84,9 +98,31 @@
         calls.Count == 0 ? "(none)" :
         string.Join("\n", calls.Select(c => $"{c.Name}({JsonSerializer.Serialize(c.Arguments)})"));
 
+    private void ApplyScenario()
+    {
+        switch (_scenario)
+        {
+            case "cancel":
+                _input = "Please cancel reservation ABC-123.";
+                _toolsText = """[ { "name": "cancel_reservation", "description": "Cancel an existing reservation by its identifier. Only call when the user clearly asks to cancel.", "parameters": { "type": "object", "properties": { "reservation_id": { "type": "string", "minLength": 1 } }, "required": ["reservation_id"], "additionalProperties": false } } ]""";
+                break;
+            case "weather-abstain":
+                _input = "What is the capital of Hungary?";
+                _toolsText = """[ { "name": "get_weather", "description": "Weather for ISO alpha-2 countries; empty array = abstain; unit defaults to celsius.", "parameters": { "type": "object", "properties": { "countries": { "type": "array", "items": { "type": "string", "pattern": "^[A-Z]{2}$" } }, "unit": { "type": "string", "enum": ["celsius", "fahrenheit"] } }, "required": ["countries", "unit"], "additionalProperties": false } } ]""";
+                break;
+            case "weather-multi":
+                _input = "Weather in Hungary, Austria and the Philippines, but not Belgium.";
+                goto case "weather-abstain";
+            default:
+                _input = "Find a hotel in Budapest for two adults for three nights";
+                _toolsText = """[ { "name": "find_hotel", "description": "Search hotels in a city for a number of guests for a number of nights.", "parameters": { "type": "object", "properties": { "city": { "type": "string" }, "guests": { "type": "integer", "minimum": 1 }, "nights": { "type": "integer", "minimum": 1 } }, "required": ["city", "guests", "nights"], "additionalProperties": false } } ]""";
+                break;
+        }
+    }
+
     private async Task RunAsync()
     {
-        _busy = true; _compilation = null; _raw = null;
+        _busy = true; _detail = null; _raw = null;
         try
         {
             await Engines.InitializeNeedleAsync();
@@ -94,15 +130,18 @@
             var tools = JsonSerializer.Deserialize<List<NeedleTool>>(_toolsText,
                 new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!;
             var sw = System.Diagnostics.Stopwatch.StartNew();
-            _compilation = await NeedleEngine.CompileAsync(_input, tools, new NeedleCompilationOptions { MaxNewTokens = _maxNewTokens });
+            _detail = await NeedleEngine.CompileDetailedAsync(_input, tools, new NeedleCompilationOptions { MaxNewTokens = _maxNewTokens });
             sw.Stop();
             _ms = sw.Elapsed.TotalMilliseconds;
-            _outcome = _compilation.GetOutcome();
-            _raw = _compilation.Reasoning is null && _compilation.Calls.Count == 0 && _compilation.Error is null
-                ? JsonSerializer.Serialize(_compilation)
-                : JsonSerializer.Serialize(_compilation, new JsonSerializerOptions { WriteIndented = true });
+            _outcome = _detail.Compilation.GetOutcome();
+            _raw = JsonSerializer.Serialize(_detail.Compilation, new JsonSerializerOptions { WriteIndented = true });
         }
         catch (Exception e) { _raw = $"error: {e.Message}"; }
         finally { _busy = false; }
+    }
+
+    private async Task ResetEngineAsync()
+    {
+        try { await NeedleEngine.ResetEngineAsync(); } catch (Exception e) { _raw = $"reset error: {e.Message}"; }
     }
 }

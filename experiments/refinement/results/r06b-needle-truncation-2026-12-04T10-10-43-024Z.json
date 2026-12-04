@@ -1,0 +1,191 @@
+{
+  "experiment": "r06b-needle-truncation",
+  "url": "http://127.0.0.1:8321/refinement/harness/runner.html?exp=r06b-needle-truncation",
+  "browser": "Chrome/158.0.8127.88",
+  "finished": true,
+  "result": {
+    "experiment": "r06b-needle-truncation",
+    "env": {
+      "at": "2026-12-04T10:08:27.645Z",
+      "url": "http://127.0.0.1:8321/refinement/harness/runner.html?exp=r06b-needle-truncation",
+      "origin": "http://127.0.0.1:8321",
+      "secureContext": true,
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "language": "en-GB",
+      "hardwareConcurrency": 18,
+      "deviceMemoryGB": 16,
+      "platform": "Win32",
+      "webAssembly": true,
+      "sharedArrayBuffer": false,
+      "crossOriginIsolated": false,
+      "indexedDB": true,
+      "caches": true,
+      "opfs": true,
+      "cdpBrowser": null
+    },
+    "provenance": {
+      "engine": {
+        "name": "Cactus",
+        "version": "4.1.4",
+        "repository": "Cactus-Compute/cactus",
+        "revision": "f4ab2741203a282c6e7b89983de2b5e5b2e805a8",
+        "license": "Apache-2.0",
+        "js": {
+          "source": "/artifacts/wasm-4.1.4/cactus.js",
+          "size": 62247,
+          "sha256": "707341e44776ab0eb8dfc8f6a579ed5ac41e2ffc6419a18012f61619a6dfc70c"
+        },
+        "wasm": {
+          "source": "/artifacts/wasm-4.1.4/cactus.wasm",
+          "size": 1274011,
+          "sha256": "fae56a5aae883224e8b196d2bc2fcd6ba1db5347ed2fcfd733f545775c7d3be0"
+        }
+      },
+      "model": {
+        "name": "needle3.cact",
+        "repository": "Cactus-Compute/needle3",
+        "revision": "d6c7d6a2e9655505e0f8e23339356dd1705900eb",
+        "license": "Apache-2.0",
+        "source": "/artifacts/model/needle3.cact",
+        "size": 35335380,
+        "sha256": "c9d915eca282ed42d1a09b143b592adb4cc6744ffe2d294adf5cfc5548170c38"
+      },
+      "verifiedAgainst": "CactusNeedleSharp 0.3.0 pins (a6be373), sha256 size+digest match"
+    },
+    "session": {
+      "ok": true,
+      "rc": 695,
+      "ms": 9857.4
+    },
+    "heavyInputChars": 107,
+    "cases": [
+      {
+        "label": "heavy-budget-256",
+        "maxNewTokens": 256,
+        "ok": true,
+        "rc": 81,
+        "rcEqualsBudget": false,
+        "rawLen": 479,
+        "error": null,
+        "ms": 2643.7,
+        "envelopeError": null,
+        "confidence": 0.0739,
+        "jsonParses": true,
+        "parseErr": null,
+        "rawTail": "ps\":59.7,\"decode_tps\":49.4,\"peak_ram_mb\":-2097151.2,\"validation\":{\"ungrounded\":[],\"negation\":false}}"
+      },
+      {
+        "label": "heavy-budget-1024",
+        "maxNewTokens": 1024,
+        "ok": true,
+        "rc": 81,
+        "rcEqualsBudget": false,
+        "rawLen": 479,
+        "error": null,
+        "ms": 2624,
+        "envelopeError": null,
+        "confidence": 0.0739,
+        "jsonParses": true,
+        "parseErr": null,
+        "rawTail": "ps\":59.2,\"decode_tps\":49.8,\"peak_ram_mb\":-2097151.2,\"validation\":{\"ungrounded\":[],\"negation\":false}}"
+      },
+      {
+        "label": "heavy-budget-4096",
+        "maxNewTokens": 4096,
+        "ok": true,
+        "rc": 81,
+        "rcEqualsBudget": false,
+        "rawLen": 479,
+        "error": null,
+        "ms": 2663.4,
+        "envelopeError": null,
+        "confidence": 0.0739,
+        "jsonParses": true,
+        "parseErr": null,
+        "rawTail": "ps\":59.3,\"decode_tps\":48.6,\"peak_ram_mb\":-2097151.2,\"validation\":{\"ungrounded\":[],\"negation\":false}}"
+      },
+      {
+        "label": "single-budget-256",
+        "maxNewTokens": 256,
+        "ok": true,
+        "rc": 39,
+        "rcEqualsBudget": false,
+        "rawLen": 366,
+        "error": null,
+        "ms": 1062.9,
+        "envelopeError": null,
+        "confidence": 0.1089,
+        "jsonParses": true,
+        "parseErr": null,
+        "rawTail": "ps\":60.3,\"decode_tps\":50.0,\"peak_ram_mb\":-2097151.2,\"validation\":{\"ungrounded\":[],\"negation\":false}}"
+      },
+      {
+        "label": "single-budget-64",
+        "maxNewTokens": 64,
+        "ok": true,
+        "rc": 39,
+        "rcEqualsBudget": false,
+        "rawLen": 366,
+        "error": null,
+        "ms": 1064.3,
+        "envelopeError": null,
+        "confidence": 0.1089,
+        "jsonParses": true,
+        "parseErr": null,
+        "rawTail": "ps\":60.1,\"decode_tps\":50.0,\"peak_ram_mb\":-2097151.2,\"validation\":{\"ungrounded\":[],\"negation\":false}}"
+      },
+      {
+        "label": "single-budget-62",
+        "maxNewTokens": 62,
+        "ok": true,
+        "rc": 39,
+        "rcEqualsBudget": false,
+        "rawLen": 366,
+        "error": null,
+        "ms": 1063.9,
+        "envelopeError": null,
+        "confidence": 0.1089,
+        "jsonParses": true,
+        "parseErr": null,
+        "rawTail": "ps\":59.8,\"decode_tps\":50.1,\"peak_ram_mb\":-2097151.2,\"validation\":{\"ungrounded\":[],\"negation\":false}}"
+      },
+      {
+        "label": "single-budget-61",
+        "maxNewTokens": 61,
+        "ok": true,
+        "rc": 39,
+        "rcEqualsBudget": false,
+        "rawLen": 366,
+        "error": null,
+        "ms": 1064.6,
+        "envelopeError": null,
+        "confidence": 0.1089,
+        "jsonParses": true,
+        "parseErr": null,
+        "rawTail": "ps\":60.1,\"decode_tps\":50.0,\"peak_ram_mb\":-2097151.2,\"validation\":{\"ungrounded\":[],\"negation\":false}}"
+      },
+      {
+        "label": "huge-prompt-budget-256",
+        "maxNewTokens": 256,
+        "ok": true,
+        "rc": 256,
+        "rcEqualsBudget": true,
+        "rawLen": 575,
+        "error": null,
+        "ms": 8686.9,
+        "envelopeError": "truncated",
+        "confidence": 0.0228,
+        "jsonParses": true,
+        "parseErr": null,
+        "rawTail": "y; 'Hungary' -> Hungary\",\"confidence\":0.0228,\"prefill_tps\":38.8,\"decode_tps\":31.1,\"peak_ram_mb\":0.0}"
+      }
+    ],
+    "huge-prompt-budget-256.init": {
+      "rc": 4686,
+      "ok": true,
+      "error": null
+    },
+    "bigSystemChars": 9661
+  },
+  "error": null
+}

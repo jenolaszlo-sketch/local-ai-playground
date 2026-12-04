@@ -1,0 +1,77 @@
+{
+  "experiment": "r18-blazor-subpath-static-refined",
+  "base": "http://127.0.0.1:8323/local-ai-playground",
+  "browser": "Chrome/158.0.8127.88",
+  "steps": {
+    "home": {
+      "bootText": "Local AI Playground (experimental)\nChat\nStructured output\nNeedle\nCompare\nScenarios\nLocal AI Playground — feasibility prototype\n\nTwo browser-native engines, independently initialized: Chrome's built-in LanguageModel (Prompt API) and Cactus 4.1.4 WASM running Needle 3 (needle3.cact, SHA-256-pinned to the CactusNeedleSharp 0.3.0 artifacts). No server, no API keys, no cloud inference.\n\nChrome AI (Prompt API)\nProbe\nNeedle 3 via Cactus WASM\n\nstatus: not initialized\n\nInitialize (verify + load)\n\nModes: ",
+      "href": "http://127.0.0.1:8323/local-ai-playground/#/",
+      "baseHref": "/local-ai-playground/",
+      "secureContext": true,
+      "laiChromeDefined": "object",
+      "laiNeedleDefined": "object",
+      "laiChromeAvailabilityFn": "function",
+      "needleResetEngineFn": "function",
+      "chromeProbe": {
+        "present": true,
+        "availability": "available",
+        "staticMembers": [
+          "length",
+          "name",
+          "prototype",
+          "availability",
+          "create"
+        ],
+        "prototypeMembers": [
+          "contextUsage",
+          "contextWindow",
+          "oncontextoverflow",
+          "append",
+          "clone",
+          "destroy",
+          "measureContextUsage",
+          "prompt",
+          "promptStreaming",
+          "constructor"
+        ],
+        "error": null
+      },
+      "limitationsShown": true
+    },
+    "scenarios": {
+      "gridText": "A chrome-free\n4444.5 ms\nraw\n```json\n{\n  \"countries\": [\"HU\", \"AT\", \"PH\"],\n  \"unit\": \"celsius\"\n}\n```\nB chrome-schema\n4386.4 ms · context 187/9216\nraw\n{\"countries\": [\"HU\", \"AT\", \"PH\"], \"unit\": \"celsius\", \"clarification\": \"\"}\nparsed\n{\n  \"countries\": [\n    \"HU\",\n    \"AT\",\n    \"PH\"\n  ],\n  \"unit\": \"celsius\",\n  \"clarification\": \"\"\n}\n\nvalid against the supplied schema (schema validity does not imply semantic correctness)\n\nD chrome-text→needle\n3198.1 ms · complete 1883.4 ms\nraw\n```json\n{\n  \"countries\": [\"HU\", \"AT\", \"PH\"],\n  \"unit\": \"celsius\"\n}\n```\n---\noutcome=Suppressed conf=0.2838 rc=54/1024 budgetExhausted=False envelopeError=none\ncalls: (none)\nsuppressed: get_weather\nparsed\n{\n  \"Success\": true,\n  \"Calls\": [],\n  \"ResponseType\": \"call\",\n  \"SuppressedCalls\": [\n    {\n      \"Name\": \"get_weather\",\n      \"Arguments\": {\n        \"countries\": [\n          \"HU\",\n          \"AT\",\n          \"PH\"\n        ],\n        \"unit\": \"celsius\"\n      }\n    }\n  ],\n  \"RejectedCalls\": [],\n  \"Validation\": {\n    \"Ungrounded\": [],\n    \"Negation\": false\n  },\n  \"Reason\": null,\n  \"PeakRamMegabytes\": null,\n  \"Confidence\": 0.2838,\n  \"Reasoning\": \"countries [\\u0022HU\\u0022,\\u0022AT\\u0022, \\u0022PH\\u0022] from query; unit \\u0022celsius\\u0022 from query\",\n  \"Error\": null,\n  \"ErrorCode\": null,\n  \"PrefillTokensPerSecond\": 81.5,\n  \"DecodeTokensPerSecond\": 62\n}\nC needle-direct\n17007.6 ms · complete 16999.5 ms\nraw\noutcome=Failed conf=0.1196 rc=1024/1024 budgetExhausted=True envelopeError=truncated\ncalls: (none)\nerror: tool call truncated: token budget exhausted (truncated)\nparsed\n{\n  \"Success\": false,\n  \"Calls\": [],\n  \"ResponseType\": \"call\",\n  \"SuppressedCalls\": [],\n  \"RejectedCalls\": [],\n  \"Validation\": null,\n  \"Reason\": \"runtime_failure\",\n  \"PeakRamMegabytes\": 0,\n  \"Confidence\": 0.1196,\n  \"Reasoning\": \"countries [\\u0027Austria\\u0027,\\u0027Philippines\\u0027] from query; no other parameters.\",\n  \"Error\": \"tool call truncated: token budget exhausted\",\n  \"ErrorCode\": \"truncated\",\n  \"PrefillTokensPerSecond\": 81,\n  \"DecodeTokensPerSecond\": 61.8\n}"
+    },
+    "needle": {
+      "status": "status: ready",
+      "resultText": "Outcome: LowConfidence (policy: minimum confidence 0.80) — confidence: 0.3942 — wall 3672 ms, complete 1199 ms — rc=62 / 1024 tokens — envelope error_code: none\nAccepted calls\nfind_hotel({\"city\":\"Budapest\",\"guests\":2,\"nights\":3})\nnative validation: negation=False ungrounded=[]\nreasoning\ncity 'Budapest' from query; guests 2 from 'two adults'; nights 3 from 'three nights'.\nRaw native envelope (WASM peak_ram_mb sanitized to null before fail-closed parse, R-06)\n{\n  \"Success\": true,\n  \"Calls\": [\n    {\n      \"Name\": \"find_hotel\",\n      \"Arguments\": {\n        \"city\": \"Budapest\",\n        \"guests\": 2,\n        \"nights\": 3\n      }\n    }\n  ],\n  \"ResponseType\": \"call\",\n  \"SuppressedCalls\": [],\n  \"RejectedCalls\": [],\n  \"Validation\": {\n    \"Ungrounded\": [],\n    \"Negation\": false\n  },\n  \"Reason\": null,\n  \"PeakRamMegabytes\": null,\n  \"Confidence\": 0.3942,\n  \"Reasoning\": \"city \\u0027Budapest\\u0027 from query; guests 2 from \\u0027two adults\\u0027; nights 3 from \\u0027three nights\\u0027.\",\n  \"Error\": null,\n  \"ErrorCode\": null,\n  \"PrefillTokensPerSecond\": 78.7,\n  \"DecodeTokensPerSecond\": 67.7\n}\n\nGenerated tool calls are never executed."
+    }
+  },
+  "network": {
+    "total": 52,
+    "non200": [
+      {
+        "url": "http://127.0.0.1:8323/favicon.ico",
+        "status": 404,
+        "mime": "text/plain"
+      }
+    ],
+    "artifacts": [
+      {
+        "url": "/artifacts/wasm-4.1.4/cactus.js",
+        "status": 200,
+        "mime": "text/javascript"
+      },
+      {
+        "url": "/artifacts/wasm-4.1.4/cactus.wasm",
+        "status": 200,
+        "mime": "application/wasm"
+      },
+      {
+        "url": "/artifacts/model/needle3.cact",
+        "status": 200,
+        "mime": "application/octet-stream"
+      }
+    ]
+  },
+  "finished": true
+}

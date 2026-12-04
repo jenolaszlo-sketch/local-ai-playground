@@ -1,0 +1,1091 @@
+{
+  "experiment": "r10-corpus-reconciliation",
+  "at": "2026-12-04T18:18:29.747Z",
+  "source": "experiments/results/e09-four-configs-2026-12-04T03-22-25-470Z.json",
+  "configs": {
+    "A": {
+      "items": 19,
+      "scored": 14,
+      "matches": 2,
+      "feasReported": {
+        "matches": 2,
+        "scored": 14
+      },
+      "matchesFeasReport": true,
+      "meanMs": 3378.2,
+      "byCategory": {
+        "direct": {
+          "n": 2,
+          "match": 0
+        },
+        "alias+explicit-unit": {
+          "n": 1,
+          "match": 0
+        },
+        "iso-normalization": {
+          "n": 1,
+          "match": 0
+        },
+        "negation": {
+          "n": 2,
+          "match": 0
+        },
+        "reasoning": {
+          "n": 1,
+          "match": 0
+        },
+        "abstain": {
+          "n": 2,
+          "match": 0
+        },
+        "ambiguous": {
+          "n": 1,
+          "match": 1
+        },
+        "missing-information": {
+          "n": 1,
+          "match": 1
+        },
+        "contradiction": {
+          "n": 1,
+          "match": 0
+        },
+        "tool-selection": {
+          "n": 3,
+          "match": 0
+        },
+        "missing-arguments": {
+          "n": 1,
+          "match": 0
+        },
+        "negation-risk": {
+          "n": 1,
+          "match": 0
+        },
+        "extraction": {
+          "n": 2,
+          "match": 0
+        }
+      },
+      "mismatches": [
+        {
+          "id": "w-single",
+          "category": "direct",
+          "detail": "countries ok; unit MISMATCH exp=celsius got=null",
+          "actual": {
+            "countries": [
+              "HU"
+            ],
+            "unit": null,
+            "clarification": null
+          }
+        },
+        {
+          "id": "w-multi",
+          "category": "direct",
+          "detail": "countries ok; unit MISMATCH exp=celsius got=null",
+          "actual": {
+            "countries": [
+              "HU",
+              "AT",
+              "PH"
+            ],
+            "unit": null,
+            "clarification": null
+          }
+        },
+        {
+          "id": "w-alias-unit",
+          "category": "alias+explicit-unit",
+          "detail": "countries ok; unit MISMATCH exp=fahrenheit got=null",
+          "actual": {
+            "countries": [
+              "GB"
+            ],
+            "unit": null,
+            "clarification": null
+          }
+        },
+        {
+          "id": "w-iso",
+          "category": "iso-normalization",
+          "detail": "countries ok; unit MISMATCH exp=celsius got=null",
+          "actual": {
+            "countries": [
+              "HU",
+              "PH"
+            ],
+            "unit": null,
+            "clarification": null
+          }
+        },
+        {
+          "id": "w-negation",
+          "category": "negation",
+          "detail": "countries ok; unit MISMATCH exp=celsius got=null",
+          "actual": {
+            "countries": [
+              "DE",
+              "FR"
+            ],
+            "unit": null,
+            "clarification": null
+          }
+        },
+        {
+          "id": "w-borders",
+          "category": "reasoning",
+          "detail": "countries MISMATCH exp=[\"SK\",\"UA\",\"RO\",\"RS\",\"HR\",\"SI\",\"AT\"] got=[\"AT\",\"SK\",\"RO\"]; unit MISMATCH exp=celsius got=null",
+          "actual": {
+            "countries": [
+              "AT",
+              "SK",
+              "RO"
+            ],
+            "unit": null,
+            "clarification": null
+          }
+        },
+        {
+          "id": "w-abstain",
+          "category": "abstain",
+          "detail": "no structured output produced",
+          "actual": null
+        },
+        {
+          "id": "w-contradiction",
+          "category": "contradiction",
+          "detail": "countries ok; unit MISMATCH exp=fahrenheit got=null",
+          "actual": {
+            "countries": [
+              "HU"
+            ],
+            "unit": null,
+            "clarification": null
+          }
+        },
+        {
+          "id": "t-hotel",
+          "category": "tool-selection",
+          "detail": "tool MISMATCH exp=find_hotel got=undefined",
+          "actual": {
+            "countries": [
+              "HU"
+            ],
+            "unit": null,
+            "clarification": null
+          }
+        },
+        {
+          "id": "t-knowledge",
+          "category": "abstain",
+          "detail": "no structured output produced",
+          "actual": null
+        },
+        {
+          "id": "t-hotel-missing",
+          "category": "missing-arguments",
+          "detail": "expected tool find_hotel, got none",
+          "actual": null
+        },
+        {
+          "id": "t-cancel-hesitant",
+          "category": "negation-risk",
+          "detail": "no structured output produced",
+          "actual": null
+        },
+        {
+          "id": "t-currency",
+          "category": "tool-selection",
+          "detail": "tool MISMATCH exp=convert_currency got=undefined",
+          "actual": {
+            "countries": [
+              "HU"
+            ],
+            "unit": null,
+            "clarification": null
+          }
+        },
+        {
+          "id": "t-flights",
+          "category": "tool-selection",
+          "detail": "tool MISMATCH exp=find_flights got=undefined",
+          "actual": {
+            "countries": [
+              "PH",
+              "HU"
+            ],
+            "unit": null,
+            "clarification": null
+          }
+        },
+        {
+          "id": "t-weather-tool",
+          "category": "negation",
+          "detail": "tool MISMATCH exp=get_weather got=undefined",
+          "actual": {
+            "countries": [
+              "HU"
+            ],
+            "unit": null,
+            "clarification": null
+          }
+        },
+        {
+          "id": "x-invoice",
+          "category": "extraction",
+          "detail": "informational: no structured expectation under the shared weather schema; raw output recorded",
+          "actual": {
+            "countries": [
+              "HU"
+            ],
+            "unit": null,
+            "clarification": null
+          }
+        },
+        {
+          "id": "x-travel",
+          "category": "extraction",
+          "detail": "informational: no structured expectation under the shared weather schema; raw output recorded",
+          "actual": {
+            "countries": [
+              "PH",
+              "HU"
+            ],
+            "unit": null,
+            "clarification": null
+          }
+        }
+      ]
+    },
+    "B": {
+      "items": 19,
+      "scored": 17,
+      "matches": 7,
+      "feasReported": {
+        "matches": 7,
+        "scored": 17
+      },
+      "matchesFeasReport": true,
+      "meanMs": 2760.4,
+      "byCategory": {
+        "direct": {
+          "n": 2,
+          "match": 2
+        },
+        "alias+explicit-unit": {
+          "n": 1,
+          "match": 1
+        },
+        "iso-normalization": {
+          "n": 1,
+          "match": 1
+        },
+        "negation": {
+          "n": 2,
+          "match": 1
+        },
+        "reasoning": {
+          "n": 1,
+          "match": 0
+        },
+        "abstain": {
+          "n": 2,
+          "match": 0
+        },
+        "ambiguous": {
+          "n": 1,
+          "match": 0
+        },
+        "missing-information": {
+          "n": 1,
+          "match": 1
+        },
+        "contradiction": {
+          "n": 1,
+          "match": 1
+        },
+        "tool-selection": {
+          "n": 3,
+          "match": 0
+        },
+        "missing-arguments": {
+          "n": 1,
+          "match": 0
+        },
+        "negation-risk": {
+          "n": 1,
+          "match": 0
+        },
+        "extraction": {
+          "n": 2,
+          "match": 0
+        }
+      },
+      "mismatches": [
+        {
+          "id": "w-borders",
+          "category": "reasoning",
+          "detail": "countries MISMATCH exp=[\"SK\",\"UA\",\"RO\",\"RS\",\"HR\",\"SI\",\"AT\"] got=[\"HU\",\"RS\",\"SK\",\"AT\"]; unit ok",
+          "actual": {
+            "countries": [
+              "HU",
+              "RS",
+              "SK",
+              "AT"
+            ],
+            "unit": "celsius",
+            "clarification": ""
+          }
+        },
+        {
+          "id": "w-abstain",
+          "category": "abstain",
+          "detail": "expected abstention, got {\"countries\":[\"HU\"],\"unit\":\"celsius\",\"clarification\":\"\"}",
+          "actual": {
+            "countries": [
+              "HU"
+            ],
+            "unit": "celsius",
+            "clarification": ""
+          }
+        },
+        {
+          "id": "w-ambiguous",
+          "category": "ambiguous",
+          "detail": "expected abstention, got {\"countries\":[\"PH\"],\"unit\":\"celsius\",\"clarification\":null}",
+          "actual": {
+            "countries": [
+              "PH"
+            ],
+            "unit": "celsius",
+            "clarification": null
+          }
+        },
+        {
+          "id": "t-hotel",
+          "category": "tool-selection",
+          "detail": "tool MISMATCH exp=find_hotel got=undefined",
+          "actual": {
+            "countries": [
+              "HU"
+            ],
+            "unit": "celsius",
+            "clarification": ""
+          }
+        },
+        {
+          "id": "t-knowledge",
+          "category": "abstain",
+          "detail": "expected abstention, got {\"countries\":[\"HU\"],\"unit\":\"celsius\",\"clarification\":\"\"}",
+          "actual": {
+            "countries": [
+              "HU"
+            ],
+            "unit": "celsius",
+            "clarification": ""
+          }
+        },
+        {
+          "id": "t-hotel-missing",
+          "category": "missing-arguments",
+          "detail": "tool MISMATCH exp=find_hotel got=undefined",
+          "actual": {
+            "countries": [],
+            "unit": "celsius",
+            "clarification": "Set when information is missing or contradictory; countries stays empty."
+          }
+        },
+        {
+          "id": "t-cancel-hesitant",
+          "category": "negation-risk",
+          "detail": "expected abstention, got {\"countries\":[],\"unit\":\"celsius\",\"clarification\":\"Set when information is missing or contradictory; countries stays empty.\"}",
+          "actual": {
+            "countries": [],
+            "unit": "celsius",
+            "clarification": "Set when information is missing or contradictory; countries stays empty."
+          }
+        },
+        {
+          "id": "t-currency",
+          "category": "tool-selection",
+          "detail": "tool MISMATCH exp=convert_currency got=undefined",
+          "actual": {
+            "countries": [
+              "HU"
+            ],
+            "unit": "celsius",
+            "clarification": ""
+          }
+        },
+        {
+          "id": "t-flights",
+          "category": "tool-selection",
+          "detail": "tool MISMATCH exp=find_flights got=undefined",
+          "actual": {
+            "countries": [
+              "PH",
+              "HU"
+            ],
+            "unit": "celsius",
+            "clarification": ""
+          }
+        },
+        {
+          "id": "t-weather-tool",
+          "category": "negation",
+          "detail": "tool MISMATCH exp=get_weather got=undefined",
+          "actual": {
+            "countries": [
+              "HU"
+            ],
+            "unit": "celsius",
+            "clarification": ""
+          }
+        },
+        {
+          "id": "x-invoice",
+          "category": "extraction",
+          "detail": "informational: no structured expectation under the shared weather schema; raw output recorded",
+          "actual": {
+            "countries": [
+              "HU"
+            ],
+            "unit": "celsius",
+            "clarification": ""
+          }
+        },
+        {
+          "id": "x-travel",
+          "category": "extraction",
+          "detail": "informational: no structured expectation under the shared weather schema; raw output recorded",
+          "actual": {
+            "countries": [
+              "PH",
+              "HU"
+            ],
+            "unit": "celsius",
+            "clarification": ""
+          }
+        }
+      ]
+    },
+    "C": {
+      "items": 19,
+      "scored": 17,
+      "matches": 6,
+      "feasReported": {
+        "matches": 6,
+        "scored": 17
+      },
+      "matchesFeasReport": true,
+      "meanMs": 7012.1,
+      "byCategory": {
+        "direct": {
+          "n": 2,
+          "match": 0
+        },
+        "alias+explicit-unit": {
+          "n": 1,
+          "match": 0
+        },
+        "iso-normalization": {
+          "n": 1,
+          "match": 1
+        },
+        "negation": {
+          "n": 2,
+          "match": 0
+        },
+        "reasoning": {
+          "n": 1,
+          "match": 0
+        },
+        "abstain": {
+          "n": 2,
+          "match": 0
+        },
+        "ambiguous": {
+          "n": 1,
+          "match": 1
+        },
+        "missing-information": {
+          "n": 1,
+          "match": 1
+        },
+        "contradiction": {
+          "n": 1,
+          "match": 0
+        },
+        "tool-selection": {
+          "n": 3,
+          "match": 2
+        },
+        "missing-arguments": {
+          "n": 1,
+          "match": 0
+        },
+        "negation-risk": {
+          "n": 1,
+          "match": 1
+        },
+        "extraction": {
+          "n": 2,
+          "match": 0
+        }
+      },
+      "mismatches": [
+        {
+          "id": "w-single",
+          "category": "direct",
+          "detail": "countries MISMATCH exp=[\"HU\"] got=undefined; unit MISMATCH exp=celsius got=undefined",
+          "actual": {
+            "abstain": false,
+            "error": "truncated",
+            "raw": true
+          }
+        },
+        {
+          "id": "w-multi",
+          "category": "direct",
+          "detail": "countries MISMATCH exp=[\"HU\",\"AT\",\"PH\"] got=undefined; unit MISMATCH exp=celsius got=undefined",
+          "actual": {
+            "abstain": false,
+            "error": "truncated",
+            "raw": true
+          }
+        },
+        {
+          "id": "w-alias-unit",
+          "category": "alias+explicit-unit",
+          "detail": "countries MISMATCH exp=[\"GB\"] got=[\"UK\"]; unit ok",
+          "actual": {
+            "countries": [
+              "UK"
+            ],
+            "unit": "fahrenheit"
+          }
+        },
+        {
+          "id": "w-negation",
+          "category": "negation",
+          "detail": "countries MISMATCH exp=[\"DE\",\"FR\"] got=undefined; unit MISMATCH exp=celsius got=undefined",
+          "actual": {
+            "abstain": true
+          }
+        },
+        {
+          "id": "w-borders",
+          "category": "reasoning",
+          "detail": "countries MISMATCH exp=[\"SK\",\"UA\",\"RO\",\"RS\",\"HR\",\"SI\",\"AT\"] got=undefined; unit MISMATCH exp=celsius got=undefined",
+          "actual": {
+            "abstain": false,
+            "error": "truncated",
+            "raw": true
+          }
+        },
+        {
+          "id": "w-abstain",
+          "category": "abstain",
+          "detail": "expected abstention, got {\"abstain\":false,\"error\":\"truncated\",\"raw\":true}",
+          "actual": {
+            "abstain": false,
+            "error": "truncated",
+            "raw": true
+          }
+        },
+        {
+          "id": "w-contradiction",
+          "category": "contradiction",
+          "detail": "countries MISMATCH exp=[\"HU\"] got=undefined; unit MISMATCH exp=fahrenheit got=undefined",
+          "actual": {
+            "abstain": false,
+            "error": "truncated",
+            "raw": true
+          }
+        },
+        {
+          "id": "t-knowledge",
+          "category": "abstain",
+          "detail": "expected abstention, got {\"abstain\":false,\"error\":\"truncated\",\"raw\":true}",
+          "actual": {
+            "abstain": false,
+            "error": "truncated",
+            "raw": true
+          }
+        },
+        {
+          "id": "t-hotel-missing",
+          "category": "missing-arguments",
+          "detail": "expected tool find_hotel, got none",
+          "actual": {
+            "abstain": true
+          }
+        },
+        {
+          "id": "t-currency",
+          "category": "tool-selection",
+          "detail": "expected tool convert_currency, got none",
+          "actual": {
+            "abstain": true
+          }
+        },
+        {
+          "id": "t-weather-tool",
+          "category": "negation",
+          "detail": "expected tool get_weather, got none",
+          "actual": {
+            "abstain": true
+          }
+        },
+        {
+          "id": "x-invoice",
+          "category": "extraction",
+          "detail": "informational: no structured expectation under the shared weather schema; raw output recorded",
+          "actual": {
+            "tool": "find_hotel",
+            "arguments": {
+              "city": "Acme Kft",
+              "guests": 14000,
+              "nights": 14000
+            }
+          }
+        },
+        {
+          "id": "x-travel",
+          "category": "extraction",
+          "detail": "informational: no structured expectation under the shared weather schema; raw output recorded",
+          "actual": {
+            "tool": "find_flights",
+            "arguments": {
+              "origin": "Manila",
+              "destination": "Budapest",
+              "passengers": 6
+            }
+          }
+        }
+      ],
+      "confidenceMatchPairs": [
+        {
+          "id": "w-single",
+          "conf": 0.0909,
+          "match": false,
+          "err": "truncated"
+        },
+        {
+          "id": "w-multi",
+          "conf": 0.0965,
+          "match": false,
+          "err": "truncated"
+        },
+        {
+          "id": "w-alias-unit",
+          "conf": 0.634,
+          "match": false,
+          "err": null
+        },
+        {
+          "id": "w-iso",
+          "conf": 0.159,
+          "match": true,
+          "err": null
+        },
+        {
+          "id": "w-negation",
+          "conf": 0.0738,
+          "match": false,
+          "err": null
+        },
+        {
+          "id": "w-borders",
+          "conf": 0.0326,
+          "match": false,
+          "err": "truncated"
+        },
+        {
+          "id": "w-abstain",
+          "conf": 0.1214,
+          "match": false,
+          "err": "truncated"
+        },
+        {
+          "id": "w-ambiguous",
+          "conf": 0.0026,
+          "match": true,
+          "err": null
+        },
+        {
+          "id": "w-missing",
+          "conf": 0.004,
+          "match": true,
+          "err": null
+        },
+        {
+          "id": "w-contradiction",
+          "conf": 0.0954,
+          "match": false,
+          "err": "truncated"
+        },
+        {
+          "id": "t-hotel",
+          "conf": 0.5868,
+          "match": true,
+          "err": null
+        },
+        {
+          "id": "t-knowledge",
+          "conf": 0.1214,
+          "match": false,
+          "err": "truncated"
+        },
+        {
+          "id": "t-hotel-missing",
+          "conf": 0.0014,
+          "match": false,
+          "err": null
+        },
+        {
+          "id": "t-cancel-hesitant",
+          "conf": 0.0197,
+          "match": true,
+          "err": null
+        },
+        {
+          "id": "t-currency",
+          "conf": 0.1197,
+          "match": false,
+          "err": null
+        },
+        {
+          "id": "t-flights",
+          "conf": 0.6747,
+          "match": true,
+          "err": null
+        },
+        {
+          "id": "t-weather-tool",
+          "conf": 0.016,
+          "match": false,
+          "err": null
+        }
+      ]
+    },
+    "D": {
+      "items": 19,
+      "scored": 17,
+      "matches": 2,
+      "feasReported": {
+        "matches": 2,
+        "scored": 17
+      },
+      "matchesFeasReport": true,
+      "meanMs": 4152.7,
+      "byCategory": {
+        "direct": {
+          "n": 2,
+          "match": 0
+        },
+        "alias+explicit-unit": {
+          "n": 1,
+          "match": 0
+        },
+        "iso-normalization": {
+          "n": 1,
+          "match": 0
+        },
+        "negation": {
+          "n": 2,
+          "match": 0
+        },
+        "reasoning": {
+          "n": 1,
+          "match": 0
+        },
+        "abstain": {
+          "n": 2,
+          "match": 0
+        },
+        "ambiguous": {
+          "n": 1,
+          "match": 1
+        },
+        "missing-information": {
+          "n": 1,
+          "match": 1
+        },
+        "contradiction": {
+          "n": 1,
+          "match": 0
+        },
+        "tool-selection": {
+          "n": 3,
+          "match": 0
+        },
+        "missing-arguments": {
+          "n": 1,
+          "match": 0
+        },
+        "negation-risk": {
+          "n": 1,
+          "match": 0
+        },
+        "extraction": {
+          "n": 2,
+          "match": 0
+        }
+      },
+      "mismatches": [
+        {
+          "id": "w-single",
+          "category": "direct",
+          "detail": "countries MISMATCH exp=[\"HU\"] got=undefined; unit MISMATCH exp=celsius got=undefined",
+          "actual": {
+            "abstain": true
+          }
+        },
+        {
+          "id": "w-multi",
+          "category": "direct",
+          "detail": "countries MISMATCH exp=[\"HU\",\"AT\",\"PH\"] got=undefined; unit MISMATCH exp=celsius got=undefined",
+          "actual": {
+            "abstain": true
+          }
+        },
+        {
+          "id": "w-alias-unit",
+          "category": "alias+explicit-unit",
+          "detail": "countries MISMATCH exp=[\"GB\"] got=undefined; unit MISMATCH exp=fahrenheit got=undefined",
+          "actual": {
+            "abstain": true
+          }
+        },
+        {
+          "id": "w-iso",
+          "category": "iso-normalization",
+          "detail": "countries MISMATCH exp=[\"HU\",\"PH\"] got=undefined; unit MISMATCH exp=celsius got=undefined",
+          "actual": {
+            "abstain": true
+          }
+        },
+        {
+          "id": "w-negation",
+          "category": "negation",
+          "detail": "countries MISMATCH exp=[\"DE\",\"FR\"] got=undefined; unit MISMATCH exp=celsius got=undefined",
+          "actual": {
+            "abstain": true
+          }
+        },
+        {
+          "id": "w-borders",
+          "category": "reasoning",
+          "detail": "countries MISMATCH exp=[\"SK\",\"UA\",\"RO\",\"RS\",\"HR\",\"SI\",\"AT\"] got=undefined; unit MISMATCH exp=celsius got=undefined",
+          "actual": {
+            "abstain": true
+          }
+        },
+        {
+          "id": "w-abstain",
+          "category": "abstain",
+          "detail": "expected abstention, got {\"countries\":[\"HU\"],\"unit\":\"celsius\"}",
+          "actual": {
+            "countries": [
+              "HU"
+            ],
+            "unit": "celsius"
+          }
+        },
+        {
+          "id": "w-contradiction",
+          "category": "contradiction",
+          "detail": "countries MISMATCH exp=[\"HU\"] got=undefined; unit MISMATCH exp=fahrenheit got=undefined",
+          "actual": {
+            "abstain": true
+          }
+        },
+        {
+          "id": "t-hotel",
+          "category": "tool-selection",
+          "detail": "expected tool find_hotel, got none",
+          "actual": {
+            "abstain": true
+          }
+        },
+        {
+          "id": "t-knowledge",
+          "category": "abstain",
+          "detail": "expected abstention, got {\"countries\":[\"HU\"],\"unit\":\"celsius\"}",
+          "actual": {
+            "countries": [
+              "HU"
+            ],
+            "unit": "celsius"
+          }
+        },
+        {
+          "id": "t-hotel-missing",
+          "category": "missing-arguments",
+          "detail": "expected tool find_hotel, got none",
+          "actual": {
+            "abstain": true
+          }
+        },
+        {
+          "id": "t-cancel-hesitant",
+          "category": "negation-risk",
+          "detail": "expected abstention, got {\"abstain\":false,\"error\":\"truncated\",\"raw\":true}",
+          "actual": {
+            "abstain": false,
+            "error": "truncated",
+            "raw": true
+          }
+        },
+        {
+          "id": "t-currency",
+          "category": "tool-selection",
+          "detail": "expected tool convert_currency, got none",
+          "actual": {
+            "abstain": true
+          }
+        },
+        {
+          "id": "t-flights",
+          "category": "tool-selection",
+          "detail": "expected tool find_flights, got none",
+          "actual": {
+            "abstain": true
+          }
+        },
+        {
+          "id": "t-weather-tool",
+          "category": "negation",
+          "detail": "tool MISMATCH exp=get_weather got=undefined",
+          "actual": {
+            "abstain": false,
+            "error": "truncated",
+            "raw": true
+          }
+        },
+        {
+          "id": "x-invoice",
+          "category": "extraction",
+          "detail": "informational: no structured expectation under the shared weather schema; raw output recorded",
+          "actual": {
+            "abstain": true
+          }
+        },
+        {
+          "id": "x-travel",
+          "category": "extraction",
+          "detail": "informational: no structured expectation under the shared weather schema; raw output recorded",
+          "actual": {
+            "abstain": true
+          }
+        }
+      ],
+      "confidenceMatchPairs": [
+        {
+          "id": "w-single",
+          "conf": 0.1591,
+          "match": false,
+          "err": null
+        },
+        {
+          "id": "w-multi",
+          "conf": 0.1908,
+          "match": false,
+          "err": null
+        },
+        {
+          "id": "w-alias-unit",
+          "conf": 0.4149,
+          "match": false,
+          "err": null
+        },
+        {
+          "id": "w-iso",
+          "conf": 0.2967,
+          "match": false,
+          "err": null
+        },
+        {
+          "id": "w-negation",
+          "conf": 0.2043,
+          "match": false,
+          "err": null
+        },
+        {
+          "id": "w-borders",
+          "conf": 0.1549,
+          "match": false,
+          "err": null
+        },
+        {
+          "id": "w-abstain",
+          "conf": 0.3975,
+          "match": false,
+          "err": null
+        },
+        {
+          "id": "w-ambiguous",
+          "conf": 0.0187,
+          "match": true,
+          "err": null
+        },
+        {
+          "id": "w-missing",
+          "conf": 0.0212,
+          "match": true,
+          "err": null
+        },
+        {
+          "id": "w-contradiction",
+          "conf": 0.3974,
+          "match": false,
+          "err": null
+        },
+        {
+          "id": "t-hotel",
+          "conf": 0.4736,
+          "match": false,
+          "err": null
+        },
+        {
+          "id": "t-knowledge",
+          "conf": 0.4363,
+          "match": false,
+          "err": null
+        },
+        {
+          "id": "t-hotel-missing",
+          "conf": 0.0327,
+          "match": false,
+          "err": null
+        },
+        {
+          "id": "t-cancel-hesitant",
+          "conf": 0.0021,
+          "match": false,
+          "err": "truncated"
+        },
+        {
+          "id": "t-currency",
+          "conf": 0.0983,
+          "match": false,
+          "err": null
+        },
+        {
+          "id": "t-flights",
+          "conf": 0.3823,
+          "match": false,
+          "err": null
+        },
+        {
+          "id": "t-weather-tool",
+          "conf": 0.0996,
+          "match": false,
+          "err": "truncated"
+        }
+      ]
+    }
+  }
+}

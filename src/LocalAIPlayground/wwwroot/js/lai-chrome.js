@@ -19,6 +19,15 @@ window.laiChrome = (() => {
     };
   }
 
+  // REFINE-01 (R-02): availability() accepts the same options used for prompting;
+  // exposed separately so the UI can show availability for the exact configuration.
+  async function availability(options) {
+    const lm = globalThis.LanguageModel;
+    if (!lm) return 'unavailable: LanguageModel is not defined';
+    try { return await lm.availability(options ?? {}); }
+    catch (e) { return `${e.name}: ${e.message}`; }
+  }
+
   async function create(opts) {
     const t0 = performance.now();
     try {
@@ -72,10 +81,12 @@ window.laiChrome = (() => {
     return { contextUsage: s.contextUsage ?? null, contextWindow: s.contextWindow ?? null };
   }
 
-  async function measureContextUsage(handle, input) {
+  async function measureContextUsage(handle, input, options) {
     const s = sessions.get(handle);
     if (!s || typeof s.measureContextUsage !== 'function') return null;
-    return await s.measureContextUsage(input);
+    // REFINE-01 (R-02): the constraint option is accepted here too; on Chrome 158
+    // the measured usage did not include the schema, so callers should not rely on it.
+    return await s.measureContextUsage(input, options ?? undefined);
   }
 
   async function clone(handle) {
@@ -96,5 +107,5 @@ window.laiChrome = (() => {
     if (s) { try { s.destroy(); } catch { /* already destroyed */ } sessions.delete(handle); }
   }
 
-  return { probe, create, prompt, promptStream, context, measureContextUsage, clone, destroy };
+  return { probe, availability, create, prompt, promptStream, context, measureContextUsage, clone, destroy };
 })();

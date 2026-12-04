@@ -5,7 +5,15 @@ namespace LocalAIPlayground.Adapters.Browser;
 /// <summary>DTOs mirroring the window.laiNeedle JS interop surface (wwwroot/js/lai-needle.js).</summary>
 public sealed record NeedleInitResult(bool Ok, double BootMs, double LoadMs, string? ProvenanceJson, string? Error);
 public sealed record NeedleSessionResult(bool Ok, int Handle, double Ms, string? Error);
-public sealed record NeedleCompleteResult(bool Ok, int Rc, string? Raw, double Ms, string? Error);
+
+/// <summary>
+/// One cactus_complete call. REFINE-01 (R-06/R-06b): Rc is the number of tokens actually
+/// generated (Rc &lt; 0 = engine error, message in Raw/Error); Rc == MaxNewTokens means the
+/// output hit the token budget; <see cref="Truncated"/> is true when the envelope reports
+/// error_code "truncated" (prompt- or output-side) or the budget was hit exactly.
+/// OutCapacity too small fails closed with rc=-1 and a clear message.
+/// </summary>
+public sealed record NeedleCompleteResult(bool Ok, int Rc, string? Raw, double Ms, string? Error, bool Truncated, int MaxNewTokens);
 public sealed record NeedleSimpleResult(bool Ok, string? Error);
 
 /// <summary>
@@ -39,11 +47,15 @@ public sealed class NeedleWasmClient
         return result.Handle;
     }
 
-    public async ValueTask<NeedleCompleteResult> CompleteAsync(int handle, string input, int maxNewTokens, CancellationToken ct = default) =>
-        await _js.InvokeAsync<NeedleCompleteResult>("laiNeedle.complete", handle, input, maxNewTokens, ct);
+    public async ValueTask<NeedleCompleteResult> CompleteAsync(int handle, string input, int maxNewTokens, int outCapacity = 65536, CancellationToken ct = default) =>
+        await _js.InvokeAsync<NeedleCompleteResult>("laiNeedle.complete", handle, input, maxNewTokens, outCapacity, ct);
 
     public async ValueTask ResetAsync(int handle, CancellationToken ct = default) =>
         await _js.InvokeAsync<NeedleSimpleResult>("laiNeedle.reset", handle, ct);
+
+    /// <summary>Engine-global cactus_reset (recovery path); clears all session handles.</summary>
+    public async ValueTask ResetEngineAsync(CancellationToken ct = default) =>
+        await _js.InvokeAsync<NeedleSimpleResult>("laiNeedle.resetEngine", ct);
 
     public async ValueTask DestroyAsync(int handle, CancellationToken ct = default)
     {

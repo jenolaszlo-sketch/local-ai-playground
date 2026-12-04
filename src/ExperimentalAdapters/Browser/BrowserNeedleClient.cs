@@ -23,6 +23,16 @@ namespace LocalAIPlayground.Adapters.Browser;
 /// - conversation state is engine-global, so each session starts with cactus_reset
 ///   followed by cactus_init, mirroring the native one-session-per-process rule.
 /// </summary>
+/// <summary>
+/// Detailed result of one Needle compilation on the browser transport. REFINE-01
+/// (R-06/R-06b) established the termination contract: Rc = tokens generated,
+/// Rc &lt; 0 = engine error, Rc == MaxNewTokens or envelope error_code "truncated"
+/// = budget/prompt truncation (BudgetExhausted).
+/// </summary>
+public sealed record BrowserNeedleResult(
+    ToolCallCompilation Compilation, int Rc, int MaxNewTokens, bool BudgetExhausted,
+    string? EnvelopeErrorCode, double Ms);
+
 public sealed class BrowserNeedleClient : IToolCallCompiler, IStructuredExtractor, INeedleSessionFactory, IAsyncDisposable
 {
     private readonly NeedleWasmClient _wasm;
@@ -37,6 +47,13 @@ public sealed class BrowserNeedleClient : IToolCallCompiler, IStructuredExtracto
     public async ValueTask EnsureReadyAsync(CancellationToken ct = default) =>
         await _wasm.EnsureInitializedAsync(allowRemote: true, ct);
 
+    /// <summary>Engine-global reset (cactus_reset) — the recovery path after an error (R-05/R-16).</summary>
+    public async ValueTask ResetEngineAsync(CancellationToken ct = default)
+    {
+        await EnsureReadyAsync(ct);
+        await _wasm.ResetEngineAsync(ct);
+    }
+
     public async ValueTask<ToolCallCompilation> CompileAsync(string input, IReadOnlyList<NeedleTool> tools,
         NeedleCompilationOptions? options = null, CancellationToken cancellationToken = default)
     {
@@ -48,6 +65,67 @@ public sealed class BrowserNeedleClient : IToolCallCompiler, IStructuredExtracto
         finally
         {
             await session.DisposeAsync();
+        }
+    }
+
+    /// <summary>Like <see cref="CompileAsync"/> but also exposes the raw termination signals (rc, budget, envelope error code).</summary>
+    public async ValueTask<BrowserNeedleResult> CompileDetailedAsync(string input, IReadOnlyList<NeedleTool> tools,
+        NeedleCompilationOptions? options = null, CancellationToken cancellationToken = default)
+    {
+        var session = await CreateSessionAsync(tools, null, cancellationToken);
+        try
+        {
+            var maxNewTokens = options?.MaxNewTokens is > 0 ? options.MaxNewTokens.Value : 1024;
+            var handle = ((BrowserNeedleSession)session).Handle;
+            var result = await _wasm.CompleteAsync(handle, input, maxNewTokens, 65536, cancellationToken);
+            var envelopeErrorCode = TryGetEnvelopeErrorCode(result.Raw);
+            var compilation = ParseOrFail(result, tools);
+            return new BrowserNeedleResult(
+                compilation, result.Rc,
+                maxNewTokens,
+                IsBudgetExhausted(result.Rc, maxNewTokens, envelopeErrorCode),
+                envelopeErrorCode,
+                result.Ms);
+        }
+        finally
+        {
+            await session.DisposeAsync();
+        }
+    }
+
+    /// <summary>Termination classification from R-06/R-06b: budget hit exactly, or the envelope flags truncation.</summary>
+    internal static bool IsBudgetExhausted(int rc, int maxNewTokens, string? envelopeErrorCode) =>
+        rc >= maxNewTokens || string.Equals(envelopeErrorCode, "truncated", StringComparison.Ordinal);
+
+    private static string? TryGetEnvelopeErrorCode(string? raw)
+    {
+        if (raw is null) return null;
+        try
+        {
+            using var doc = JsonDocument.Parse(raw);
+            return doc.RootElement.TryGetProperty("error_code", out var e) && e.ValueKind == JsonValueKind.String
+                ? e.GetString()
+                : null;
+        }
+        catch (JsonException) { return null; }
+    }
+
+    private static ToolCallCompilation ParseOrFail(NeedleCompleteResult result, IReadOnlyList<NeedleTool> tools)
+    {
+        if (!result.Ok || result.Raw is null)
+            return new ToolCallCompilation
+            {
+                Success = false,
+                Error = result.Error ?? $"cactus_complete returned rc={result.Rc}.",
+                ErrorCode = result.Rc < 0 ? "native_error" : null,
+            };
+        try
+        {
+            return NeedleProtocol.Parse(SanitizeWasmMetrics(result.Raw), tools);
+        }
+        catch (NeedleProtocolException error)
+        {
+            return new ToolCallCompilation { Success = false, Error = error.Message, ErrorCode = "protocol" };
         }
     }
 
@@ -104,7 +182,7 @@ public sealed class BrowserNeedleClient : IToolCallCompiler, IStructuredExtracto
     {
         NeedleValidation.CompilationOptions(options);
         var maxNewTokens = options?.MaxNewTokens is > 0 ? options.MaxNewTokens.Value : 1024;
-        var result = await _wasm.CompleteAsync(handle, input, maxNewTokens, cancellationToken);
+        var result = await _wasm.CompleteAsync(handle, input, maxNewTokens, 65536, cancellationToken);
         if (!result.Ok || result.Raw is null)
             return new ToolCallCompilation
             {
@@ -133,7 +211,7 @@ public sealed class BrowserNeedleClient : IToolCallCompiler, IStructuredExtracto
     // measurements are recorded as unavailable), the browser adapter nulls out an
     // invalid peak_ram_mb before parsing; the raw envelope is preserved in the
     // experiment results. The vendored file itself stays verbatim.
-    private static byte[] SanitizeWasmMetrics(string raw)
+    internal static byte[] SanitizeWasmMetrics(string raw)
     {
         try
         {
@@ -176,6 +254,7 @@ public sealed class BrowserNeedleClient : IToolCallCompiler, IStructuredExtracto
     {
         private readonly BrowserNeedleClient _owner;
         private readonly int _handle;
+        internal int Handle => _handle;
         public string SessionId { get; } = Guid.NewGuid().ToString("N");
         public IReadOnlyList<NeedleTool> Tools { get; }
         public NeedleRuntimeInfo? RuntimeInfo { get; }

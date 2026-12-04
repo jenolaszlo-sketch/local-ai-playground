@@ -1,0 +1,8 @@
+{
+  "experiment": "r02-chrome-contract",
+  "url": "http://127.0.0.1:8321/refinement/harness/runner.html?exp=r02-chrome-contract",
+  "browser": "Chrome/158.0.8127.88",
+  "finished": true,
+  "result": null,
+  "error": "TypeError: Converting circular structure to JSON\n    --> starting at object with constructor 'Object'\n    --- property 'self' closes the circle\n    at JSON.stringify (<anonymous>)\n    at window.__report (http://127.0.0.1:8321/refinement/harness/runner.html?exp=r02-chrome-contract:11:18)\n    at report (http://127.0.0.1:8321/refinement/harness/runner.js:21:37)\n    at Module.run (http://127.0.0.1:8321/refinement/harness/exp/r02-chrome-contract.js:115:9)\n    at async http://127.0.0.1:8321/refinement/harness/runner.js:23:25"
+}

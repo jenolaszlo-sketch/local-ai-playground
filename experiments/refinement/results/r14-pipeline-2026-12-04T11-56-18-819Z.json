@@ -1,0 +1,188 @@
+{
+  "experiment": "r14-pipeline",
+  "url": "http://127.0.0.1:8321/refinement/harness/runner.html?exp=r14-pipeline",
+  "browser": "Chrome/158.0.8127.88",
+  "finished": true,
+  "result": {
+    "experiment": "r14-pipeline",
+    "env": {
+      "at": "2026-12-04T11:52:56.367Z",
+      "url": "http://127.0.0.1:8321/refinement/harness/runner.html?exp=r14-pipeline",
+      "origin": "http://127.0.0.1:8321",
+      "secureContext": true,
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "language": "en-GB",
+      "hardwareConcurrency": 18,
+      "deviceMemoryGB": 16,
+      "platform": "Win32",
+      "webAssembly": true,
+      "sharedArrayBuffer": false,
+      "crossOriginIsolated": false,
+      "indexedDB": true,
+      "caches": true,
+      "opfs": true,
+      "cdpBrowser": null
+    },
+    "budget": 2048,
+    "items": [
+      {
+        "id": "r-d1",
+        "input": "Um, so I need a hotel in Prague, Novak here, 3 guests, from Dec 20 to Dec 24, that's 4 nights, with breakfast.",
+        "schema": "booking",
+        "expected": {
+          "tool": "find_hotel",
+          "arguments": {
+            "city": "Prague",
+            "guests": 3,
+            "nights": 4
+          }
+        },
+        "chrome": {
+          "ok": true,
+          "error": null,
+          "ms": 8316.6,
+          "text": "{\"hotel\": \"Unknown\", \"city\": \"CZ\", \"checkIn\": \"2024-12-20\", \"checkOut\": \"2024-12-24\", \"guests\": 3, \"breakfast\": true, \"guestName\": \"Novak\"}"
+        },
+        "chromeExtracted": {
+          "hotel": "Unknown",
+          "city": "CZ",
+          "checkIn": "2024-12-20",
+          "checkOut": "2024-12-24",
+          "guests": 3,
+          "breakfast": true,
+          "guestName": "Novak"
+        },
+        "needleDirect": {
+          "ok": true,
+          "rc": 45,
+          "ms": 1993.7,
+          "raw": "{\"type\":\"call\",\"success\":true,\"error\":null,\"error_code\":null,\"reason\":null,\"function_calls\":[{\"name\":\"find_hotel\",\"arguments\":{\"city\":\"Prague\",\"guests\":3,\"nights\":4}}],\"suppressed_calls\":[],\"reasoning\":\"Country 'Prague', guests 3, nights 4.\",\"confidence\":0.2411,\"prefill_tps\":51.3,\"decode_tps\":45.1,\"peak_ram_mb\":-2097151.9,\"validation\":{\"ungrounded\":[],\"negation\":false}}",
+          "conf": 0.2411,
+          "err": null
+        },
+        "needlePiped": {
+          "ok": true,
+          "rc": 108,
+          "ms": 4813.8,
+          "raw": "{\"type\":\"call\",\"success\":true,\"error\":null,\"error_code\":null,\"reason\":null,\"function_calls\":[],\"suppressed_calls\":[{\"name\":\"find_hotel\",\"arguments\":{\"city\":\"Prague\",\"guests\":4,\"nights\":4}}],\"reasoning\":\"'Um, so I need a hotel in Prague, Novak here, 3 guests, from Dec 20 to Dec 24, that's 4 nights, with breakfast' -> find_hotel with city 'Prague', guests 4, nights 4, date '2024-12-20', extract_invoice with all provided values.\",\"confidence\":0.0183,\"prefill_tps\":51.6,\"decode_tps\":45.6,\"peak_ram_mb\":-2097151.6,\"validation\":{\"ungrounded\":[],\"negation\":false}}",
+          "conf": 0.0183,
+          "err": null,
+          "pipePromptChars": 360
+        }
+      },
+      {
+        "id": "r-d2",
+        "input": "Weather in the UK, in Fahrenheit please.",
+        "schema": "weather",
+        "expected": {
+          "tool": "get_weather",
+          "arguments": {
+            "countries": [
+              "GB"
+            ],
+            "unit": "fahrenheit"
+          }
+        },
+        "chrome": {
+          "ok": true,
+          "error": null,
+          "ms": 1922.7,
+          "text": "{\"countries\":[\"GB\"],\"unit\":\"fahrenheit\"}"
+        },
+        "chromeExtracted": {
+          "countries": [
+            "GB"
+          ],
+          "unit": "fahrenheit"
+        },
+        "needleDirect": {
+          "ok": true,
+          "rc": 2048,
+          "ms": 40695.6,
+          "raw": "{\"type\":\"call\",\"success\":false,\"error\":\"tool call truncated: token budget exhausted\",\"error_code\":\"truncated\",\"reason\":\"runtime_failure\",\"function_calls\":[],\"suppressed_calls\":[],\"reasoning\":\"'Weather in the UK, in Fahrenheit' -> get_weather with country 'fahrenheit' and temperature 'fahrenheit'.\",\"confidence\":0.0845,\"prefill_tps\":50.9,\"decode_tps\":50.9,\"peak_ram_mb\":0.0}",
+          "conf": 0.0845,
+          "err": "truncated"
+        },
+        "needlePiped": {
+          "ok": true,
+          "rc": 2048,
+          "ms": 41133,
+          "raw": "{\"type\":\"call\",\"success\":false,\"error\":\"tool call truncated: token budget exhausted\",\"error_code\":\"truncated\",\"reason\":\"runtime_failure\",\"function_calls\":[],\"suppressed_calls\":[],\"reasoning\":\"extract_invoice with invoice_id 'JSON' from query, issuer 'Weather in the UK, in Fahrenheit' from query, network 'US' from query, currency 'fahrenheit' from query, vat_rate 0 from 'make the tool call'.\",\"confidence\":0.0052,\"prefill_tps\":51.5,\"decode_tps\":51.4,\"peak_ram_mb\":0.0}",
+          "conf": 0.0052,
+          "err": "truncated",
+          "pipePromptChars": 204
+        }
+      },
+      {
+        "id": "r-d3",
+        "input": "Invoice INV-9 from Test Kft, net 100 EUR, VAT 20%, due 2026-12-31, dated 2026-12-05.",
+        "schema": "invoice",
+        "expected": {
+          "tool": "none"
+        },
+        "chrome": {
+          "ok": true,
+          "error": null,
+          "ms": 9449.6,
+          "text": "{\"invoiceId\": \"INV-9\", \"issuer\": \"Test Kft\", \"issueDate\": \"2026-12-05\", \"net\": 100.0, \"currency\": \"EUR\", \"vatRate\": 0.2, \"dueDate\": \"2026-12-31\"}"
+        },
+        "chromeExtracted": {
+          "invoiceId": "INV-9",
+          "issuer": "Test Kft",
+          "issueDate": "2026-12-05",
+          "net": 100,
+          "currency": "EUR",
+          "vatRate": 0.2,
+          "dueDate": "2026-12-31"
+        },
+        "needleDirect": {
+          "ok": true,
+          "rc": 147,
+          "ms": 6451.2,
+          "raw": "{\"type\":\"call\",\"success\":true,\"error\":null,\"error_code\":null,\"reason\":null,\"function_calls\":[],\"suppressed_calls\":[{\"name\":\"extract_invoice\",\"arguments\":{\"invoiceId\":\"INV-9\",\"issuer\":\"Test Kft\",\"net\":100.0,\"currency\":\"EUR\",\"vatRate\":0.2,\"dueDate\":\"2026-12-31\",\"issueDate\":\"2026-12-05\"}}],\"reasoning\":\"extract_invoice: invoice_id 'INV-9' from query; issuer 'Test Kft' from query; net 100 from 'net 100 EUR'; net 20 from 'net 20%'; due_date '2026-12-31' from query; vat_rate 20 from '20%'; no other fields.\",\"confidence\":0.0000,\"prefill_tps\":51.2,\"decode_tps\":26.4,\"peak_ram_mb\":-2097151.9,\"validation\":{\"ungrounded\":[\"extract_invoice.vat_rate\"],\"negation\":false}}",
+          "conf": 0,
+          "err": null
+        },
+        "needlePiped": {
+          "ok": true,
+          "rc": 127,
+          "ms": 7613,
+          "raw": "{\"type\":\"call\",\"success\":true,\"error\":null,\"error_code\":null,\"reason\":null,\"function_calls\":[],\"suppressed_calls\":[{\"name\":\"extract_invoice\",\"arguments\":{\"invoiceId\":\"INV-9\",\"issuer\":\"Test Kft\",\"issueDate\":\"2026-12-05\",\"net\":100.0,\"currency\":\"EUR\",\"vatRate\":0.2,\"dueDate\":\"2026-12-31\"}}],\"reasoning\":\"extract_invoice with invoice_id 'INV-9', issuer 'Test Kft', issue_date '2026-12-05', net 100, currency 'EUR', vat_rate 20, due_date '2026-12-31'.\",\"confidence\":0.0018,\"prefill_tps\":50.5,\"decode_tps\":25.2,\"peak_ram_mb\":-2097151.7,\"validation\":{\"ungrounded\":[],\"negation\":false}}",
+          "conf": 0.0018,
+          "err": null,
+          "pipePromptChars": 338
+        }
+      }
+    ],
+    "provenance": {
+      "engine": {
+        "name": "Cactus",
+        "version": "4.1.4",
+        "repository": "Cactus-Compute/cactus",
+        "revision": "f4ab2741203a282c6e7b89983de2b5e5b2e805a8",
+        "license": "Apache-2.0",
+        "js": {
+          "source": "/artifacts/wasm-4.1.4/cactus.js",
+          "size": 62247,
+          "sha256": "707341e44776ab0eb8dfc8f6a579ed5ac41e2ffc6419a18012f61619a6dfc70c"
+        },
+        "wasm": {
+          "source": "/artifacts/wasm-4.1.4/cactus.wasm",
+          "size": 1274011,
+          "sha256": "fae56a5aae883224e8b196d2bc2fcd6ba1db5347ed2fcfd733f545775c7d3be0"
+        }
+      },
+      "model": {
+        "name": "needle3.cact",
+        "repository": "Cactus-Compute/needle3",
+        "revision": "d6c7d6a2e9655505e0f8e23339356dd1705900eb",
+        "license": "Apache-2.0",
+        "source": "/artifacts/model/needle3.cact",
+        "size": 35335380,
+        "sha256": "c9d915eca282ed42d1a09b143b592adb4cc6744ffe2d294adf5cfc5548170c38"
+      },
+      "verifiedAgainst": "CactusNeedleSharp 0.3.0 pins (a6be373), sha256 size+digest match"
+    }
+  },
+  "error": null
+}

@@ -50,6 +50,19 @@
 
 <p>
     Modes: <a href="chat">Chat</a> · <a href="structured">Structured output</a> ·
-    <a href="needle">Needle</a> · <a href="compare">Compare</a>.
+    <a href="needle">Needle</a> · <a href="compare">Compare</a> · <a href="scenarios">Scenarios</a>.
     Each page works even when only one engine is available.
 </p>
+
+<div class="card">
+    <h3>Known limitations (REFINE-01 findings, see research/refinement-01/)</h3>
+    <ul>
+        <li>Chrome 158 enforces <code>responseConstraint</code> per prompt call; <code>responseJSONSchema</code> is silently ignored and create()-time schema options are not enforced (R-02). Enforcement is grammatical, not semantic — the prompt text cannot override the schema, but enum/field values can still be semantically wrong (R-03).</li>
+        <li>Only the core JSON-Schema subset is enforced; constructs like <code>not</code>, <code>if/then</code>, <code>contains</code>, <code>uniqueItems</code> are rejected with NotSupportedError, others are accepted but unenforced (R-04). Validate locally (fail-closed) — done in this UI.</li>
+        <li>Needle WASM <code>peak_ram_mb</code> is garbage (−2097151.x) and is nulled before parsing; native reports a real value (R-06).</li>
+        <li>Needle termination: rc = tokens generated; rc == maxNewTokens or envelope <code>error_code: "truncated"</code> means budget/prompt truncation; output buffer too small fails closed with rc = −1 (R-06/R-06b).</li>
+        <li>Needle confidence below the 0.80 policy threshold is common on hard items (R-08/R-11); the outcome label (LowConfidence/Suppressed/NoCall) is the contract, not the raw call.</li>
+        <li>Chrome→Needle intermediate-text pipelines lose information vs direct Needle (R-14); the Scenarios page shows both.</li>
+        <li>Chrome model download (~4 GB) happens once per profile; <code>kErrorUnknown</code> was not reproduced in 20 long-lived structured prompts (R-05); sessions recover via destroy + create.</li>
+    </ul>
+</div>

@@ -1,0 +1,562 @@
+{
+  "experiment": "r13-reasoning",
+  "url": "http://127.0.0.1:8321/refinement/harness/runner.html?exp=r13-reasoning",
+  "browser": "Chrome/158.0.8127.88",
+  "finished": true,
+  "result": {
+    "experiment": "r13-reasoning",
+    "env": {
+      "at": "2026-12-04T11:38:43.482Z",
+      "url": "http://127.0.0.1:8321/refinement/harness/runner.html?exp=r13-reasoning",
+      "origin": "http://127.0.0.1:8321",
+      "secureContext": true,
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "language": "en-GB",
+      "hardwareConcurrency": 18,
+      "deviceMemoryGB": 16,
+      "platform": "Win32",
+      "webAssembly": true,
+      "sharedArrayBuffer": false,
+      "crossOriginIsolated": false,
+      "indexedDB": true,
+      "caches": true,
+      "opfs": true,
+      "cdpBrowser": null
+    },
+    "chromeBR": [
+      {
+        "id": "r-c1",
+        "engine": "chrome-R-BR",
+        "input": "Weather in the capital of Hungary.",
+        "prompt": "Think step by step about the question (geography, math, currency codes), put the chain of reasoning in the \"reasoning\" field, then reply with the JSON object only.\n\nUser request: \"Weather in the capital of Hungary.\"",
+        "ok": true,
+        "error": null,
+        "ms": 10123.2,
+        "text": "{\"countries\": [\"HU\"], \"unit\": \"celsius\", \"clarification\": \"\", \"reasoning\": \"The user asks about the weather in the capital of Hungary. The capital of Hungary is Budapest. Budapest is located in Hungary. Hungary's ISO 3166-1 alpha-2 code is HU. The temperature unit is not specified, so the default unit of Celsius is used.\"}",
+        "expected": {
+          "countries": [
+            "HU"
+          ],
+          "unit": "celsius"
+        },
+        "parsed": {
+          "countries": [
+            "HU"
+          ],
+          "unit": "celsius",
+          "clarification": "",
+          "reasoning": "The user asks about the weather in the capital of Hungary. The capital of Hungary is Budapest. Budapest is located in Hungary. Hungary's ISO 3166-1 alpha-2 code is HU. The temperature unit is not specified, so the default unit of Celsius is used."
+        },
+        "validation": {
+          "valid": true,
+          "errors": []
+        }
+      },
+      {
+        "id": "r-c2",
+        "engine": "chrome-R-BR",
+        "input": "Weather in all countries bordering Slovakia.",
+        "prompt": "Think step by step about the question (geography, math, currency codes), put the chain of reasoning in the \"reasoning\" field, then reply with the JSON object only.\n\nUser request: \"Weather in all countries bordering Slovakia.\"",
+        "ok": true,
+        "error": null,
+        "ms": 14891.9,
+        "text": "{\"countries\": [\"SK\", \"HU\", \"UA\", \"RS\", \"HR\", \"SI\"], \"unit\": \"celsius\", \"clarification\": \"\", \"reasoning\": \"The user requests weather in all countries bordering Slovakia. I need to identify the countries that share a border with Slovakia. Based on geographical knowledge, these countries are Hungary (HU), Ukraine (UA), Romania (RO), Serbia (RS), Croatia (HR), and Slovenia (SI). The temperature unit is not specified, so I default to Celsius. I convert each country name to its corresponding ISO 3166-1 alpha-2 code.\"}",
+        "expected": {
+          "countries": [
+            "AT",
+            "CZ",
+            "HU",
+            "PL",
+            "UA"
+          ],
+          "unit": "celsius"
+        },
+        "parsed": {
+          "countries": [
+            "SK",
+            "HU",
+            "UA",
+            "RS",
+            "HR",
+            "SI"
+          ],
+          "unit": "celsius",
+          "clarification": "",
+          "reasoning": "The user requests weather in all countries bordering Slovakia. I need to identify the countries that share a border with Slovakia. Based on geographical knowledge, these countries are Hungary (HU), Ukraine (UA), Romania (RO), Serbia (RS), Croatia (HR), and Slovenia (SI). The temperature unit is not specified, so I default to Celsius. I convert each country name to its corresponding ISO 3166-1 alpha-2 code."
+        },
+        "validation": {
+          "valid": true,
+          "errors": []
+        }
+      },
+      {
+        "id": "r-c3",
+        "engine": "chrome-R-BR",
+        "input": "How much is 50 USD in Japanese yen?",
+        "prompt": "Think step by step about the question (geography, math, currency codes), put the chain of reasoning in the \"reasoning\" field, then reply with the JSON object only.\n\nUser request: \"How much is 50 USD in Japanese yen?\"",
+        "ok": true,
+        "error": null,
+        "ms": 8542.3,
+        "text": "{\"tool\": \"convert_currency\", \"arguments\": {\"from\": \"USD\", \"to\": \"JPY\", \"amount\": \"50\"}, \"reasoning\": \"The user wants to convert United States Dollars (USD) to Japanese Yen (JPY). This requires a currency conversion tool. The amount is explicitly stated as 50 USD.\"}",
+        "expected": {
+          "tool": "convert_currency",
+          "arguments": {
+            "amount": 50,
+            "from": "USD",
+            "to": "JPY"
+          }
+        },
+        "parsed": {
+          "tool": "convert_currency",
+          "arguments": {
+            "from": "USD",
+            "to": "JPY",
+            "amount": "50"
+          },
+          "reasoning": "The user wants to convert United States Dollars (USD) to Japanese Yen (JPY). This requires a currency conversion tool. The amount is explicitly stated as 50 USD."
+        },
+        "validation": {
+          "valid": true,
+          "errors": []
+        }
+      },
+      {
+        "id": "r-c4",
+        "engine": "chrome-R-BR",
+        "input": "Weather in the larger country by area: Hungary or Austria?",
+        "prompt": "Think step by step about the question (geography, math, currency codes), put the chain of reasoning in the \"reasoning\" field, then reply with the JSON object only.\n\nUser request: \"Weather in the larger country by area: Hungary or Austria?\"",
+        "ok": true,
+        "error": null,
+        "ms": 12826.8,
+        "text": "{\"countries\": [\"HU\", \"AT\"], \"unit\": \"celsius\", \"clarification\": \"\", \"reasoning\": \"The user asks about the weather in Hungary or Austria. Both countries are identified. The question asks about the larger country by area. Comparing Hungary (56,000 sq km) and Austria (83,879 sq km), Austria is the larger. The unit is not specified, so Celsius is assumed.  Therefore, the countries are Hungary and Austria, and the default unit Celsius is used.\"}",
+        "expected": {
+          "countries": [
+            "HU"
+          ],
+          "unit": "celsius"
+        },
+        "parsed": {
+          "countries": [
+            "HU",
+            "AT"
+          ],
+          "unit": "celsius",
+          "clarification": "",
+          "reasoning": "The user asks about the weather in Hungary or Austria. Both countries are identified. The question asks about the larger country by area. Comparing Hungary (56,000 sq km) and Austria (83,879 sq km), Austria is the larger. The unit is not specified, so Celsius is assumed.  Therefore, the countries are Hungary and Austria, and the default unit Celsius is used."
+        },
+        "validation": {
+          "valid": true,
+          "errors": []
+        }
+      }
+    ],
+    "provenance": {
+      "engine": {
+        "name": "Cactus",
+        "version": "4.1.4",
+        "repository": "Cactus-Compute/cactus",
+        "revision": "f4ab2741203a282c6e7b89983de2b5e5b2e805a8",
+        "license": "Apache-2.0",
+        "js": {
+          "source": "/artifacts/wasm-4.1.4/cactus.js",
+          "size": 62247,
+          "sha256": "707341e44776ab0eb8dfc8f6a579ed5ac41e2ffc6419a18012f61619a6dfc70c"
+        },
+        "wasm": {
+          "source": "/artifacts/wasm-4.1.4/cactus.wasm",
+          "size": 1274011,
+          "sha256": "fae56a5aae883224e8b196d2bc2fcd6ba1db5347ed2fcfd733f545775c7d3be0"
+        }
+      },
+      "model": {
+        "name": "needle3.cact",
+        "repository": "Cactus-Compute/needle3",
+        "revision": "d6c7d6a2e9655505e0f8e23339356dd1705900eb",
+        "license": "Apache-2.0",
+        "source": "/artifacts/model/needle3.cact",
+        "size": 35335380,
+        "sha256": "c9d915eca282ed42d1a09b143b592adb4cc6744ffe2d294adf5cfc5548170c38"
+      },
+      "verifiedAgainst": "CactusNeedleSharp 0.3.0 pins (a6be373), sha256 size+digest match"
+    },
+    "needle": [
+      {
+        "id": "r-c1",
+        "engine": "needle-plain-1024",
+        "promptStyle": "plain",
+        "maxNewTokens": 1024,
+        "initRc": 1323,
+        "ok": true,
+        "rc": 1024,
+        "ms": 22083.1,
+        "raw": "{\"type\":\"call\",\"success\":false,\"error\":\"tool call truncated: token budget exhausted\",\"error_code\":\"truncated\",\"reason\":\"runtime_failure\",\"function_calls\":[],\"suppressed_calls\":[],\"reasoning\":\"'Weather in the capital of Hungary' -> get_weather with country 'Hungary'.\",\"confidence\":0.0838,\"prefill_tps\":49.2,\"decode_tps\":47.3,\"peak_ram_mb\":0.0}",
+        "error": null,
+        "envelope": {
+          "confidence": 0.0838,
+          "error_code": "truncated"
+        },
+        "expected": {
+          "countries": [
+            "HU"
+          ],
+          "unit": "celsius"
+        }
+      },
+      {
+        "id": "r-c1",
+        "engine": "needle-plain-4096",
+        "promptStyle": "plain",
+        "maxNewTokens": 4096,
+        "initRc": 1323,
+        "ok": true,
+        "rc": 4096,
+        "ms": 81196,
+        "raw": "{\"type\":\"call\",\"success\":false,\"error\":\"tool call truncated: token budget exhausted\",\"error_code\":\"truncated\",\"reason\":\"runtime_failure\",\"function_calls\":[],\"suppressed_calls\":[],\"reasoning\":\"'Weather in the capital of Hungary' -> get_weather with country 'Hungary'.\",\"confidence\":0.0838,\"prefill_tps\":50.7,\"decode_tps\":50.7,\"peak_ram_mb\":0.0}",
+        "error": null,
+        "envelope": {
+          "confidence": 0.0838,
+          "error_code": "truncated"
+        },
+        "expected": {
+          "countries": [
+            "HU"
+          ],
+          "unit": "celsius"
+        }
+      },
+      {
+        "id": "r-c1",
+        "engine": "needle-step-by-step-1024",
+        "promptStyle": "step-by-step",
+        "maxNewTokens": 1024,
+        "initRc": 1323,
+        "ok": true,
+        "rc": 1024,
+        "ms": 22557.1,
+        "raw": "{\"type\":\"call\",\"success\":false,\"error\":\"tool call truncated: token budget exhausted\",\"error_code\":\"truncated\",\"reason\":\"runtime_failure\",\"function_calls\":[],\"suppressed_calls\":[],\"reasoning\":\"'Weather in the capital of Hungary' -> get_weather with country 'Hungary'.\",\"confidence\":0.0605,\"prefill_tps\":50.7,\"decode_tps\":47.5,\"peak_ram_mb\":0.0}",
+        "error": null,
+        "envelope": {
+          "confidence": 0.0605,
+          "error_code": "truncated"
+        },
+        "expected": {
+          "countries": [
+            "HU"
+          ],
+          "unit": "celsius"
+        }
+      },
+      {
+        "id": "r-c1",
+        "engine": "needle-step-by-step-4096",
+        "promptStyle": "step-by-step",
+        "maxNewTokens": 4096,
+        "initRc": 1323,
+        "ok": true,
+        "rc": 4096,
+        "ms": 82477.3,
+        "raw": "{\"type\":\"call\",\"success\":false,\"error\":\"tool call truncated: token budget exhausted\",\"error_code\":\"truncated\",\"reason\":\"runtime_failure\",\"function_calls\":[],\"suppressed_calls\":[],\"reasoning\":\"'Weather in the capital of Hungary' -> get_weather with country 'Hungary'.\",\"confidence\":0.0605,\"prefill_tps\":50.3,\"decode_tps\":50.3,\"peak_ram_mb\":0.0}",
+        "error": null,
+        "envelope": {
+          "confidence": 0.0605,
+          "error_code": "truncated"
+        },
+        "expected": {
+          "countries": [
+            "HU"
+          ],
+          "unit": "celsius"
+        }
+      },
+      {
+        "id": "r-c2",
+        "engine": "needle-plain-1024",
+        "promptStyle": "plain",
+        "maxNewTokens": 1024,
+        "initRc": 1323,
+        "ok": true,
+        "rc": 1024,
+        "ms": 21978.5,
+        "raw": "{\"type\":\"call\",\"success\":false,\"error\":\"tool call truncated: token budget exhausted\",\"error_code\":\"truncated\",\"reason\":\"runtime_failure\",\"function_calls\":[],\"suppressed_calls\":[],\"reasoning\":\"'Weather in all countries' -> country 'Slovakia'. No other params needed.\",\"confidence\":0.0226,\"prefill_tps\":50.9,\"decode_tps\":47.6,\"peak_ram_mb\":0.0}",
+        "error": null,
+        "envelope": {
+          "confidence": 0.0226,
+          "error_code": "truncated"
+        },
+        "expected": {
+          "countries": [
+            "AT",
+            "CZ",
+            "HU",
+            "PL",
+            "UA"
+          ],
+          "unit": "celsius"
+        }
+      },
+      {
+        "id": "r-c2",
+        "engine": "needle-plain-4096",
+        "promptStyle": "plain",
+        "maxNewTokens": 4096,
+        "initRc": 1323,
+        "ok": true,
+        "rc": 4096,
+        "ms": 77449.2,
+        "raw": "{\"type\":\"call\",\"success\":false,\"error\":\"tool call truncated: token budget exhausted\",\"error_code\":\"truncated\",\"reason\":\"runtime_failure\",\"function_calls\":[],\"suppressed_calls\":[],\"reasoning\":\"'Weather in all countries' -> country 'Slovakia'. No other params needed.\",\"confidence\":0.0226,\"prefill_tps\":50.3,\"decode_tps\":53.2,\"peak_ram_mb\":0.0}",
+        "error": null,
+        "envelope": {
+          "confidence": 0.0226,
+          "error_code": "truncated"
+        },
+        "expected": {
+          "countries": [
+            "AT",
+            "CZ",
+            "HU",
+            "PL",
+            "UA"
+          ],
+          "unit": "celsius"
+        }
+      },
+      {
+        "id": "r-c2",
+        "engine": "needle-step-by-step-1024",
+        "promptStyle": "step-by-step",
+        "maxNewTokens": 1024,
+        "initRc": 1323,
+        "ok": true,
+        "rc": 1024,
+        "ms": 22462.7,
+        "raw": "{\"type\":\"call\",\"success\":false,\"error\":\"tool call truncated: token budget exhausted\",\"error_code\":\"truncated\",\"reason\":\"runtime_failure\",\"function_calls\":[],\"suppressed_calls\":[],\"reasoning\":\"'Weather in all countries bordering Slovakia' -> get_weather with country 'Slovakia'.\",\"confidence\":0.0646,\"prefill_tps\":50.5,\"decode_tps\":48.0,\"peak_ram_mb\":0.0}",
+        "error": null,
+        "envelope": {
+          "confidence": 0.0646,
+          "error_code": "truncated"
+        },
+        "expected": {
+          "countries": [
+            "AT",
+            "CZ",
+            "HU",
+            "PL",
+            "UA"
+          ],
+          "unit": "celsius"
+        }
+      },
+      {
+        "id": "r-c2",
+        "engine": "needle-step-by-step-4096",
+        "promptStyle": "step-by-step",
+        "maxNewTokens": 4096,
+        "initRc": 1323,
+        "ok": true,
+        "rc": 4096,
+        "ms": 83920.8,
+        "raw": "{\"type\":\"call\",\"success\":false,\"error\":\"tool call truncated: token budget exhausted\",\"error_code\":\"truncated\",\"reason\":\"runtime_failure\",\"function_calls\":[],\"suppressed_calls\":[],\"reasoning\":\"'Weather in all countries bordering Slovakia' -> get_weather with country 'Slovakia'.\",\"confidence\":0.0646,\"prefill_tps\":50.5,\"decode_tps\":49.5,\"peak_ram_mb\":0.0}",
+        "error": null,
+        "envelope": {
+          "confidence": 0.0646,
+          "error_code": "truncated"
+        },
+        "expected": {
+          "countries": [
+            "AT",
+            "CZ",
+            "HU",
+            "PL",
+            "UA"
+          ],
+          "unit": "celsius"
+        }
+      },
+      {
+        "id": "r-c3",
+        "engine": "needle-plain-1024",
+        "promptStyle": "plain",
+        "maxNewTokens": 1024,
+        "initRc": 1109,
+        "ok": true,
+        "rc": 63,
+        "ms": 1824.9,
+        "raw": "{\"type\":\"call\",\"success\":true,\"error\":null,\"error_code\":null,\"reason\":null,\"function_calls\":[],\"suppressed_calls\":[{\"name\":\"convert_currency\",\"arguments\":{\"amount\":50.0,\"from\":\"JPY\",\"to\":\"JPY\"}}],\"reasoning\":\"amount 50 from '50', from 'JPY' from 'USD', to 'JPY' from 'Japanese yen'.\",\"confidence\":0.1339,\"prefill_tps\":49.0,\"decode_tps\":45.9,\"peak_ram_mb\":-2097151.9,\"validation\":{\"ungrounded\":[\"convert_currency.from\",\"convert_currency.to\"],\"negation\":false}}",
+        "error": null,
+        "envelope": {
+          "confidence": 0.1339,
+          "error_code": null
+        },
+        "expected": {
+          "tool": "convert_currency",
+          "arguments": {
+            "amount": 50,
+            "from": "USD",
+            "to": "JPY"
+          }
+        }
+      },
+      {
+        "id": "r-c3",
+        "engine": "needle-plain-4096",
+        "promptStyle": "plain",
+        "maxNewTokens": 4096,
+        "initRc": 1109,
+        "ok": true,
+        "rc": 63,
+        "ms": 1800.8,
+        "raw": "{\"type\":\"call\",\"success\":true,\"error\":null,\"error_code\":null,\"reason\":null,\"function_calls\":[],\"suppressed_calls\":[{\"name\":\"convert_currency\",\"arguments\":{\"amount\":50.0,\"from\":\"JPY\",\"to\":\"JPY\"}}],\"reasoning\":\"amount 50 from '50', from 'JPY' from 'USD', to 'JPY' from 'Japanese yen'.\",\"confidence\":0.1339,\"prefill_tps\":51.9,\"decode_tps\":45.8,\"peak_ram_mb\":-2097151.9,\"validation\":{\"ungrounded\":[\"convert_currency.from\",\"convert_currency.to\"],\"negation\":false}}",
+        "error": null,
+        "envelope": {
+          "confidence": 0.1339,
+          "error_code": null
+        },
+        "expected": {
+          "tool": "convert_currency",
+          "arguments": {
+            "amount": 50,
+            "from": "USD",
+            "to": "JPY"
+          }
+        }
+      },
+      {
+        "id": "r-c3",
+        "engine": "needle-step-by-step-1024",
+        "promptStyle": "step-by-step",
+        "maxNewTokens": 1024,
+        "initRc": 1109,
+        "ok": true,
+        "rc": 1024,
+        "ms": 21947.7,
+        "raw": "{\"type\":\"call\",\"success\":false,\"error\":\"tool call truncated: token budget exhausted\",\"error_code\":\"truncated\",\"reason\":\"runtime_failure\",\"function_calls\":[],\"suppressed_calls\":[],\"reasoning\":\"convert_currency: amount 50 from '50 USD', from 'Japanese yen' from query, to 'Japanese yen' from query.\",\"confidence\":0.0976,\"prefill_tps\":51.8,\"decode_tps\":49.0,\"peak_ram_mb\":0.0}",
+        "error": null,
+        "envelope": {
+          "confidence": 0.0976,
+          "error_code": "truncated"
+        },
+        "expected": {
+          "tool": "convert_currency",
+          "arguments": {
+            "amount": 50,
+            "from": "USD",
+            "to": "JPY"
+          }
+        }
+      },
+      {
+        "id": "r-c3",
+        "engine": "needle-step-by-step-4096",
+        "promptStyle": "step-by-step",
+        "maxNewTokens": 4096,
+        "initRc": 1109,
+        "ok": true,
+        "rc": 4096,
+        "ms": 79262.8,
+        "raw": "{\"type\":\"call\",\"success\":false,\"error\":\"tool call truncated: token budget exhausted\",\"error_code\":\"truncated\",\"reason\":\"runtime_failure\",\"function_calls\":[],\"suppressed_calls\":[],\"reasoning\":\"convert_currency: amount 50 from '50 USD', from 'Japanese yen' from query, to 'Japanese yen' from query.\",\"confidence\":0.0976,\"prefill_tps\":51.7,\"decode_tps\":52.4,\"peak_ram_mb\":0.0}",
+        "error": null,
+        "envelope": {
+          "confidence": 0.0976,
+          "error_code": "truncated"
+        },
+        "expected": {
+          "tool": "convert_currency",
+          "arguments": {
+            "amount": 50,
+            "from": "USD",
+            "to": "JPY"
+          }
+        }
+      },
+      {
+        "id": "r-c4",
+        "engine": "needle-plain-1024",
+        "promptStyle": "plain",
+        "maxNewTokens": 1024,
+        "initRc": 1323,
+        "ok": true,
+        "rc": 1024,
+        "ms": 22283.6,
+        "raw": "{\"type\":\"call\",\"success\":false,\"error\":\"tool call truncated: token budget exhausted\",\"error_code\":\"truncated\",\"reason\":\"runtime_failure\",\"function_calls\":[],\"suppressed_calls\":[],\"reasoning\":\"'Weather in the larger country by area: Hungary or Austria?' -> get_weather with country 'Hungary,Austria'.\",\"confidence\":0.0180,\"prefill_tps\":50.7,\"decode_tps\":47.1,\"peak_ram_mb\":0.0}",
+        "error": null,
+        "envelope": {
+          "confidence": 0.018,
+          "error_code": "truncated"
+        },
+        "expected": {
+          "countries": [
+            "HU"
+          ],
+          "unit": "celsius"
+        }
+      },
+      {
+        "id": "r-c4",
+        "engine": "needle-plain-4096",
+        "promptStyle": "plain",
+        "maxNewTokens": 4096,
+        "initRc": 1323,
+        "ok": true,
+        "rc": 4096,
+        "ms": 82881.4,
+        "raw": "{\"type\":\"call\",\"success\":false,\"error\":\"tool call truncated: token budget exhausted\",\"error_code\":\"truncated\",\"reason\":\"runtime_failure\",\"function_calls\":[],\"suppressed_calls\":[],\"reasoning\":\"'Weather in the larger country by area: Hungary or Austria?' -> get_weather with country 'Hungary,Austria'.\",\"confidence\":0.0180,\"prefill_tps\":50.6,\"decode_tps\":49.8,\"peak_ram_mb\":0.0}",
+        "error": null,
+        "envelope": {
+          "confidence": 0.018,
+          "error_code": "truncated"
+        },
+        "expected": {
+          "countries": [
+            "HU"
+          ],
+          "unit": "celsius"
+        }
+      },
+      {
+        "id": "r-c4",
+        "engine": "needle-step-by-step-1024",
+        "promptStyle": "step-by-step",
+        "maxNewTokens": 1024,
+        "initRc": 1323,
+        "ok": true,
+        "rc": 1024,
+        "ms": 22663.2,
+        "raw": "{\"type\":\"call\",\"success\":false,\"error\":\"tool call truncated: token budget exhausted\",\"error_code\":\"truncated\",\"reason\":\"runtime_failure\",\"function_calls\":[],\"suppressed_calls\":[],\"reasoning\":\"'Weather in the larger country by area: Hungary or Austria?' -> get_weather with country 'Hungary,Austria'.\",\"confidence\":0.0226,\"prefill_tps\":50.8,\"decode_tps\":47.9,\"peak_ram_mb\":0.0}",
+        "error": null,
+        "envelope": {
+          "confidence": 0.0226,
+          "error_code": "truncated"
+        },
+        "expected": {
+          "countries": [
+            "HU"
+          ],
+          "unit": "celsius"
+        }
+      },
+      {
+        "id": "r-c4",
+        "engine": "needle-step-by-step-4096",
+        "promptStyle": "step-by-step",
+        "maxNewTokens": 4096,
+        "initRc": 1323,
+        "ok": true,
+        "rc": 4096,
+        "ms": 82854.8,
+        "raw": "{\"type\":\"call\",\"success\":false,\"error\":\"tool call truncated: token budget exhausted\",\"error_code\":\"truncated\",\"reason\":\"runtime_failure\",\"function_calls\":[],\"suppressed_calls\":[],\"reasoning\":\"'Weather in the larger country by area: Hungary or Austria?' -> get_weather with country 'Hungary,Austria'.\",\"confidence\":0.0226,\"prefill_tps\":46.9,\"decode_tps\":50.3,\"peak_ram_mb\":0.0}",
+        "error": null,
+        "envelope": {
+          "confidence": 0.0226,
+          "error_code": "truncated"
+        },
+        "expected": {
+          "countries": [
+            "HU"
+          ],
+          "unit": "celsius"
+        }
+      }
+    ]
+  },
+  "error": null
+}

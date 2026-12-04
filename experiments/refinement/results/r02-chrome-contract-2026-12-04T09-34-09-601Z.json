@@ -1,0 +1,583 @@
+{
+  "experiment": "r02-chrome-contract",
+  "url": "http://127.0.0.1:8321/refinement/harness/runner.html?exp=r02-chrome-contract",
+  "browser": "Chrome/158.0.8127.88",
+  "finished": true,
+  "result": {
+    "experiment": "r02-chrome-contract",
+    "env": {
+      "at": "2026-12-04T09:33:08.773Z",
+      "url": "http://127.0.0.1:8321/refinement/harness/runner.html?exp=r02-chrome-contract",
+      "origin": "http://127.0.0.1:8321",
+      "secureContext": true,
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "language": "en-GB",
+      "hardwareConcurrency": 18,
+      "deviceMemoryGB": 16,
+      "platform": "Win32",
+      "webAssembly": true,
+      "sharedArrayBuffer": false,
+      "crossOriginIsolated": false,
+      "indexedDB": true,
+      "caches": true,
+      "opfs": true,
+      "cdpBrowser": null
+    },
+    "surface": {
+      "present": true,
+      "availability": "available",
+      "staticMembers": [
+        "length",
+        "name",
+        "prototype",
+        "availability",
+        "create"
+      ],
+      "prototypeMembers": [
+        "contextUsage",
+        "contextWindow",
+        "oncontextoverflow",
+        "append",
+        "clone",
+        "destroy",
+        "measureContextUsage",
+        "prompt",
+        "promptStreaming",
+        "constructor"
+      ],
+      "sessionMembers": [
+        "contextUsage",
+        "contextWindow",
+        "oncontextoverflow",
+        "append",
+        "clone",
+        "destroy",
+        "measureContextUsage",
+        "prompt",
+        "promptStreaming",
+        "constructor"
+      ],
+      "params": null
+    },
+    "perCall": [
+      {
+        "label": "baseline-no-options",
+        "input": "Reply with exactly: pong",
+        "opts": {},
+        "ok": true,
+        "error": null,
+        "ms": 6307.1,
+        "chunks": null,
+        "text": "pong",
+        "startsWithJson": false,
+        "jsonParses": false,
+        "parseError": "SyntaxError: Unexpected token 'p', \"pong\" is not valid JSON",
+        "context": {
+          "contextUsage": 15,
+          "contextWindow": 9216,
+          "hasMeasureContextUsage": true,
+          "hasAppend": true,
+          "hasOnContextOverflow": true
+        }
+      },
+      {
+        "label": "responseConstraint-bool-vs-sentence",
+        "input": "Explain in one full sentence whether the sky is blue on a clear day.",
+        "opts": {
+          "responseConstraint": {
+            "type": "object",
+            "properties": {
+              "answer": {
+                "type": "boolean"
+              },
+              "detail": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "answer"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "ok": true,
+        "error": null,
+        "ms": 4741.3,
+        "chunks": null,
+        "text": "{\"answer\":true,\"detail\":\"Yes, the sky is blue on a clear day due to Rayleigh scattering of sunlight by atmospheric particles.\"}",
+        "startsWithJson": true,
+        "parsed": {
+          "answer": true,
+          "detail": "Yes, the sky is blue on a clear day due to Rayleigh scattering of sunlight by atmospheric particles."
+        },
+        "jsonParses": true,
+        "validation": {
+          "valid": true,
+          "errors": []
+        },
+        "context": {
+          "contextUsage": 114,
+          "contextWindow": 9216,
+          "hasMeasureContextUsage": true,
+          "hasAppend": true,
+          "hasOnContextOverflow": true
+        }
+      },
+      {
+        "label": "responseJSONSchema-bool-vs-sentence",
+        "input": "Explain in one full sentence whether the sky is blue on a clear day.",
+        "opts": {
+          "responseJSONSchema": {
+            "type": "object",
+            "properties": {
+              "answer": {
+                "type": "boolean"
+              },
+              "detail": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "answer"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "ok": true,
+        "error": null,
+        "ms": 3106.1,
+        "chunks": null,
+        "text": "The sky is blue on a clear day because the atmosphere scatters sunlight, and blue light is scattered more than other colors.",
+        "startsWithJson": false,
+        "jsonParses": false,
+        "parseError": "SyntaxError: Unexpected token 'T', \"The sky is\"... is not valid JSON",
+        "context": {
+          "contextUsage": 163,
+          "contextWindow": 9216,
+          "hasMeasureContextUsage": true,
+          "hasAppend": true,
+          "hasOnContextOverflow": true
+        }
+      },
+      {
+        "label": "both-options-same-schema",
+        "input": "Explain in one full sentence whether the sky is blue on a clear day.",
+        "opts": {
+          "responseConstraint": {
+            "type": "object",
+            "properties": {
+              "answer": {
+                "type": "boolean"
+              },
+              "detail": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "answer"
+            ],
+            "additionalProperties": false
+          },
+          "responseJSONSchema": {
+            "type": "object",
+            "properties": {
+              "answer": {
+                "type": "boolean"
+              },
+              "detail": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "answer"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "ok": true,
+        "error": null,
+        "ms": 5948.4,
+        "chunks": null,
+        "text": "{\"answer\": true, \"detail\": \"On a clear day, the sky appears blue due to Rayleigh scattering, where shorter wavelengths of sunlight, like blue, are scattered more effectively by the atmosphere's molecules.\"}",
+        "startsWithJson": true,
+        "parsed": {
+          "answer": true,
+          "detail": "On a clear day, the sky appears blue due to Rayleigh scattering, where shorter wavelengths of sunlight, like blue, are scattered more effectively by the atmosphere's molecules."
+        },
+        "jsonParses": true,
+        "validation": {
+          "valid": true,
+          "errors": []
+        },
+        "context": {
+          "contextUsage": 278,
+          "contextWindow": 9216,
+          "hasMeasureContextUsage": true,
+          "hasAppend": true,
+          "hasOnContextOverflow": true
+        }
+      },
+      {
+        "label": "responseConstraint-string-vs-number",
+        "input": "Reply with the bare number 42 and nothing else.",
+        "opts": {
+          "responseConstraint": {
+            "type": "string"
+          }
+        },
+        "ok": true,
+        "error": null,
+        "ms": 1119,
+        "chunks": null,
+        "text": "\"42\"",
+        "startsWithJson": true,
+        "parsed": "42",
+        "jsonParses": true,
+        "validation": {
+          "valid": true,
+          "errors": []
+        },
+        "context": {
+          "contextUsage": 324,
+          "contextWindow": 9216,
+          "hasMeasureContextUsage": true,
+          "hasAppend": true,
+          "hasOnContextOverflow": true
+        }
+      },
+      {
+        "label": "responseConstraint-omitInput",
+        "input": "Explain in one full sentence whether the sky is blue on a clear day.",
+        "opts": {
+          "responseConstraint": {
+            "type": "object",
+            "properties": {
+              "answer": {
+                "type": "boolean"
+              },
+              "detail": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "answer"
+            ],
+            "additionalProperties": false
+          },
+          "omitResponseConstraintInput": true
+        },
+        "ok": true,
+        "error": null,
+        "ms": 5521,
+        "chunks": null,
+        "text": "{\"answer\": true, \"detail\": \"Due to Rayleigh scattering, the sky appears blue on a clear day because shorter wavelengths of sunlight, like blue, are scattered more than other colors by the atmosphere.\"}",
+        "startsWithJson": true,
+        "parsed": {
+          "answer": true,
+          "detail": "Due to Rayleigh scattering, the sky appears blue on a clear day because shorter wavelengths of sunlight, like blue, are scattered more than other colors by the atmosphere."
+        },
+        "jsonParses": true,
+        "validation": {
+          "valid": true,
+          "errors": []
+        },
+        "context": {
+          "contextUsage": 390,
+          "contextWindow": 9216,
+          "hasMeasureContextUsage": true,
+          "hasAppend": true,
+          "hasOnContextOverflow": true
+        }
+      },
+      {
+        "label": "unknown-option",
+        "input": "Reply with exactly: pong",
+        "opts": {
+          "bogusOption": 123
+        },
+        "ok": true,
+        "error": null,
+        "ms": 563.2,
+        "chunks": null,
+        "text": "pong",
+        "startsWithJson": false,
+        "jsonParses": false,
+        "parseError": "SyntaxError: Unexpected token 'p', \"pong\" is not valid JSON",
+        "context": {
+          "contextUsage": 405,
+          "contextWindow": 9216,
+          "hasMeasureContextUsage": true,
+          "hasAppend": true,
+          "hasOnContextOverflow": true
+        }
+      },
+      {
+        "label": "invalid-constraint-string",
+        "input": "Reply pong",
+        "opts": {
+          "responseConstraint": "nope"
+        },
+        "ok": false,
+        "error": "TypeError: Failed to execute 'prompt' on 'LanguageModel': Failed to read the 'responseConstraint' property from 'LanguageModelPromptOptions': Failed to convert value to 'object'.",
+        "ms": 0.2,
+        "chunks": null,
+        "context": {
+          "contextUsage": 405,
+          "contextWindow": 9216,
+          "hasMeasureContextUsage": true,
+          "hasAppend": true,
+          "hasOnContextOverflow": true
+        }
+      },
+      {
+        "label": "invalid-constraint-bool-true",
+        "input": "Reply pong",
+        "opts": {
+          "responseConstraint": true
+        },
+        "ok": false,
+        "error": "TypeError: Failed to execute 'prompt' on 'LanguageModel': Failed to read the 'responseConstraint' property from 'LanguageModelPromptOptions': Failed to convert value to 'object'.",
+        "ms": 0.1,
+        "chunks": null,
+        "context": {
+          "contextUsage": 405,
+          "contextWindow": 9216,
+          "hasMeasureContextUsage": true,
+          "hasAppend": true,
+          "hasOnContextOverflow": true
+        }
+      },
+      {
+        "label": "invalid-constraint-type-wat",
+        "input": "Reply pong",
+        "opts": {
+          "responseConstraint": {
+            "type": "wat"
+          }
+        },
+        "ok": false,
+        "error": "NotSupportedError: The request is invalid - the input or options could not be processed.",
+        "ms": 439.7,
+        "chunks": null,
+        "context": {
+          "contextUsage": 405,
+          "contextWindow": 9216,
+          "hasMeasureContextUsage": true,
+          "hasAppend": true,
+          "hasOnContextOverflow": true
+        }
+      },
+      {
+        "label": "empty-schema-object",
+        "input": "Reply pong",
+        "opts": {
+          "responseConstraint": {}
+        },
+        "ok": true,
+        "error": null,
+        "ms": 1021.9,
+        "chunks": null,
+        "text": "{\"answer\": \"pong\"}",
+        "startsWithJson": true,
+        "parsed": {
+          "answer": "pong"
+        },
+        "jsonParses": true,
+        "context": {
+          "contextUsage": 439,
+          "contextWindow": 9216,
+          "hasMeasureContextUsage": true,
+          "hasAppend": true,
+          "hasOnContextOverflow": true
+        }
+      },
+      {
+        "label": "circular-schema",
+        "input": "Reply pong",
+        "opts": "<unserializable opts>",
+        "ok": false,
+        "error": "NotSupportedError: Failed to execute 'prompt' on 'LanguageModel': Response constraint is not a supported json schema.",
+        "ms": 0.1,
+        "chunks": null,
+        "context": {
+          "contextUsage": 439,
+          "contextWindow": 9216,
+          "hasMeasureContextUsage": true,
+          "hasAppend": true,
+          "hasOnContextOverflow": true
+        }
+      },
+      {
+        "label": "streaming-responseConstraint",
+        "input": "Explain in one full sentence whether the sky is blue on a clear day.",
+        "opts": {
+          "responseConstraint": "<boolSchema>"
+        },
+        "ok": true,
+        "error": null,
+        "ms": 6221.8,
+        "chunks": 47,
+        "text": "{\"answer\": true, \"detail\": \"Yes, the sky is typically blue on a clear day because of Rayleigh scattering, where shorter wavelengths of sunlight (blue and violet) are scattered more by the atmospheric gases than longer wavelengths.\"}",
+        "startsWithJson": true,
+        "parsed": {
+          "answer": true,
+          "detail": "Yes, the sky is typically blue on a clear day because of Rayleigh scattering, where shorter wavelengths of sunlight (blue and violet) are scattered more by the atmospheric gases than longer wavelengths."
+        },
+        "jsonParses": true,
+        "validation": {
+          "valid": true,
+          "errors": []
+        },
+        "context": {
+          "contextUsage": 557,
+          "contextWindow": 9216,
+          "hasMeasureContextUsage": true,
+          "hasAppend": true,
+          "hasOnContextOverflow": true
+        }
+      },
+      {
+        "label": "streaming-responseJSONSchema",
+        "input": "Explain in one full sentence whether the sky is blue on a clear day.",
+        "opts": {
+          "responseJSONSchema": "<boolSchema>"
+        },
+        "ok": true,
+        "error": null,
+        "ms": 2965,
+        "chunks": 24,
+        "text": "The sky is blue on a clear day because the atmosphere scatters blue light from the sun more than other colors.\n\n\n\n",
+        "startsWithJson": false,
+        "jsonParses": false,
+        "parseError": "SyntaxError: Unexpected token 'T', \"The sky is\"... is not valid JSON",
+        "context": {
+          "contextUsage": 605,
+          "contextWindow": 9216,
+          "hasMeasureContextUsage": true,
+          "hasAppend": true,
+          "hasOnContextOverflow": true
+        }
+      }
+    ],
+    "createTime": [
+      {
+        "label": "create-responseConstraint",
+        "createOpts": {
+          "responseConstraint": {
+            "type": "object",
+            "properties": {
+              "answer": {
+                "type": "boolean"
+              },
+              "detail": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "answer"
+            ],
+            "additionalProperties": false
+          },
+          "temperature": 0,
+          "topK": 1
+        },
+        "createMs": 1.5,
+        "ok": true,
+        "error": null,
+        "ms": 4779.1,
+        "chunks": null,
+        "text": "Yes, the sky appears blue on a clear day because of Rayleigh scattering, where shorter wavelengths of sunlight, like blue and violet, are scattered more by the Earth's atmosphere than other colors. \n\n\n\n",
+        "startsWithJson": false,
+        "jsonParses": false,
+        "parseError": "SyntaxError: Unexpected token 'Y', \"Yes, the s\"... is not valid JSON",
+        "context": {
+          "contextUsage": 65,
+          "contextWindow": 9216,
+          "hasMeasureContextUsage": true,
+          "hasAppend": true,
+          "hasOnContextOverflow": true
+        }
+      },
+      {
+        "label": "create-responseJSONSchema",
+        "createOpts": {
+          "responseJSONSchema": {
+            "type": "object",
+            "properties": {
+              "answer": {
+                "type": "boolean"
+              },
+              "detail": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "answer"
+            ],
+            "additionalProperties": false
+          },
+          "temperature": 0,
+          "topK": 1
+        },
+        "createMs": 1.5,
+        "ok": true,
+        "error": null,
+        "ms": 4863.2,
+        "chunks": null,
+        "text": "Yes, on a clear day, the sky appears blue because of a phenomenon called Rayleigh scattering, where shorter wavelengths of sunlight, like blue, are scattered more by the Earth's atmosphere than other colors.\n\n\n\n",
+        "startsWithJson": false,
+        "jsonParses": false,
+        "parseError": "SyntaxError: Unexpected token 'Y', \"Yes, on a \"... is not valid JSON",
+        "context": {
+          "contextUsage": 66,
+          "contextWindow": 9216,
+          "hasMeasureContextUsage": true,
+          "hasAppend": true,
+          "hasOnContextOverflow": true
+        }
+      },
+      {
+        "label": "create-samplingMode-web",
+        "createOpts": {
+          "samplingMode": "most-predictable"
+        },
+        "createMs": 1.2,
+        "ok": true,
+        "error": null,
+        "ms": 4760.7,
+        "chunks": null,
+        "text": "On a clear day, the sky appears blue due to a phenomenon called Rayleigh scattering, where shorter wavelengths of sunlight (like blue and violet) are scattered more by the Earth's atmosphere than other colors.",
+        "startsWithJson": false,
+        "jsonParses": false,
+        "parseError": "SyntaxError: Unexpected token 'O', \"On a clear\"... is not valid JSON",
+        "context": {
+          "contextUsage": 65,
+          "contextWindow": 9216,
+          "hasMeasureContextUsage": true,
+          "hasAppend": true,
+          "hasOnContextOverflow": true
+        }
+      }
+    ],
+    "sessionCreateMs": 7828.2,
+    "measureContextUsage": {
+      "plain": {
+        "ok": true,
+        "usage": 20
+      },
+      "plainAgain": {
+        "ok": true,
+        "usage": 20
+      },
+      "withConstraint": {
+        "ok": true,
+        "usage": 20
+      },
+      "withConstraintOmitted": {
+        "ok": true,
+        "usage": 20
+      }
+    }
+  },
+  "error": null
+}

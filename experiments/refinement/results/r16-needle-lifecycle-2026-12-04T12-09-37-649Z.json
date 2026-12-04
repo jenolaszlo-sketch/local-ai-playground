@@ -1,0 +1,150 @@
+{
+  "experiment": "r16-needle-lifecycle",
+  "url": "http://127.0.0.1:8321/refinement/harness/runner.html?exp=r16-needle-lifecycle",
+  "browser": "Chrome/158.0.8127.88",
+  "finished": true,
+  "result": {
+    "experiment": "r16-needle-lifecycle",
+    "env": {
+      "at": "2026-12-04T12:08:36.228Z",
+      "url": "http://127.0.0.1:8321/refinement/harness/runner.html?exp=r16-needle-lifecycle",
+      "origin": "http://127.0.0.1:8321",
+      "secureContext": true,
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "language": "en-GB",
+      "hardwareConcurrency": 18,
+      "deviceMemoryGB": 16,
+      "platform": "Win32",
+      "webAssembly": true,
+      "sharedArrayBuffer": false,
+      "crossOriginIsolated": false,
+      "indexedDB": true,
+      "caches": true,
+      "opfs": true,
+      "cdpBrowser": null
+    },
+    "steps": [
+      {
+        "label": "boot-1",
+        "bootMs": 131.5,
+        "loadMs": 85.4,
+        "loadRc": 0
+      },
+      {
+        "label": "init-1",
+        "rc": 1109,
+        "ms": 17159.3,
+        "ok": true,
+        "error": null
+      },
+      {
+        "label": "complete-1",
+        "rc": 62,
+        "ms": 1942.6,
+        "ok": true,
+        "conf": 0.4171
+      },
+      {
+        "label": "complete-after-reset",
+        "rc": 62,
+        "ms": 1879.4,
+        "ok": true,
+        "conf": 0.4171,
+        "sameAsFirst": false
+      },
+      {
+        "label": "reinit-without-reset",
+        "rc": 1104,
+        "ok": true,
+        "error": null,
+        "ms": 17084.8
+      },
+      {
+        "label": "complete-after-reinit",
+        "rc": 62,
+        "ms": 1885,
+        "ok": true,
+        "conf": 0.4088,
+        "sameAsFirst": false
+      },
+      {
+        "label": "init-empty-tools",
+        "rc": 28,
+        "ok": true,
+        "error": null
+      },
+      {
+        "label": "complete-empty-tools",
+        "rc": 0,
+        "ms": 370.5,
+        "ok": true,
+        "raw": "{\"type\":\"call\",\"success\":true,\"error\":null,\"function_calls\":[],\"suppressed_calls\":[],\"reasoning\":\"no tools declared, returning the empty call\",\"confidence\":1.0000,\"prefill_tps\":83.4,\"decode_tps\":0.0,\"peak_ram_mb\":-16191.8}",
+        "conf": 1
+      },
+      {
+        "label": "init-bad-tools",
+        "rc": 11,
+        "ok": true,
+        "error": null
+      },
+      {
+        "label": "complete-after-terminate",
+        "result": "TypeError: Cannot read properties of null (reading 'postMessage')"
+      },
+      {
+        "label": "boot-2",
+        "bootMs": 140.2,
+        "loadMs": 74.4,
+        "loadRc": 0
+      },
+      {
+        "label": "complete-after-reboot",
+        "initRc": 1109,
+        "rc": 62,
+        "ms": 1955.3,
+        "ok": true,
+        "conf": 0.4171,
+        "sameAsFirst": false
+      }
+    ],
+    "boot1": {
+      "bootMs": 131.5,
+      "loadMs": 85.4,
+      "boot": {
+        "exports": [
+          "cactus_load",
+          "cactus_init",
+          "cactus_complete",
+          "cactus_reset",
+          "cactus_last_error",
+          "cactus_set_threads",
+          "cactus_models"
+        ]
+      },
+      "load": {
+        "rc": 0,
+        "error": null
+      }
+    },
+    "boot2": {
+      "bootMs": 140.2,
+      "loadMs": 74.4,
+      "boot": {
+        "exports": [
+          "cactus_load",
+          "cactus_init",
+          "cactus_complete",
+          "cactus_reset",
+          "cactus_last_error",
+          "cactus_set_threads",
+          "cactus_models"
+        ]
+      },
+      "load": {
+        "rc": 0,
+        "error": null
+      }
+    }
+  },
+  "error": null
+}

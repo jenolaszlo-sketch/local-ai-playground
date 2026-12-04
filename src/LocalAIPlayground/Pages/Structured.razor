@@ -12,9 +12,14 @@
     <textarea rows="2" @bind="_prompt"></textarea>
     <div class="label">JSON Schema (editable)</div>
     <textarea rows="10" @bind="_schemaText"></textarea>
-    <button @onclick="RunAsync" disabled="@_busy">Run constrained</button>
+    <button @onclick="RunAsync" disabled="@_busy">Run constrained (responseConstraint)</button>
     <button class="secondary" @onclick="ResetAsync">New session</button>
+    <button class="secondary" @onclick="ShowContextAsync" disabled="@(_session is null)">Context</button>
 </div>
+@if (_context is not null)
+{
+    <p class="label">contextUsage: @_context.ContextUsage / contextWindow: @_context.ContextWindow (session created in @_createMs ms)</p>
+}
 
 @if (_result is not null)
 {
@@ -49,36 +54,37 @@
         """;
     private bool _busy;
     private ChromeAiSession? _session;
-    private ChromePromptResult? _result;
+    private ChromeStructuredResult? _result;
     private string? _parsed;
     private bool _schemaValid;
     private string _validationMessage = "";
+    private ChromeContextInfo? _context;
+    private double _createMs;
 
     private async Task RunAsync()
     {
-        _busy = true; _result = null; _parsed = null; _validationMessage = "";
+        _busy = true; _result = null; _parsed = null; _validationMessage = ""; _context = null;
         try
         {
             using var schemaDoc = JsonDocument.Parse(_schemaText);
             if (_session is null)
-                _session = await Chrome.CreateSessionAsync(_system, temperature: 0, topK: 1);
-            _result = await _session.PromptAsync(_prompt, new { responseConstraint = schemaDoc.RootElement });
-            if (_result.Ok && _result.Text is not null)
             {
-                try
-                {
-                    using var doc = JsonDocument.Parse(_result.Text);
-                    _parsed = JsonSerializer.Serialize(doc.RootElement, new JsonSerializerOptions { WriteIndented = true });
-                    _schemaValid = SchemaValidator.Matches(doc.RootElement, schemaDoc.RootElement);
-                    _validationMessage = _schemaValid
-                        ? "valid against the supplied schema (schema validity does not imply semantic correctness)"
-                        : "INVALID against the supplied schema";
-                }
-                catch (JsonException e)
-                {
-                    _schemaValid = false;
-                    _validationMessage = $"response is not JSON: {e.Message}";
-                }
+                _session = await Chrome.CreateSessionAsync(_system, temperature: 0, topK: 1);
+                _createMs = _session.CreateMs;
+            }
+            // REFINE-01 (R-02/R-03): responseConstraint is the per-call option Chrome 158
+            // enforces; responseJSONSchema is silently ignored on this build.
+            _result = await _session.PromptStructuredAsync(_prompt, schemaDoc.RootElement);
+            if (_result.Ok)
+            {
+                _parsed = _result.ParsedJson;
+                _schemaValid = _result.SchemaValid == true;
+                _validationMessage = _result.ValidationMessage ?? "";
+                _context = await _session.ContextAsync();
+            }
+            else
+            {
+                _validationMessage = $"error: {_result.Error}";
             }
         }
         catch (Exception e) { _validationMessage = $"error: {e.Message}"; }
@@ -88,7 +94,12 @@
     private async Task ResetAsync()
     {
         if (_session is not null) await _session.DestroyAsync();
-        _session = null; _result = null; _parsed = null;
+        _session = null; _result = null; _parsed = null; _context = null;
+    }
+
+    private async Task ShowContextAsync()
+    {
+        if (_session is not null) _context = await _session.ContextAsync();
     }
 
     public async ValueTask DisposeAsync()
