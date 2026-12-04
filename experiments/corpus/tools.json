@@ -1,0 +1,72 @@
+{
+  "description": "Tool definitions in the exact CactusNeedleSharp wire format (camelCase {name, description, parameters}; serialized as a JSON array for cactus_init's tools_json argument). No generated call is ever executed.",
+  "tools": [
+    {
+      "name": "get_weather",
+      "description": "Report the weather for one or more countries. countries are ISO 3166-1 alpha-2 codes normalized with the supplied catalogue; leave the array empty when the request names no country. unit defaults to celsius unless the user states otherwise.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "countries": { "type": "array", "items": { "type": "string", "pattern": "^[A-Z]{2}$" } },
+          "unit": { "type": "string", "enum": ["celsius", "fahrenheit"] }
+        },
+        "required": ["countries", "unit"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "find_hotel",
+      "description": "Search hotels in a city for a number of guests for a number of nights.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "city": { "type": "string" },
+          "guests": { "type": "integer", "minimum": 1 },
+          "nights": { "type": "integer", "minimum": 1 }
+        },
+        "required": ["city", "guests", "nights"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "find_flights",
+      "description": "Search flights between two cities for a number of passengers.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "origin": { "type": "string" },
+          "destination": { "type": "string" },
+          "passengers": { "type": "integer", "minimum": 1 }
+        },
+        "required": ["origin", "destination", "passengers"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "convert_currency",
+      "description": "Convert an amount from one currency to another.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "amount": { "type": "number", "exclusiveMinimum": 0 },
+          "from": { "type": "string", "pattern": "^[A-Z]{3}$" },
+          "to": { "type": "string", "pattern": "^[A-Z]{3}$" }
+        },
+        "required": ["amount", "from", "to"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "cancel_reservation",
+      "description": "Cancel an existing reservation by its identifier. Only call this when the user clearly asks to cancel.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "reservation_id": { "type": "string", "minLength": 1 }
+        },
+        "required": ["reservation_id"],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

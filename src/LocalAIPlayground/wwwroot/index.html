@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Absolute base href for the GitHub Pages project-site subpath, mirroring
+         policy-playground. Locally, serve the published wwwroot under the same
+         /local-ai-playground/ subpath (see verification/serve.mjs). -->
+    <base href="/local-ai-playground/" />
+    <title>Local AI Playground (experimental)</title>
+    <!-- Empty importmap placeholder: the .NET 10 SDK fills this at publish with the
+         fingerprint mappings (e.g. ./_framework/dotnet.js -> dotnet.<hash>.js) that
+         blazor.webassembly.js relies on. Same mechanism as policy-playground. -->
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="app.css" />
+</head>
+<body>
+    <div id="app">Loading…</div>
+    <script src="_framework/blazor.webassembly#[.{fingerprint}].js"></script>
+    <script src="js/lai-routing.js"></script>
+    <script src="js/lai-chrome.js"></script>
+    <script src="js/lai-needle.js"></script>
+</body>
+</html>

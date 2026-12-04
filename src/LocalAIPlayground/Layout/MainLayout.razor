@@ -1,0 +1,15 @@
+@inherits LayoutComponentBase
+<div class="page">
+    <nav class="nav">
+        <HashNavLink Route="" MatchAll="true">Local AI Playground (experimental)</HashNavLink>
+        <HashNavLink Route="chat">Chat</HashNavLink>
+        <HashNavLink Route="structured">Structured output</HashNavLink>
+        <HashNavLink Route="needle">Needle</HashNavLink>
+        <HashNavLink Route="compare">Compare</HashNavLink>
+    </nav>
+    <main>@Body</main>
+    <footer>
+        LOCAL-AI-PLAYGROUND-FEAS-01 feasibility prototype. All inference runs locally in the
+        browser (Chrome Prompt API / Cactus WASM + Needle 3). No generated tool call is ever executed.
+    </footer>
+</div>

@@ -1,0 +1,17 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>local-ai-playground harness runner</title></head>
+<body>
+<script>
+  // Results sink used by lib/common.js postResult().
+  window.__report = async (experiment, payload) => {
+    await fetch('/__result', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ experiment, at: new Date().toISOString(), url: location.href, ...payload }),
+    });
+  };
+</script>
+<script type="module" src="/harness/runner.js"></script>
+</body>
+</html>

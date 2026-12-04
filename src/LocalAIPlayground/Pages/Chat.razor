@@ -1,0 +1,92 @@
+@page "/chat"
+@inject ChromeAiClient Chrome
+@implements IAsyncDisposable
+
+<h1>Chat — Chrome AI</h1>
+
+<div class="card">
+    <div class="label">System prompt</div>
+    <textarea rows="2" @bind="_system">You are a helpful assistant. Answer concisely.</textarea>
+    <div class="label">Prompt</div>
+    <textarea rows="3" @bind="_prompt" placeholder="Ask something…"></textarea>
+    <label><input type="checkbox" @bind="_streaming" style="width:auto" /> streaming</label>
+    <label>temperature <input type="number" step="0.1" style="width:80px" @bind="_temperature" /></label>
+    <button @onclick="RunAsync" disabled="@_busy">Send</button>
+    <button class="secondary" @onclick="ResetAsync" disabled="@(_session is null)">New session</button>
+    <button class="secondary" @onclick="ShowContextAsync" disabled="@(_session is null)">Context</button>
+</div>
+
+@if (_session is not null)
+{
+    <div class="card">
+        <div class="label">Response @if (_lastMs > 0) { <span>(@_lastMs ms, session created in @_session.CreateMs ms)</span> }</div>
+        <pre>@_response</pre>
+        @if (_context is not null)
+        {
+            <div class="label">contextUsage: @_context.ContextUsage / contextWindow: @_context.ContextWindow</div>
+        }
+    </div>
+}
+@if (_error is not null)
+{
+    <div class="card err">@_error</div>
+}
+
+@code {
+    private string _system = "You are a helpful assistant. Answer concisely.";
+    private string _prompt = "";
+    private bool _streaming;
+    private double? _temperature;
+    private bool _busy;
+    private string? _response;
+    private string? _error;
+    private double _lastMs;
+    private ChromeAiSession? _session;
+    private ChromeContextInfo? _context;
+
+    private async Task EnsureSessionAsync()
+    {
+        if (_session is null)
+            _session = await Chrome.CreateSessionAsync(_system, _temperature, null);
+    }
+
+    private async Task RunAsync()
+    {
+        _busy = true; _error = null; _response = null;
+        try
+        {
+            await EnsureSessionAsync();
+            if (_streaming)
+            {
+                var sb = new System.Text.StringBuilder();
+                var r = await _session!.PromptStreamingAsync(_prompt, c => { sb.Append(c); _response = sb.ToString(); StateHasChanged(); });
+                _response = r.Text; _lastMs = r.Ms;
+                if (!r.Ok) _error = r.Error;
+            }
+            else
+            {
+                var r = await _session!.PromptAsync(_prompt);
+                _response = r.Text; _lastMs = r.Ms;
+                if (!r.Ok) _error = r.Error;
+            }
+        }
+        catch (Exception e) { _error = e.Message; }
+        finally { _busy = false; }
+    }
+
+    private async Task ResetAsync()
+    {
+        if (_session is not null) await _session.DestroyAsync();
+        _session = null; _response = null; _context = null;
+    }
+
+    private async Task ShowContextAsync()
+    {
+        if (_session is not null) _context = await _session.ContextAsync();
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_session is not null) await _session.DisposeAsync();
+    }
+}

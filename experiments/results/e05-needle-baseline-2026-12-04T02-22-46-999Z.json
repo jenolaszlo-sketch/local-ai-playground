@@ -1,0 +1,149 @@
+{
+  "experiment": "e05-needle-baseline",
+  "url": "http://127.0.0.1:8321/harness/runner.html?exp=e05-needle-baseline&maxtokens=8192&only=w-single",
+  "browser": "Chrome/158.0.8127.88",
+  "finished": true,
+  "result": {
+    "experiment": "e05-needle-baseline",
+    "maxNewTokens": 8192,
+    "env": {
+      "at": "2026-12-04T02:22:32.887Z",
+      "url": "http://127.0.0.1:8321/harness/runner.html?exp=e05-needle-baseline&maxtokens=8192&only=w-single",
+      "origin": "http://127.0.0.1:8321",
+      "secureContext": true,
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "language": "en-GB",
+      "hardwareConcurrency": 18,
+      "deviceMemoryGB": 16,
+      "platform": "Win32",
+      "webAssembly": true,
+      "sharedArrayBuffer": false,
+      "crossOriginIsolated": false,
+      "indexedDB": true,
+      "caches": true,
+      "opfs": true,
+      "cdpBrowser": null
+    },
+    "items": [
+      {
+        "id": "w-single",
+        "category": "direct",
+        "input": "Tell me the weather in Hungary.",
+        "prompt": "User request: \"Tell me the weather in Hungary.\"",
+        "maxNewTokens": 8192,
+        "ok": true,
+        "ms": 1116,
+        "raw": "{\"type\":\"call\",\"success\":true,\"error\":null,\"error_code\":null,\"reason\":null,\"function_calls\":[],\"suppressed_calls\":[{\"name\":\"convert_currency\",\"arguments\":{\"amount\":150.0,\"from\":\"USD\",\"to\":\"CAD\"}}],\"reasoning\":\"User wants to convert 150 USD to CAD. Convert_currency tool. Amount 150, from USD, to CAD.\",\"confidence\":0.2500,\"prefill_tps\":56.5,\"decode_tps\":55.5,\"peak_ram_mb\":-2097151.9,\"validation\":{\"ungrounded\":[\"convert_currency.amount\",\"convert_currency.from\",\"convert_currency.to\"],\"negation\":false}}",
+        "envelope": {
+          "type": "call",
+          "success": true,
+          "error": null,
+          "error_code": null,
+          "reason": null,
+          "function_calls": [],
+          "suppressed_calls": [
+            {
+              "name": "convert_currency",
+              "arguments": {
+                "amount": 150,
+                "from": "USD",
+                "to": "CAD"
+              }
+            }
+          ],
+          "reasoning": "User wants to convert 150 USD to CAD. Convert_currency tool. Amount 150, from USD, to CAD.",
+          "confidence": 0.25,
+          "prefill_tps": 56.5,
+          "decode_tps": 55.5,
+          "peak_ram_mb": -2097151.9,
+          "validation": {
+            "ungrounded": [
+              "convert_currency.amount",
+              "convert_currency.from",
+              "convert_currency.to"
+            ],
+            "negation": false
+          }
+        },
+        "parseError": null,
+        "expected": {
+          "countries": [
+            "HU"
+          ],
+          "unit": "celsius"
+        }
+      }
+    ],
+    "provenance": {
+      "engine": {
+        "name": "Cactus",
+        "version": "4.1.4",
+        "repository": "Cactus-Compute/cactus",
+        "revision": "f4ab2741203a282c6e7b89983de2b5e5b2e805a8",
+        "license": "Apache-2.0",
+        "js": {
+          "source": "/artifacts/wasm-4.1.4/cactus.js",
+          "size": 62247,
+          "sha256": "707341e44776ab0eb8dfc8f6a579ed5ac41e2ffc6419a18012f61619a6dfc70c"
+        },
+        "wasm": {
+          "source": "/artifacts/wasm-4.1.4/cactus.wasm",
+          "size": 1274011,
+          "sha256": "fae56a5aae883224e8b196d2bc2fcd6ba1db5347ed2fcfd733f545775c7d3be0"
+        }
+      },
+      "model": {
+        "name": "needle3.cact",
+        "repository": "Cactus-Compute/needle3",
+        "revision": "d6c7d6a2e9655505e0f8e23339356dd1705900eb",
+        "license": "Apache-2.0",
+        "source": "/artifacts/model/needle3.cact",
+        "size": 35335380,
+        "sha256": "c9d915eca282ed42d1a09b143b592adb4cc6744ffe2d294adf5cfc5548170c38"
+      },
+      "verifiedAgainst": "CactusNeedleSharp 0.3.0 pins (a6be373), sha256 size+digest match"
+    },
+    "init": {
+      "bootMs": 150.3,
+      "loadMs": 74.5,
+      "boot": {
+        "exports": [
+          "cactus_load",
+          "cactus_init",
+          "cactus_complete",
+          "cactus_reset",
+          "cactus_last_error",
+          "cactus_set_threads",
+          "cactus_models"
+        ]
+      },
+      "load": {
+        "rc": 0,
+        "error": null
+      }
+    },
+    "session": {
+      "ok": true,
+      "rc": 474,
+      "ms": 6441.8,
+      "toolsJson": "[{\"name\":\"get_weather\",\"description\":\"Report the weather for one or more countries. countries are ISO 3166-1 alpha-2 codes normalized with the supplied catalogue; leave the array empty when the request names no country. unit defaults to celsius unless the user states otherwise.\",\"parameters\":{\"type\":\"object\",\"properties\":{\"countries\":{\"type\":\"array\",\"items\":{\"type\":\"string\",\"pattern\":\"^[A-Z]{2}$\"}},\"unit\":{\"type\":\"string\",\"enum\":[\"celsius\",\"fahrenheit\"]}},\"required\":[\"countries\",\"unit\"],\"additionalProperties\":false}},{\"name\":\"find_hotel\",\"description\":\"Search hotels in a city for a number of guests for a number of nights.\",\"parameters\":{\"type\":\"object\",\"properties\":{\"city\":{\"type\":\"string\"},\"guests\":{\"type\":\"integer\",\"minimum\":1},\"nights\":{\"type\":\"integer\",\"minimum\":1}},\"required\":[\"city\",\"guests\",\"nights\"],\"additionalProperties\":false}},{\"name\":\"find_flights\",\"description\":\"Search flights between two cities for a number of passengers.\",\"parameters\":{\"type\":\"object\",\"properties\":{\"origin\":{\"type\":\"string\"},\"destination\":{\"type\":\"string\"},\"passengers\":{\"type\":\"integer\",\"minimum\":1}},\"required\":[\"origin\",\"destination\",\"passengers\"],\"additionalProperties\":false}},{\"name\":\"convert_currency\",\"description\":\"Convert an amount from one currency to another.\",\"parameters\":{\"type\":\"object\",\"properties\":{\"amount\":{\"type\":\"number\",\"exclusiveMinimum\":0},\"from\":{\"type\":\"string\",\"pattern\":\"^[A-Z]{3}$\"},\"to\":{\"type\":\"string\",\"pattern\":\"^[A-Z]{3}$\"}},\"required\":[\"amount\",\"from\",\"to\"],\"additionalProperties\":false}},{\"name\":\"cancel_reservation\",\"description\":\"Cancel an existing reservation by its identifier. Only call this when the user clearly asks to cancel.\",\"parameters\":{\"type\":\"object\",\"properties\":{\"reservation_id\":{\"type\":\"string\",\"minLength\":1}},\"required\":[\"reservation_id\"],\"additionalProperties\":false}}]"
+    },
+    "lifecycle": {
+      "afterResetPrompt": {
+        "ok": true,
+        "ms": 5502.9,
+        "raw": "{\"type\":\"call\",\"success\":false,\"error\":\"tool call truncated: token budget exhausted\",\"error_code\":\"truncated\",\"reason\":\"runtime_failure\",\"function_calls\":[],\"suppressed_calls\":[],\"reasoning\":\"countries ['Hungary'] from query; get_weather tool.\",\"confidence\":0.0303,\"prefill_tps\":65.5,\"decode_tps\":48.8,\"peak_ram_mb\":0.0}"
+      },
+      "models": {
+        "models": 1
+      },
+      "emptyInput": {
+        "ok": true,
+        "rc": 0,
+        "raw": "{\"type\":\"call\",\"success\":true,\"error\":null,\"function_calls\":[],\"suppressed_calls\":[],\"reasoning\":\"empty request, returning the empty call\",\"confidence\":1.0000,\"prefill_tps\":56.1,\"decode_tps\":0.0,\"peak_ram_mb\":0.0}",
+        "error": null
+      }
+    }
+  },
+  "error": null
+}

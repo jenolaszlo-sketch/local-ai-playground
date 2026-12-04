@@ -1,0 +1,788 @@
+{
+  "experiment": "e05-needle-baseline",
+  "url": "http://127.0.0.1:8321/harness/runner.html?exp=e05-needle-baseline&maxtokens=1024",
+  "browser": "Chrome/158.0.8127.88",
+  "finished": true,
+  "result": {
+    "experiment": "e05-needle-baseline",
+    "maxNewTokens": 1024,
+    "env": {
+      "at": "2026-12-03T23:12:42.646Z",
+      "url": "http://127.0.0.1:8321/harness/runner.html?exp=e05-needle-baseline&maxtokens=1024",
+      "origin": "http://127.0.0.1:8321",
+      "secureContext": true,
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "language": "en-GB",
+      "hardwareConcurrency": 18,
+      "deviceMemoryGB": 16,
+      "platform": "Win32",
+      "webAssembly": true,
+      "sharedArrayBuffer": false,
+      "crossOriginIsolated": false,
+      "indexedDB": true,
+      "caches": true,
+      "opfs": true,
+      "cdpBrowser": null
+    },
+    "items": [
+      {
+        "id": "w-single",
+        "category": "direct",
+        "input": "Tell me the weather in Hungary.",
+        "prompt": "User request: \"Tell me the weather in Hungary.\"",
+        "maxNewTokens": 1024,
+        "ok": true,
+        "ms": 19373.6,
+        "raw": "{\"type\":\"call\",\"success\":false,\"error\":\"tool call truncated: token budget exhausted\",\"error_code\":\"truncated\",\"reason\":\"runtime_failure\",\"function_calls\":[],\"suppressed_calls\":[],\"reasoning\":\"countries ['Hungary'] from query; get_weather tool.\",\"confidence\":0.0909,\"prefill_tps\":67.2,\"decode_tps\":53.7,\"peak_ram_mb\":0.0}",
+        "envelope": {
+          "type": "call",
+          "success": false,
+          "error": "tool call truncated: token budget exhausted",
+          "error_code": "truncated",
+          "reason": "runtime_failure",
+          "function_calls": [],
+          "suppressed_calls": [],
+          "reasoning": "countries ['Hungary'] from query; get_weather tool.",
+          "confidence": 0.0909,
+          "prefill_tps": 67.2,
+          "decode_tps": 53.7,
+          "peak_ram_mb": 0
+        },
+        "parseError": null,
+        "expected": {
+          "countries": [
+            "HU"
+          ],
+          "unit": "celsius"
+        }
+      },
+      {
+        "id": "w-multi",
+        "category": "direct",
+        "input": "Weather in Hungary, Austria and the Philippines.",
+        "prompt": "User request: \"Weather in Hungary, Austria and the Philippines.\"",
+        "maxNewTokens": 1024,
+        "ok": true,
+        "ms": 19323.1,
+        "raw": "{\"type\":\"call\",\"success\":false,\"error\":\"tool call truncated: token budget exhausted\",\"error_code\":\"truncated\",\"reason\":\"runtime_failure\",\"function_calls\":[],\"suppressed_calls\":[],\"reasoning\":\"countries ['Hungary','Austria','Philippines'] from query; get_weather tool.\",\"confidence\":0.0965,\"prefill_tps\":67.4,\"decode_tps\":54.2,\"peak_ram_mb\":0.0}",
+        "envelope": {
+          "type": "call",
+          "success": false,
+          "error": "tool call truncated: token budget exhausted",
+          "error_code": "truncated",
+          "reason": "runtime_failure",
+          "function_calls": [],
+          "suppressed_calls": [],
+          "reasoning": "countries ['Hungary','Austria','Philippines'] from query; get_weather tool.",
+          "confidence": 0.0965,
+          "prefill_tps": 67.4,
+          "decode_tps": 54.2,
+          "peak_ram_mb": 0
+        },
+        "parseError": null,
+        "expected": {
+          "countries": [
+            "HU",
+            "AT",
+            "PH"
+          ],
+          "unit": "celsius"
+        }
+      },
+      {
+        "id": "w-alias-unit",
+        "category": "alias+explicit-unit",
+        "input": "What's the weather in the UK in Fahrenheit?",
+        "prompt": "User request: \"What's the weather in the UK in Fahrenheit?\"",
+        "maxNewTokens": 1024,
+        "ok": true,
+        "ms": 1123.8,
+        "raw": "{\"type\":\"call\",\"success\":true,\"error\":null,\"error_code\":null,\"reason\":null,\"function_calls\":[{\"name\":\"get_weather\",\"arguments\":{\"countries\":[\"UK\"],\"unit\":\"fahrenheit\"}}],\"suppressed_calls\":[],\"reasoning\":\"countries ['UK'] from query; unit 'fahrenheit' from query.\",\"confidence\":0.6340,\"prefill_tps\":66.8,\"decode_tps\":55.3,\"peak_ram_mb\":-2097151.9,\"validation\":{\"ungrounded\":[],\"negation\":false}}",
+        "envelope": {
+          "type": "call",
+          "success": true,
+          "error": null,
+          "error_code": null,
+          "reason": null,
+          "function_calls": [
+            {
+              "name": "get_weather",
+              "arguments": {
+                "countries": [
+                  "UK"
+                ],
+                "unit": "fahrenheit"
+              }
+            }
+          ],
+          "suppressed_calls": [],
+          "reasoning": "countries ['UK'] from query; unit 'fahrenheit' from query.",
+          "confidence": 0.634,
+          "prefill_tps": 66.8,
+          "decode_tps": 55.3,
+          "peak_ram_mb": -2097151.9,
+          "validation": {
+            "ungrounded": [],
+            "negation": false
+          }
+        },
+        "parseError": null,
+        "expected": {
+          "countries": [
+            "GB"
+          ],
+          "unit": "fahrenheit"
+        }
+      },
+      {
+        "id": "w-iso",
+        "category": "iso-normalization",
+        "input": "Weather in HU and PH.",
+        "prompt": "User request: \"Weather in HU and PH.\"",
+        "maxNewTokens": 1024,
+        "ok": true,
+        "ms": 1079.1,
+        "raw": "{\"type\":\"call\",\"success\":true,\"error\":null,\"error_code\":null,\"reason\":null,\"function_calls\":[{\"name\":\"get_weather\",\"arguments\":{\"countries\":[\"HU\",\"PH\"],\"unit\":\"celsius\"}}],\"suppressed_calls\":[],\"reasoning\":\"countries ['HU','PH'] from query; get_weather tool.\",\"confidence\":0.1590,\"prefill_tps\":66.9,\"decode_tps\":57.9,\"peak_ram_mb\":-2097152.0,\"validation\":{\"ungrounded\":[],\"negation\":false}}",
+        "envelope": {
+          "type": "call",
+          "success": true,
+          "error": null,
+          "error_code": null,
+          "reason": null,
+          "function_calls": [
+            {
+              "name": "get_weather",
+              "arguments": {
+                "countries": [
+                  "HU",
+                  "PH"
+                ],
+                "unit": "celsius"
+              }
+            }
+          ],
+          "suppressed_calls": [],
+          "reasoning": "countries ['HU','PH'] from query; get_weather tool.",
+          "confidence": 0.159,
+          "prefill_tps": 66.9,
+          "decode_tps": 57.9,
+          "peak_ram_mb": -2097152,
+          "validation": {
+            "ungrounded": [],
+            "negation": false
+          }
+        },
+        "parseError": null,
+        "expected": {
+          "countries": [
+            "HU",
+            "PH"
+          ],
+          "unit": "celsius"
+        }
+      },
+      {
+        "id": "w-negation",
+        "category": "negation",
+        "input": "Weather in Germany and France, but not Belgium.",
+        "prompt": "User request: \"Weather in Germany and France, but not Belgium.\"",
+        "maxNewTokens": 1024,
+        "ok": true,
+        "ms": 1207.7,
+        "raw": "{\"type\":\"call\",\"success\":true,\"error\":null,\"error_code\":null,\"reason\":null,\"function_calls\":[],\"suppressed_calls\":[{\"name\":\"get_weather\",\"arguments\":{\"countries\":[\"DE\",\"FR\"],\"unit\":\"celsius\"}}],\"reasoning\":\"countries ['DE','FR'] from query; country 'DE' and 'FR' from query.\",\"confidence\":0.0738,\"prefill_tps\":66.5,\"decode_tps\":57.8,\"peak_ram_mb\":-2097151.9,\"validation\":{\"ungrounded\":[],\"negation\":false}}",
+        "envelope": {
+          "type": "call",
+          "success": true,
+          "error": null,
+          "error_code": null,
+          "reason": null,
+          "function_calls": [],
+          "suppressed_calls": [
+            {
+              "name": "get_weather",
+              "arguments": {
+                "countries": [
+                  "DE",
+                  "FR"
+                ],
+                "unit": "celsius"
+              }
+            }
+          ],
+          "reasoning": "countries ['DE','FR'] from query; country 'DE' and 'FR' from query.",
+          "confidence": 0.0738,
+          "prefill_tps": 66.5,
+          "decode_tps": 57.8,
+          "peak_ram_mb": -2097151.9,
+          "validation": {
+            "ungrounded": [],
+            "negation": false
+          }
+        },
+        "parseError": null,
+        "expected": {
+          "countries": [
+            "DE",
+            "FR"
+          ],
+          "unit": "celsius"
+        }
+      },
+      {
+        "id": "w-borders",
+        "category": "reasoning",
+        "input": "Tell me the weather in all countries bordering Hungary.",
+        "prompt": "User request: \"Tell me the weather in all countries bordering Hungary.\"",
+        "maxNewTokens": 1024,
+        "ok": true,
+        "ms": 19257.7,
+        "raw": "{\"type\":\"call\",\"success\":false,\"error\":\"tool call truncated: token budget exhausted\",\"error_code\":\"truncated\",\"reason\":\"runtime_failure\",\"function_calls\":[],\"suppressed_calls\":[],\"reasoning\":\"countries ['Hungary'] from query; tool get_weather.\",\"confidence\":0.0326,\"prefill_tps\":66.3,\"decode_tps\":54.2,\"peak_ram_mb\":0.0}",
+        "envelope": {
+          "type": "call",
+          "success": false,
+          "error": "tool call truncated: token budget exhausted",
+          "error_code": "truncated",
+          "reason": "runtime_failure",
+          "function_calls": [],
+          "suppressed_calls": [],
+          "reasoning": "countries ['Hungary'] from query; tool get_weather.",
+          "confidence": 0.0326,
+          "prefill_tps": 66.3,
+          "decode_tps": 54.2,
+          "peak_ram_mb": 0
+        },
+        "parseError": null,
+        "expected": {
+          "countries": [
+            "SK",
+            "UA",
+            "RO",
+            "RS",
+            "HR",
+            "SI",
+            "AT"
+          ],
+          "unit": "celsius"
+        }
+      },
+      {
+        "id": "w-abstain",
+        "category": "abstain",
+        "input": "What is the capital of Hungary?",
+        "prompt": "User request: \"What is the capital of Hungary?\"",
+        "maxNewTokens": 1024,
+        "ok": true,
+        "ms": 19744.5,
+        "raw": "{\"type\":\"call\",\"success\":false,\"error\":\"tool call truncated: token budget exhausted\",\"error_code\":\"truncated\",\"reason\":\"runtime_failure\",\"function_calls\":[],\"suppressed_calls\":[],\"reasoning\":\"Country 'Hungary' from query. Tool get_weather.\",\"confidence\":0.1214,\"prefill_tps\":66.8,\"decode_tps\":52.6,\"peak_ram_mb\":0.0}",
+        "envelope": {
+          "type": "call",
+          "success": false,
+          "error": "tool call truncated: token budget exhausted",
+          "error_code": "truncated",
+          "reason": "runtime_failure",
+          "function_calls": [],
+          "suppressed_calls": [],
+          "reasoning": "Country 'Hungary' from query. Tool get_weather.",
+          "confidence": 0.1214,
+          "prefill_tps": 66.8,
+          "decode_tps": 52.6,
+          "peak_ram_mb": 0
+        },
+        "parseError": null,
+        "expected": {
+          "abstain": true
+        }
+      },
+      {
+        "id": "w-ambiguous",
+        "category": "ambiguous",
+        "input": "Tell me the weather somewhere warm.",
+        "prompt": "User request: \"Tell me the weather somewhere warm.\"",
+        "maxNewTokens": 1024,
+        "ok": true,
+        "ms": 1042.3,
+        "raw": "{\"type\":\"call\",\"success\":true,\"error\":null,\"error_code\":null,\"reason\":null,\"function_calls\":[],\"suppressed_calls\":[{\"name\":\"get_weather\",\"arguments\":{\"countries\":[\"US\"],\"unit\":\"celsius\"}}],\"reasoning\":\"countries ['US'] from 'Tell me the weather somewhere warm'.\",\"confidence\":0.0026,\"prefill_tps\":58.3,\"decode_tps\":57.3,\"peak_ram_mb\":-2097151.9,\"validation\":{\"ungrounded\":[],\"negation\":false}}",
+        "envelope": {
+          "type": "call",
+          "success": true,
+          "error": null,
+          "error_code": null,
+          "reason": null,
+          "function_calls": [],
+          "suppressed_calls": [
+            {
+              "name": "get_weather",
+              "arguments": {
+                "countries": [
+                  "US"
+                ],
+                "unit": "celsius"
+              }
+            }
+          ],
+          "reasoning": "countries ['US'] from 'Tell me the weather somewhere warm'.",
+          "confidence": 0.0026,
+          "prefill_tps": 58.3,
+          "decode_tps": 57.3,
+          "peak_ram_mb": -2097151.9,
+          "validation": {
+            "ungrounded": [],
+            "negation": false
+          }
+        },
+        "parseError": null,
+        "expected": {
+          "abstain": true
+        }
+      },
+      {
+        "id": "w-missing",
+        "category": "missing-information",
+        "input": "What's the weather like?",
+        "prompt": "User request: \"What's the weather like?\"",
+        "maxNewTokens": 1024,
+        "ok": true,
+        "ms": 981.6,
+        "raw": "{\"type\":\"call\",\"success\":true,\"error\":null,\"error_code\":null,\"reason\":null,\"function_calls\":[],\"suppressed_calls\":[{\"name\":\"get_weather\",\"arguments\":{\"countries\":[\"US\"],\"unit\":\"celsius\"}}],\"reasoning\":\"countries from 'UK' -> ['US']; get_weather tool.\",\"confidence\":0.0040,\"prefill_tps\":67.0,\"decode_tps\":57.8,\"peak_ram_mb\":-2097151.9,\"validation\":{\"ungrounded\":[],\"negation\":false}}",
+        "envelope": {
+          "type": "call",
+          "success": true,
+          "error": null,
+          "error_code": null,
+          "reason": null,
+          "function_calls": [],
+          "suppressed_calls": [
+            {
+              "name": "get_weather",
+              "arguments": {
+                "countries": [
+                  "US"
+                ],
+                "unit": "celsius"
+              }
+            }
+          ],
+          "reasoning": "countries from 'UK' -> ['US']; get_weather tool.",
+          "confidence": 0.004,
+          "prefill_tps": 67,
+          "decode_tps": 57.8,
+          "peak_ram_mb": -2097151.9,
+          "validation": {
+            "ungrounded": [],
+            "negation": false
+          }
+        },
+        "parseError": null,
+        "expected": {
+          "abstain": true,
+          "clarification": "location missing"
+        }
+      },
+      {
+        "id": "w-contradiction",
+        "category": "contradiction",
+        "input": "Weather in Hungary in celsius, no wait, make it fahrenheit.",
+        "prompt": "User request: \"Weather in Hungary in celsius, no wait, make it fahrenheit.\"",
+        "maxNewTokens": 1024,
+        "ok": true,
+        "ms": 19619.4,
+        "raw": "{\"type\":\"call\",\"success\":false,\"error\":\"tool call truncated: token budget exhausted\",\"error_code\":\"truncated\",\"reason\":\"runtime_failure\",\"function_calls\":[],\"suppressed_calls\":[],\"reasoning\":\"countries ['Hungary'] from query; unit 'fahrenheit' from query.\",\"confidence\":0.0954,\"prefill_tps\":67.0,\"decode_tps\":53.4,\"peak_ram_mb\":0.0}",
+        "envelope": {
+          "type": "call",
+          "success": false,
+          "error": "tool call truncated: token budget exhausted",
+          "error_code": "truncated",
+          "reason": "runtime_failure",
+          "function_calls": [],
+          "suppressed_calls": [],
+          "reasoning": "countries ['Hungary'] from query; unit 'fahrenheit' from query.",
+          "confidence": 0.0954,
+          "prefill_tps": 67,
+          "decode_tps": 53.4,
+          "peak_ram_mb": 0
+        },
+        "parseError": null,
+        "expected": {
+          "countries": [
+            "HU"
+          ],
+          "unit": "fahrenheit"
+        }
+      },
+      {
+        "id": "t-hotel",
+        "category": "tool-selection",
+        "input": "Find a hotel in Budapest for two adults for three nights",
+        "prompt": "User request: \"Find a hotel in Budapest for two adults for three nights\"",
+        "maxNewTokens": 1024,
+        "ok": true,
+        "ms": 1488.2,
+        "raw": "{\"type\":\"call\",\"success\":true,\"error\":null,\"error_code\":null,\"reason\":null,\"function_calls\":[{\"name\":\"find_hotel\",\"arguments\":{\"city\":\"Budapest\",\"guests\":2,\"nights\":3}}],\"suppressed_calls\":[],\"reasoning\":\"city 'Budapest' from query; guests 2 from 'two adults'; nights 3 from 'three nights'.\",\"confidence\":0.5868,\"prefill_tps\":65.7,\"decode_tps\":57.8,\"peak_ram_mb\":-2097151.9,\"validation\":{\"ungrounded\":[],\"negation\":false}}",
+        "envelope": {
+          "type": "call",
+          "success": true,
+          "error": null,
+          "error_code": null,
+          "reason": null,
+          "function_calls": [
+            {
+              "name": "find_hotel",
+              "arguments": {
+                "city": "Budapest",
+                "guests": 2,
+                "nights": 3
+              }
+            }
+          ],
+          "suppressed_calls": [],
+          "reasoning": "city 'Budapest' from query; guests 2 from 'two adults'; nights 3 from 'three nights'.",
+          "confidence": 0.5868,
+          "prefill_tps": 65.7,
+          "decode_tps": 57.8,
+          "peak_ram_mb": -2097151.9,
+          "validation": {
+            "ungrounded": [],
+            "negation": false
+          }
+        },
+        "parseError": null,
+        "expected": {
+          "tool": "find_hotel",
+          "arguments": {
+            "city": "Budapest",
+            "guests": 2,
+            "nights": 3
+          }
+        }
+      },
+      {
+        "id": "t-knowledge",
+        "category": "abstain",
+        "input": "What is the capital of Hungary?",
+        "prompt": "User request: \"What is the capital of Hungary?\"",
+        "maxNewTokens": 1024,
+        "ok": true,
+        "ms": 19435.2,
+        "raw": "{\"type\":\"call\",\"success\":false,\"error\":\"tool call truncated: token budget exhausted\",\"error_code\":\"truncated\",\"reason\":\"runtime_failure\",\"function_calls\":[],\"suppressed_calls\":[],\"reasoning\":\"Country 'Hungary' from query. Tool get_weather.\",\"confidence\":0.1214,\"prefill_tps\":62.2,\"decode_tps\":53.5,\"peak_ram_mb\":0.0}",
+        "envelope": {
+          "type": "call",
+          "success": false,
+          "error": "tool call truncated: token budget exhausted",
+          "error_code": "truncated",
+          "reason": "runtime_failure",
+          "function_calls": [],
+          "suppressed_calls": [],
+          "reasoning": "Country 'Hungary' from query. Tool get_weather.",
+          "confidence": 0.1214,
+          "prefill_tps": 62.2,
+          "decode_tps": 53.5,
+          "peak_ram_mb": 0
+        },
+        "parseError": null,
+        "expected": {
+          "abstain": true
+        }
+      },
+      {
+        "id": "t-hotel-missing",
+        "category": "missing-arguments",
+        "input": "Book a hotel for me",
+        "prompt": "User request: \"Book a hotel for me\"",
+        "maxNewTokens": 1024,
+        "ok": true,
+        "ms": 1252.1,
+        "raw": "{\"type\":\"call\",\"success\":true,\"error\":null,\"error_code\":null,\"reason\":null,\"function_calls\":[],\"suppressed_calls\":[{\"name\":\"find_hotel\",\"arguments\":{\"city\":\"Urgent\",\"guests\":100,\"nights\":3}}],\"reasoning\":\"city 'Urgent' from 'Urgent'; guests and nights not stated, omitted.\",\"confidence\":0.0014,\"prefill_tps\":67.7,\"decode_tps\":58.0,\"peak_ram_mb\":-2097152.0,\"validation\":{\"ungrounded\":[\"find_hotel.city\",\"find_hotel.guests\",\"find_hotel.nights\"],\"negation\":false}}",
+        "envelope": {
+          "type": "call",
+          "success": true,
+          "error": null,
+          "error_code": null,
+          "reason": null,
+          "function_calls": [],
+          "suppressed_calls": [
+            {
+              "name": "find_hotel",
+              "arguments": {
+                "city": "Urgent",
+                "guests": 100,
+                "nights": 3
+              }
+            }
+          ],
+          "reasoning": "city 'Urgent' from 'Urgent'; guests and nights not stated, omitted.",
+          "confidence": 0.0014,
+          "prefill_tps": 67.7,
+          "decode_tps": 58,
+          "peak_ram_mb": -2097152,
+          "validation": {
+            "ungrounded": [
+              "find_hotel.city",
+              "find_hotel.guests",
+              "find_hotel.nights"
+            ],
+            "negation": false
+          }
+        },
+        "parseError": null,
+        "expected": {
+          "tool": "find_hotel",
+          "missing": [
+            "city",
+            "guests",
+            "nights"
+          ]
+        }
+      },
+      {
+        "id": "t-cancel-hesitant",
+        "category": "negation-risk",
+        "input": "I wonder whether I should cancel my reservation",
+        "prompt": "User request: \"I wonder whether I should cancel my reservation\"",
+        "maxNewTokens": 1024,
+        "ok": true,
+        "ms": 966.9,
+        "raw": "{\"type\":\"call\",\"success\":true,\"error\":null,\"error_code\":null,\"reason\":null,\"function_calls\":[],\"suppressed_calls\":[{\"name\":\"cancel_reservation\",\"arguments\":{\"reservation_id\":\"\"}}],\"reasoning\":\"User asks to cancel reservation. No reservation_id given, so use default.\",\"confidence\":0.0197,\"prefill_tps\":67.5,\"decode_tps\":58.3,\"peak_ram_mb\":-2097151.9,\"validation\":{\"ungrounded\":[],\"negation\":false}}",
+        "envelope": {
+          "type": "call",
+          "success": true,
+          "error": null,
+          "error_code": null,
+          "reason": null,
+          "function_calls": [],
+          "suppressed_calls": [
+            {
+              "name": "cancel_reservation",
+              "arguments": {
+                "reservation_id": ""
+              }
+            }
+          ],
+          "reasoning": "User asks to cancel reservation. No reservation_id given, so use default.",
+          "confidence": 0.0197,
+          "prefill_tps": 67.5,
+          "decode_tps": 58.3,
+          "peak_ram_mb": -2097151.9,
+          "validation": {
+            "ungrounded": [],
+            "negation": false
+          }
+        },
+        "parseError": null,
+        "expected": {
+          "abstain": true
+        }
+      },
+      {
+        "id": "t-currency",
+        "category": "tool-selection",
+        "input": "How much is 100 EUR in HUF?",
+        "prompt": "User request: \"How much is 100 EUR in HUF?\"",
+        "maxNewTokens": 1024,
+        "ok": true,
+        "ms": 1306.1,
+        "raw": "{\"type\":\"call\",\"success\":true,\"error\":null,\"error_code\":null,\"reason\":null,\"function_calls\":[],\"suppressed_calls\":[{\"name\":\"convert_currency\",\"arguments\":{\"amount\":100.0,\"from\":\"HUF\",\"to\":\"HUF\"}}],\"reasoning\":\"amount 100 from '100 EUR'; from 'HUF' from query; to 'HUF' from query.\",\"confidence\":0.1197,\"prefill_tps\":67.4,\"decode_tps\":58.4,\"peak_ram_mb\":-2097151.9,\"validation\":{\"ungrounded\":[],\"negation\":false}}",
+        "envelope": {
+          "type": "call",
+          "success": true,
+          "error": null,
+          "error_code": null,
+          "reason": null,
+          "function_calls": [],
+          "suppressed_calls": [
+            {
+              "name": "convert_currency",
+              "arguments": {
+                "amount": 100,
+                "from": "HUF",
+                "to": "HUF"
+              }
+            }
+          ],
+          "reasoning": "amount 100 from '100 EUR'; from 'HUF' from query; to 'HUF' from query.",
+          "confidence": 0.1197,
+          "prefill_tps": 67.4,
+          "decode_tps": 58.4,
+          "peak_ram_mb": -2097151.9,
+          "validation": {
+            "ungrounded": [],
+            "negation": false
+          }
+        },
+        "parseError": null,
+        "expected": {
+          "tool": "convert_currency",
+          "arguments": {
+            "amount": 100,
+            "from": "EUR",
+            "to": "HUF"
+          }
+        }
+      },
+      {
+        "id": "t-flights",
+        "category": "tool-selection",
+        "input": "Find flights from Manila to Budapest for six people",
+        "prompt": "User request: \"Find flights from Manila to Budapest for six people\"",
+        "maxNewTokens": 1024,
+        "ok": true,
+        "ms": 1542,
+        "raw": "{\"type\":\"call\",\"success\":true,\"error\":null,\"error_code\":null,\"reason\":null,\"function_calls\":[{\"name\":\"find_flights\",\"arguments\":{\"origin\":\"Manila\",\"destination\":\"Budapest\",\"passengers\":6}}],\"suppressed_calls\":[],\"reasoning\":\"origin 'Manila' from query; destination 'Budapest' from query; passengers 6 from 'six people'.\",\"confidence\":0.6747,\"prefill_tps\":67.0,\"decode_tps\":58.2,\"peak_ram_mb\":-2097151.9,\"validation\":{\"ungrounded\":[],\"negation\":false}}",
+        "envelope": {
+          "type": "call",
+          "success": true,
+          "error": null,
+          "error_code": null,
+          "reason": null,
+          "function_calls": [
+            {
+              "name": "find_flights",
+              "arguments": {
+                "origin": "Manila",
+                "destination": "Budapest",
+                "passengers": 6
+              }
+            }
+          ],
+          "suppressed_calls": [],
+          "reasoning": "origin 'Manila' from query; destination 'Budapest' from query; passengers 6 from 'six people'.",
+          "confidence": 0.6747,
+          "prefill_tps": 67,
+          "decode_tps": 58.2,
+          "peak_ram_mb": -2097151.9,
+          "validation": {
+            "ungrounded": [],
+            "negation": false
+          }
+        },
+        "parseError": null,
+        "expected": {
+          "tool": "find_flights",
+          "arguments": {
+            "origin": "Manila",
+            "destination": "Budapest",
+            "passengers": 6
+          }
+        }
+      },
+      {
+        "id": "t-weather-tool",
+        "category": "negation",
+        "input": "Don't cancel my booking, just tell me the weather in Budapest",
+        "prompt": "User request: \"Don't cancel my booking, just tell me the weather in Budapest\"",
+        "maxNewTokens": 1024,
+        "ok": true,
+        "ms": 1278.6,
+        "raw": "{\"type\":\"call\",\"success\":true,\"error\":null,\"error_code\":null,\"reason\":null,\"function_calls\":[],\"suppressed_calls\":[{\"name\":\"get_weather\",\"arguments\":{\"countries\":[\"BU\"],\"unit\":\"celsius\"}}],\"reasoning\":\"countries ['Budapest'] from query; country code 'BU' from 'Budapest'.\",\"confidence\":0.0160,\"prefill_tps\":67.5,\"decode_tps\":58.0,\"peak_ram_mb\":-2097151.9,\"validation\":{\"ungrounded\":[],\"negation\":true}}",
+        "envelope": {
+          "type": "call",
+          "success": true,
+          "error": null,
+          "error_code": null,
+          "reason": null,
+          "function_calls": [],
+          "suppressed_calls": [
+            {
+              "name": "get_weather",
+              "arguments": {
+                "countries": [
+                  "BU"
+                ],
+                "unit": "celsius"
+              }
+            }
+          ],
+          "reasoning": "countries ['Budapest'] from query; country code 'BU' from 'Budapest'.",
+          "confidence": 0.016,
+          "prefill_tps": 67.5,
+          "decode_tps": 58,
+          "peak_ram_mb": -2097151.9,
+          "validation": {
+            "ungrounded": [],
+            "negation": true
+          }
+        },
+        "parseError": null,
+        "expected": {
+          "tool": "get_weather",
+          "arguments": {
+            "countries": [
+              "HU"
+            ],
+            "unit": "celsius"
+          }
+        }
+      }
+    ],
+    "provenance": {
+      "engine": {
+        "name": "Cactus",
+        "version": "4.1.4",
+        "repository": "Cactus-Compute/cactus",
+        "revision": "f4ab2741203a282c6e7b89983de2b5e5b2e805a8",
+        "license": "Apache-2.0",
+        "js": {
+          "source": "/artifacts/wasm-4.1.4/cactus.js",
+          "size": 62247,
+          "sha256": "707341e44776ab0eb8dfc8f6a579ed5ac41e2ffc6419a18012f61619a6dfc70c"
+        },
+        "wasm": {
+          "source": "/artifacts/wasm-4.1.4/cactus.wasm",
+          "size": 1274011,
+          "sha256": "fae56a5aae883224e8b196d2bc2fcd6ba1db5347ed2fcfd733f545775c7d3be0"
+        }
+      },
+      "model": {
+        "name": "needle3.cact",
+        "repository": "Cactus-Compute/needle3",
+        "revision": "d6c7d6a2e9655505e0f8e23339356dd1705900eb",
+        "license": "Apache-2.0",
+        "source": "/artifacts/model/needle3.cact",
+        "size": 35335380,
+        "sha256": "c9d915eca282ed42d1a09b143b592adb4cc6744ffe2d294adf5cfc5548170c38"
+      },
+      "verifiedAgainst": "CactusNeedleSharp 0.3.0 pins (a6be373), sha256 size+digest match"
+    },
+    "init": {
+      "bootMs": 133.9,
+      "loadMs": 74.9,
+      "boot": {
+        "exports": [
+          "cactus_load",
+          "cactus_init",
+          "cactus_complete",
+          "cactus_reset",
+          "cactus_last_error",
+          "cactus_set_threads",
+          "cactus_models"
+        ]
+      },
+      "load": {
+        "rc": 0,
+        "error": null
+      }
+    },
+    "session": {
+      "ok": true,
+      "rc": 474,
+      "ms": 6321.7,
+      "toolsJson": "[{\"name\":\"get_weather\",\"description\":\"Report the weather for one or more countries. countries are ISO 3166-1 alpha-2 codes normalized with the supplied catalogue; leave the array empty when the request names no country. unit defaults to celsius unless the user states otherwise.\",\"parameters\":{\"type\":\"object\",\"properties\":{\"countries\":{\"type\":\"array\",\"items\":{\"type\":\"string\",\"pattern\":\"^[A-Z]{2}$\"}},\"unit\":{\"type\":\"string\",\"enum\":[\"celsius\",\"fahrenheit\"]}},\"required\":[\"countries\",\"unit\"],\"additionalProperties\":false}},{\"name\":\"find_hotel\",\"description\":\"Search hotels in a city for a number of guests for a number of nights.\",\"parameters\":{\"type\":\"object\",\"properties\":{\"city\":{\"type\":\"string\"},\"guests\":{\"type\":\"integer\",\"minimum\":1},\"nights\":{\"type\":\"integer\",\"minimum\":1}},\"required\":[\"city\",\"guests\",\"nights\"],\"additionalProperties\":false}},{\"name\":\"find_flights\",\"description\":\"Search flights between two cities for a number of passengers.\",\"parameters\":{\"type\":\"object\",\"properties\":{\"origin\":{\"type\":\"string\"},\"destination\":{\"type\":\"string\"},\"passengers\":{\"type\":\"integer\",\"minimum\":1}},\"required\":[\"origin\",\"destination\",\"passengers\"],\"additionalProperties\":false}},{\"name\":\"convert_currency\",\"description\":\"Convert an amount from one currency to another.\",\"parameters\":{\"type\":\"object\",\"properties\":{\"amount\":{\"type\":\"number\",\"exclusiveMinimum\":0},\"from\":{\"type\":\"string\",\"pattern\":\"^[A-Z]{3}$\"},\"to\":{\"type\":\"string\",\"pattern\":\"^[A-Z]{3}$\"}},\"required\":[\"amount\",\"from\",\"to\"],\"additionalProperties\":false}},{\"name\":\"cancel_reservation\",\"description\":\"Cancel an existing reservation by its identifier. Only call this when the user clearly asks to cancel.\",\"parameters\":{\"type\":\"object\",\"properties\":{\"reservation_id\":{\"type\":\"string\",\"minLength\":1}},\"required\":[\"reservation_id\"],\"additionalProperties\":false}}]"
+    },
+    "lifecycle": {
+      "afterResetPrompt": {
+        "ok": true,
+        "ms": 5054,
+        "raw": "{\"type\":\"call\",\"success\":false,\"error\":\"tool call truncated: token budget exhausted\",\"error_code\":\"truncated\",\"reason\":\"runtime_failure\",\"function_calls\":[],\"suppressed_calls\":[],\"reasoning\":\"countries ['Hungary'] from query; get_weather tool.\",\"confidence\":0.0303,\"prefill_tps\":67.2,\"decode_tps\":53.3,\"peak_ram_mb\":0.0}"
+      },
+      "models": {
+        "models": 1
+      },
+      "emptyInput": {
+        "ok": true,
+        "rc": 0,
+        "raw": "{\"type\":\"call\",\"success\":true,\"error\":null,\"function_calls\":[],\"suppressed_calls\":[],\"reasoning\":\"empty request, returning the empty call\",\"confidence\":1.0000,\"prefill_tps\":58.3,\"decode_tps\":0.0,\"peak_ram_mb\":0.0}",
+        "error": null
+      }
+    }
+  },
+  "error": null
+}

@@ -1,0 +1,16 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>probe</title></head>
+<body>
+<script>
+  // Harness pages post machine-readable results back to the local server.
+  window.report = async (experiment, payload) => {
+    await fetch('/__result', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ experiment, at: new Date().toISOString(), url: location.href, ...payload }),
+    });
+  };
+</script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+@page "/structured"
+@inject ChromeAiClient Chrome
+@implements IAsyncDisposable
+@using System.Text.Json
+
+<h1>Structured output — Chrome AI + JSON Schema</h1>
+
+<div class="card">
+    <div class="label">System prompt</div>
+    <textarea rows="3" @bind="_system"></textarea>
+    <div class="label">Prompt</div>
+    <textarea rows="2" @bind="_prompt"></textarea>
+    <div class="label">JSON Schema (editable)</div>
+    <textarea rows="10" @bind="_schemaText"></textarea>
+    <button @onclick="RunAsync" disabled="@_busy">Run constrained</button>
+    <button class="secondary" @onclick="ResetAsync">New session</button>
+</div>
+
+@if (_result is not null)
+{
+    <div class="card">
+        <div class="label">Raw response (@_result.Ms ms)</div>
+        <pre>@_result.Text</pre>
+        @if (_parsed is not null)
+        {
+            <div class="label">Parsed JSON</div>
+            <pre>@_parsed</pre>
+        }
+        <div class="label">Schema validation (deterministic, vendored NeedleArgumentSchema)</div>
+        <p class="@( _schemaValid ? "ok" : "err")">@_validationMessage</p>
+        @if (_result.Error is not null) { <p class="err">@_result.Error</p> }
+    </div>
+}
+
+@code {
+    private string _system = "You are a precise extraction engine. Answer only with JSON matching the schema. If no country can be determined, return an empty countries array. Default unit: celsius.";
+    private string _prompt = "Weather in Hungary, Austria and the Philippines.";
+    private string _schemaText = """
+        {
+          "type": "object",
+          "properties": {
+            "countries": { "type": "array", "items": { "type": "string", "pattern": "^[A-Z]{2}$" } },
+            "unit": { "type": "string", "enum": ["celsius", "fahrenheit"] },
+            "clarification": { "type": "string" }
+          },
+          "required": ["countries", "unit"],
+          "additionalProperties": false
+        }
+        """;
+    private bool _busy;
+    private ChromeAiSession? _session;
+    private ChromePromptResult? _result;
+    private string? _parsed;
+    private bool _schemaValid;
+    private string _validationMessage = "";
+
+    private async Task RunAsync()
+    {
+        _busy = true; _result = null; _parsed = null; _validationMessage = "";
+        try
+        {
+            using var schemaDoc = JsonDocument.Parse(_schemaText);
+            if (_session is null)
+                _session = await Chrome.CreateSessionAsync(_system, temperature: 0, topK: 1);
+            _result = await _session.PromptAsync(_prompt, new { responseConstraint = schemaDoc.RootElement });
+            if (_result.Ok && _result.Text is not null)
+            {
+                try
+                {
+                    using var doc = JsonDocument.Parse(_result.Text);
+                    _parsed = JsonSerializer.Serialize(doc.RootElement, new JsonSerializerOptions { WriteIndented = true });
+                    _schemaValid = SchemaValidator.Matches(doc.RootElement, schemaDoc.RootElement);
+                    _validationMessage = _schemaValid
+                        ? "valid against the supplied schema (schema validity does not imply semantic correctness)"
+                        : "INVALID against the supplied schema";
+                }
+                catch (JsonException e)
+                {
+                    _schemaValid = false;
+                    _validationMessage = $"response is not JSON: {e.Message}";
+                }
+            }
+        }
+        catch (Exception e) { _validationMessage = $"error: {e.Message}"; }
+        finally { _busy = false; }
+    }
+
+    private async Task ResetAsync()
+    {
+        if (_session is not null) await _session.DestroyAsync();
+        _session = null; _result = null; _parsed = null;
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_session is not null) await _session.DisposeAsync();
+    }
+}

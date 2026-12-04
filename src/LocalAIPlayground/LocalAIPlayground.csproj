@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
+    <!-- Experimental feasibility prototype for LOCAL-AI-PLAYGROUND-FEAS-01.
+         Deployment target mirrors policy-playground's GitHub Pages project-site
+         subpath (/local-ai-playground/). No AOT, no native static linking: the
+         Cactus engine arrives as the upstream wasm artifact via JS interop. -->
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.12" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ExperimentalAdapters\ExperimentalAdapters.csproj" />
+  </ItemGroup>
+
+</Project>

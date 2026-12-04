@@ -1,0 +1,8 @@
+{
+  "experiment": "e05-needle-baseline",
+  "url": "http://127.0.0.1:8321/harness/runner.html?exp=e05-needle-baseline",
+  "browser": "Chrome/158.0.8127.88",
+  "finished": true,
+  "result": null,
+  "error": "Error: TypeError: createCactus is not a function\n    at boot (blob:http://127.0.0.1:8321/31bd26e0-9eab-497a-9ac4-b2fc4afdb31d:10:13)\n    at async self.onmessage (blob:http://127.0.0.1:8321/31bd26e0-9eab-497a-9ac4-b2fc4afdb31d:83:29)\n    at worker.onmessage (http://127.0.0.1:8321/harness/lib/needle-wasm.js:158:25)"
+}

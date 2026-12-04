@@ -1,0 +1,55 @@
+@page "/"
+@inject PlaygroundEngines Engines
+
+<h1>Local AI Playground — feasibility prototype</h1>
+<p>
+    Two browser-native engines, independently initialized:
+    Chrome's built-in <code>LanguageModel</code> (Prompt API) and
+    Cactus 4.1.4 WASM running Needle 3 (<code>needle3.cact</code>, SHA-256-pinned to the
+    CactusNeedleSharp 0.3.0 artifacts). No server, no API keys, no cloud inference.
+</p>
+
+<div class="grid">
+    <div class="card">
+        <h3>Chrome AI (Prompt API)</h3>
+        @if (!Engines.ChromeProbed)
+        {
+            <button @onclick="Engines.ProbeChromeAsync">Probe</button>
+        }
+        else if (Engines.ChromeProbe is { Present: true })
+        {
+            <p class="ok">present — availability: <b>@Engines.ChromeProbe.Availability</b></p>
+            <p class="label">session members: @string.Join(", ", Engines.ChromeProbe.PrototypeMembers ?? Array.Empty<string>())</p>
+        }
+        else
+        {
+            <p class="err">not available: @Engines.ChromeProbe?.Error</p>
+        }
+    </div>
+    <div class="card">
+        <h3>Needle 3 via Cactus WASM</h3>
+        <p>status: <b>@Engines.NeedleStatus</b></p>
+        @if (!Engines.NeedleReady && Engines.NeedleStatus != "initializing (downloading/verifying engine + model on first use)…")
+        {
+            <button @onclick="Engines.InitializeNeedleAsync">Initialize (verify + load)</button>
+        }
+        else if (Engines.NeedleStatus!.StartsWith("initializing"))
+        {
+            <button disabled>Initializing…</button>
+        }
+        @if (Engines.NeedleError is not null)
+        {
+            <p class="err">@Engines.NeedleError</p>
+        }
+        @if (Engines.NeedleProvenance is not null)
+        {
+            <details><summary>provenance (verified pins)</summary><pre>@Engines.NeedleProvenance</pre></details>
+        }
+    </div>
+</div>
+
+<p>
+    Modes: <a href="chat">Chat</a> · <a href="structured">Structured output</a> ·
+    <a href="needle">Needle</a> · <a href="compare">Compare</a>.
+    Each page works even when only one engine is available.
+</p>

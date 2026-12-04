@@ -1,0 +1,56 @@
+{
+  "experiment": "e11-blazor-subpath-static",
+  "base": "http://127.0.0.1:8322/local-ai-playground",
+  "browser": "Chrome/158.0.8127.88",
+  "steps": {
+    "home": {
+      "bootText": "Local AI Playground (experimental)\nChat\nStructured output\nNeedle\nCompare\nLocal AI Playground — feasibility prototype\n\nTwo browser-native engines, independently initialized: Chrome's built-in LanguageModel (Prompt API) and Cactus 4.1.4 WASM running Needle 3 (needle3.cact, SHA-256-pinned to the CactusNeedleSharp 0.3.0 artifacts). No server, no API keys, no cloud inference.\n\nChrome AI (Prompt API)\nPr",
+      "href": "http://127.0.0.1:8322/local-ai-playground/#/",
+      "baseURI": "http://127.0.0.1:8322/local-ai-playground/",
+      "baseHref": "/local-ai-playground/",
+      "crossOriginIsolated": false,
+      "sharedArrayBuffer": "undefined",
+      "secureContext": true,
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "laiChromeDefined": "object",
+      "laiNeedleDefined": "object",
+      "chromeProbe": {
+        "present": true,
+        "availability": "available",
+        "staticMembers": [
+          "length",
+          "name",
+          "prototype",
+          "availability",
+          "create"
+        ],
+        "prototypeMembers": [
+          "contextUsage",
+          "contextWindow",
+          "oncontextoverflow",
+          "append",
+          "clone",
+          "destroy",
+          "measureContextUsage",
+          "prompt",
+          "promptStreaming",
+          "constructor"
+        ],
+        "error": null
+      }
+    },
+    "structured": {
+      "resultText": "Raw response (4398 ms)\n{\"countries\":[\"HU\",\"AT\",\"PH\"],\"unit\":\"celsius\",\"clarification\":\"Weather conditions for Hungary, Austria, and the Philippines.\"}\nParsed JSON\n{\n  \"countries\": [\n    \"HU\",\n    \"AT\",\n    \"PH\"\n  ],\n  \"unit\": \"celsius\",\n  \"clarification\": \"Weather conditions for Hungary, Austria, and the Philippines.\"\n}\nSchema validation (deterministic, vendored NeedleArgumentSchema)\n\nvalid against the supplied schema (schema validity does not imply semantic correctness)"
+    },
+    "needle": {
+      "status": "status: ready",
+      "resultText": "Outcome: Failed (policy: minimum confidence 0.80) — confidence: n/a — 1210.5 ms\nAccepted calls\n(none)\nRaw native envelope\n{\n  \"Success\": false,\n  \"Calls\": [],\n  \"ResponseType\": null,\n  \"SuppressedCalls\": [],\n  \"RejectedCalls\": [],\n  \"Validation\": null,\n  \"Reason\": null,\n  \"PeakRamMegabytes\": null,\n  \"Confidence\": null,\n  \"Reasoning\": null,\n  \"Error\": \"Cactus returned an invalid inference metric.\",\n  \"ErrorCode\": \"protocol\",\n  \"PrefillTokensPerSecond\": null,\n  \"DecodeTokensPerSecond\": null\n}\n\nCactus returned an invalid inference metric. (protocol)\n\nGenerated tool calls are never executed."
+    }
+  },
+  "network": {
+    "total": 0,
+    "non200": [],
+    "artifacts": []
+  },
+  "finished": true
+}

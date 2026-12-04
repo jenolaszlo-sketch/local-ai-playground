@@ -1,0 +1,108 @@
+@page "/needle"
+@using System.Text.Json
+@inject PlaygroundEngines Engines
+@inject BrowserNeedleClient NeedleEngine
+
+<h1>Needle — Cactus WASM + needle3.cact (genuine Needle 3 inference)</h1>
+
+<div class="card">
+    <p>status: <b>@Engines.NeedleStatus</b></p>
+    @if (!Engines.NeedleReady)
+    {
+        <button @onclick="Engines.InitializeNeedleAsync">Initialize engine + model</button>
+    }
+    @if (Engines.NeedleError is not null) { <p class="err">@Engines.NeedleError</p> }
+</div>
+
+<div class="card">
+    <div class="label">Input</div>
+    <textarea rows="2" @bind="_input"></textarea>
+    <div class="label">Tool definitions (CactusNeedleSharp wire format, JSON array)</div>
+    <textarea rows="10" @bind="_toolsText"></textarea>
+    <div class="label">Max new tokens: <input type="number" style="width:100px" @bind="_maxNewTokens" /></div>
+    <button @onclick="RunAsync" disabled="@(!Engines.NeedleReady || _busy)">Compile tool calls</button>
+</div>
+
+@if (_compilation is not null)
+{
+    <div class="card">
+        <div class="label">Outcome: <b>@_outcome</b> (policy: minimum confidence 0.80) — confidence: @(_compilation.Confidence?.ToString("0.0000") ?? "n/a") — @_ms ms</div>
+        <div class="label">Accepted calls</div>
+        <pre>@CallsJson(_compilation.Calls)</pre>
+        @if (_compilation.RejectedCalls.Count > 0) { <div class="label warn">Rejected calls</div><pre>@CallsJson(_compilation.RejectedCalls)</pre> }
+        @if (_compilation.SuppressedCalls.Count > 0) { <div class="label warn">Suppressed calls (native engine withheld)</div><pre>@CallsJson(_compilation.SuppressedCalls)</pre> }
+        @if (_compilation.Validation is not null) { <div class="label">native validation: negation=@_compilation.Validation.Negation ungrounded=[@string.Join(",", _compilation.Validation.Ungrounded ?? Array.Empty<string>())]</div> }
+        @if (_compilation.Reasoning is not null) { <div class="label">reasoning</div><pre>@_compilation.Reasoning</pre> }
+        <div class="label">Raw native envelope</div>
+        <pre>@_raw</pre>
+        @if (_compilation.Error is not null) { <p class="err">@_compilation.Error (@_compilation.ErrorCode)</p> }
+        <p class="label">Generated tool calls are never executed.</p>
+    </div>
+}
+
+@code {
+    private string _input = "Find a hotel in Budapest for two adults for three nights";
+    private string _toolsText = """
+        [
+          {
+            "name": "get_weather",
+            "description": "Report the weather for one or more countries. countries are ISO 3166-1 alpha-2 codes; leave empty when the request names no country. unit defaults to celsius unless stated otherwise.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "countries": { "type": "array", "items": { "type": "string", "pattern": "^[A-Z]{2}$" } },
+                "unit": { "type": "string", "enum": ["celsius", "fahrenheit"] }
+              },
+              "required": ["countries", "unit"],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "find_hotel",
+            "description": "Search hotels in a city for guests and nights.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "city": { "type": "string" },
+                "guests": { "type": "integer", "minimum": 1 },
+                "nights": { "type": "integer", "minimum": 1 }
+              },
+              "required": ["city", "guests", "nights"],
+              "additionalProperties": false
+            }
+          }
+        ]
+        """;
+    private int _maxNewTokens = 1024;
+    private bool _busy;
+    private ToolCallCompilation? _compilation;
+    private NeedleCompilationOutcome _outcome;
+    private string? _raw;
+    private double _ms;
+
+    private static string CallsJson(IReadOnlyList<NeedleToolCall> calls) =>
+        calls.Count == 0 ? "(none)" :
+        string.Join("\n", calls.Select(c => $"{c.Name}({JsonSerializer.Serialize(c.Arguments)})"));
+
+    private async Task RunAsync()
+    {
+        _busy = true; _compilation = null; _raw = null;
+        try
+        {
+            await Engines.InitializeNeedleAsync();
+            if (!Engines.NeedleReady) return;
+            var tools = JsonSerializer.Deserialize<List<NeedleTool>>(_toolsText,
+                new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!;
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            _compilation = await NeedleEngine.CompileAsync(_input, tools, new NeedleCompilationOptions { MaxNewTokens = _maxNewTokens });
+            sw.Stop();
+            _ms = sw.Elapsed.TotalMilliseconds;
+            _outcome = _compilation.GetOutcome();
+            _raw = _compilation.Reasoning is null && _compilation.Calls.Count == 0 && _compilation.Error is null
+                ? JsonSerializer.Serialize(_compilation)
+                : JsonSerializer.Serialize(_compilation, new JsonSerializerOptions { WriteIndented = true });
+        }
+        catch (Exception e) { _raw = $"error: {e.Message}"; }
+        finally { _busy = false; }
+    }
+}

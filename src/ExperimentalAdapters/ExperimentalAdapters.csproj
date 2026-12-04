@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>LocalAIPlayground.Adapters</RootNamespace>
+    <Description>
+      EXPERIMENTAL adapters for LOCAL-AI-PLAYGROUND-FEAS-01. Browser transports for
+      Chrome's Prompt API and the pinned Cactus 4.1.4 WASM engine, reusing vendored
+      managed contracts from CactusNeedleSharp 0.3.0 (see Vendored/PROVENANCE.md).
+      Not a published package; not affiliated with the canonical repository.
+    </Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.JSInterop" Version="10.0.12" />
+  </ItemGroup>
+
+</Project>

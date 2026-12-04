@@ -1,0 +1,13 @@
+# build output
+bin/
+obj/
+artifacts/publish/
+
+# downloaded model weights / engine artifacts never enter version control
+# (they live under D:\temp\LOCAL-AI-PLAYGROUND-FEAS-01\artifacts and are
+#  recoverable from the pinned Hugging Face URLs — see research/EVIDENCE-MANIFEST)
+artifacts/
+*.cact
+
+# experiment results are committed as evidence (small JSON), but not raw streams
+experiments/results/*.jsonl.tmp

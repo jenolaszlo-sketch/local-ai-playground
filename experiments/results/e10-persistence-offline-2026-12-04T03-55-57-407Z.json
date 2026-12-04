@@ -1,0 +1,199 @@
+{
+  "experiment": "e10-persistence-offline",
+  "browser": "Chrome/158.0.8127.88",
+  "url": "http://127.0.0.1:8321/harness/runner.html?exp=e10-offline",
+  "prime": {
+    "cache": "lai-e10-artifacts",
+    "stored": [
+      {
+        "key": "engine.js",
+        "url": "/artifacts/wasm-4.1.4/cactus.js",
+        "size": 62247,
+        "sha256": "707341e44776ab0eb8dfc8f6a579ed5ac41e2ffc6419a18012f61619a6dfc70c",
+        "source": "/artifacts/wasm-4.1.4/cactus.js"
+      },
+      {
+        "key": "engine.wasm",
+        "url": "/artifacts/wasm-4.1.4/cactus.wasm",
+        "size": 1274011,
+        "sha256": "fae56a5aae883224e8b196d2bc2fcd6ba1db5347ed2fcfd733f545775c7d3be0",
+        "source": "/artifacts/wasm-4.1.4/cactus.wasm"
+      },
+      {
+        "key": "model",
+        "url": "/artifacts/model/needle3.cact",
+        "size": 35335380,
+        "sha256": "c9d915eca282ed42d1a09b143b592adb4cc6744ffe2d294adf5cfc5548170c38",
+        "source": "/artifacts/model/needle3.cact"
+      }
+    ],
+    "cacheKeys": [
+      "http://127.0.0.1:8321/artifacts/wasm-4.1.4/cactus.js",
+      "http://127.0.0.1:8321/artifacts/wasm-4.1.4/cactus.wasm",
+      "http://127.0.0.1:8321/artifacts/model/needle3.cact"
+    ]
+  },
+  "offline": {
+    "experiment": "e10-offline",
+    "env": {
+      "at": "2026-12-04T03:55:37.908Z",
+      "url": "http://127.0.0.1:8321/harness/runner.html?exp=e10-offline",
+      "origin": "http://127.0.0.1:8321",
+      "secureContext": true,
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "language": "en-GB",
+      "hardwareConcurrency": 18,
+      "deviceMemoryGB": 16,
+      "platform": "Win32",
+      "webAssembly": true,
+      "sharedArrayBuffer": false,
+      "crossOriginIsolated": false,
+      "indexedDB": true,
+      "caches": true,
+      "opfs": true,
+      "cdpBrowser": null
+    },
+    "navigatorOnLine": false,
+    "networkCheck": "fetch failed as expected under offline emulation: Failed to fetch",
+    "cachesAvailable": true,
+    "chrome": {
+      "probe": {
+        "present": true,
+        "availability": "available",
+        "staticMembers": [
+          "length",
+          "name",
+          "prototype",
+          "availability",
+          "create"
+        ],
+        "prototypeMembers": [
+          "contextUsage",
+          "contextWindow",
+          "oncontextoverflow",
+          "append",
+          "clone",
+          "destroy",
+          "measureContextUsage",
+          "prompt",
+          "promptStreaming",
+          "constructor"
+        ],
+        "sessionMembers": [
+          "contextUsage",
+          "contextWindow",
+          "oncontextoverflow",
+          "append",
+          "clone",
+          "destroy",
+          "measureContextUsage",
+          "prompt",
+          "promptStreaming",
+          "constructor"
+        ],
+        "params": null
+      },
+      "prompt": {
+        "ok": true,
+        "error": null,
+        "ms": 3402.8,
+        "text": "ISO 3166-1 alpha-2 code for Hungary: HU\n\nDefault unit: Celsius.\n\nRequest: Weather in HU.\n",
+        "context": {
+          "contextUsage": 90,
+          "contextWindow": 9216,
+          "hasMeasureContextUsage": true,
+          "hasAppend": true,
+          "hasOnContextOverflow": true
+        }
+      }
+    },
+    "needle": {
+      "provenance": {
+        "engine": {
+          "name": "Cactus",
+          "version": "4.1.4",
+          "repository": "Cactus-Compute/cactus",
+          "revision": "f4ab2741203a282c6e7b89983de2b5e5b2e805a8",
+          "license": "Apache-2.0",
+          "js": {
+            "source": "cache:/artifacts/wasm-4.1.4/cactus.js",
+            "size": 62247,
+            "sha256": "707341e44776ab0eb8dfc8f6a579ed5ac41e2ffc6419a18012f61619a6dfc70c"
+          },
+          "wasm": {
+            "source": "cache:/artifacts/wasm-4.1.4/cactus.wasm",
+            "size": 1274011,
+            "sha256": "fae56a5aae883224e8b196d2bc2fcd6ba1db5347ed2fcfd733f545775c7d3be0"
+          }
+        },
+        "model": {
+          "name": "needle3.cact",
+          "repository": "Cactus-Compute/needle3",
+          "revision": "d6c7d6a2e9655505e0f8e23339356dd1705900eb",
+          "license": "Apache-2.0",
+          "source": "cache:/artifacts/model/needle3.cact",
+          "size": 35335380,
+          "sha256": "c9d915eca282ed42d1a09b143b592adb4cc6744ffe2d294adf5cfc5548170c38"
+        },
+        "verifiedAgainst": "CactusNeedleSharp 0.3.0 pins (a6be373), sha256 size+digest match"
+      },
+      "init": {
+        "bootMs": 129.5,
+        "loadMs": 90,
+        "boot": {
+          "exports": [
+            "cactus_load",
+            "cactus_init",
+            "cactus_complete",
+            "cactus_reset",
+            "cactus_last_error",
+            "cactus_set_threads",
+            "cactus_models"
+          ]
+        },
+        "load": {
+          "rc": 0,
+          "error": null
+        }
+      },
+      "session": {
+        "ok": true,
+        "ms": 2786.8,
+        "error": null
+      },
+      "compilation": {
+        "ok": true,
+        "ms": 1309.6,
+        "raw": "{\"type\":\"call\",\"success\":true,\"error\":null,\"error_code\":null,\"reason\":null,\"function_calls\":[{\"name\":\"find_hotel\",\"arguments\":{\"city\":\"Budapest\",\"guests\":2,\"nights\":3}}],\"suppressed_calls\":[],\"reasoning\":\"city 'Budapest' from query; guests 2 from 'two adults'; nights 3 from 'three nights'.\",\"confidence\":0.3941,\"prefill_tps\":77.8,\"decode_tps\":65.7,\"peak_ram_mb\":-2097151.9,\"validation\":{\"ungrounded\":[],\"negation\":false}}",
+        "envelope": {
+          "type": "call",
+          "success": true,
+          "error": null,
+          "error_code": null,
+          "reason": null,
+          "function_calls": [
+            {
+              "name": "find_hotel",
+              "arguments": {
+                "city": "Budapest",
+                "guests": 2,
+                "nights": 3
+              }
+            }
+          ],
+          "suppressed_calls": [],
+          "reasoning": "city 'Budapest' from query; guests 2 from 'two adults'; nights 3 from 'three nights'.",
+          "confidence": 0.3941,
+          "prefill_tps": 77.8,
+          "decode_tps": 65.7,
+          "peak_ram_mb": -2097151.9,
+          "validation": {
+            "ungrounded": [],
+            "negation": false
+          }
+        },
+        "parseError": null
+      }
+    }
+  }
+}

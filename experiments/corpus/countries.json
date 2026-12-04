@@ -1,0 +1,19 @@
+{
+  "description": "Deterministic country catalogue supplied verbatim to every inference configuration that performs extraction. Reasoning tests (e.g. bordering countries) deliberately do NOT receive geographical facts beyond this name/ISO mapping.",
+  "countries": [
+    { "iso": "HU", "names": ["Hungary", "Magyarorszag"] },
+    { "iso": "AT", "names": ["Austria"] },
+    { "iso": "PH", "names": ["Philippines", "the Philippines"] },
+    { "iso": "GB", "names": ["United Kingdom", "UK", "Great Britain", "Britain", "England"] },
+    { "iso": "DE", "names": ["Germany"] },
+    { "iso": "FR", "names": ["France"] },
+    { "iso": "BE", "names": ["Belgium"] },
+    { "iso": "SK", "names": ["Slovakia"] },
+    { "iso": "UA", "names": ["Ukraine"] },
+    { "iso": "RO", "names": ["Romania"] },
+    { "iso": "RS", "names": ["Serbia"] },
+    { "iso": "HR", "names": ["Croatia"] },
+    { "iso": "SI", "names": ["Slovenia"] },
+    { "iso": "US", "names": ["United States", "USA", "US", "America"] }
+  ]
+}

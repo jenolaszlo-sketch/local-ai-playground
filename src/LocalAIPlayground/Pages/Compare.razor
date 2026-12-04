@@ -1,0 +1,138 @@
+@page "/compare"
+@inject PlaygroundEngines Engines
+@inject ChromeAiClient Chrome
+@inject BrowserNeedleClient Needle
+@using System.Text.Json
+
+<h1>Compare — Chrome AI vs Needle on the same input</h1>
+
+<div class="card">
+    <div class="label">Shared input</div>
+    <textarea rows="2" @bind="_input"></textarea>
+    <div class="label">System prompt (Chrome) / system facts (Needle)</div>
+    <textarea rows="3" @bind="_system"></textarea>
+    <div class="label">JSON Schema for Chrome-constrained (B) and the synthesized Needle extraction tool</div>
+    <textarea rows="8" @bind="_schemaText"></textarea>
+    <button @onclick="RunAllAsync" disabled="@_busy">Run A/B/C/D</button>
+    <span class="label">A: Chrome free text · B: Chrome schema-constrained · C: Needle tool compilation · D: Chrome free text → Needle</span>
+</div>
+
+@if (_results is not null)
+{
+    <div class="grid">
+        @foreach (var kv in _results)
+        {
+            <div class="card">
+                <h3>@kv.Key</h3>
+                <div class="label">@kv.Value.Ms ms</div>
+                @if (kv.Value.Error is not null) { <p class="err">@kv.Value.Error</p> }
+                else
+                {
+                    <div class="label">raw / intermediate</div>
+                    <pre>@kv.Value.Text</pre>
+                    @if (kv.Value.Structured is not null)
+                    {
+                        <div class="label">structured result — @kv.Value.Outcome</div>
+                        <pre>@kv.Value.Structured</pre>
+                    }
+                }
+            </div>
+        }
+    </div>
+}
+
+@code {
+    private string _input = "Weather in Hungary, Austria and the Philippines, but not Belgium.";
+    private string _system = "You are a precise weather-request extraction engine. Normalize country names to ISO alpha-2 codes (HU=Hungary, AT=Austria, PH=Philippines, DE=Germany, FR=France, BE=Belgium, GB=UK). If no country can be determined, use an empty countries array. Default unit: celsius.";
+    private string _schemaText = """
+        {
+          "type": "object",
+          "properties": {
+            "countries": { "type": "array", "items": { "type": "string", "pattern": "^[A-Z]{2}$" } },
+            "unit": { "type": "string", "enum": ["celsius", "fahrenheit"] }
+          },
+          "required": ["countries", "unit"],
+          "additionalProperties": false
+        }
+        """;
+    private bool _busy;
+    private Dictionary<string, StageResult>? _results;
+
+    private sealed record StageResult(double Ms, string? Text, string? Structured, string? Outcome, string? Error);
+
+    private async Task RunAllAsync()
+    {
+        _busy = true; _results = new();
+        try
+        {
+            await Engines.ProbeChromeAsync();
+            var chromeOk = Engines.ChromeProbe is { Present: true, Availability: "available" or "downloadable" };
+            await Engines.InitializeNeedleAsync();
+            var needleOk = Engines.NeedleReady;
+
+            // A: Chrome free text
+            if (chromeOk)
+            {
+                await using var s = await Chrome.CreateSessionAsync(_system, temperature: 0, topK: 1);
+                var r = await s.PromptAsync(_input);
+                _results["A chrome-free-text"] = new(r.Ms, r.Text, null, null, r.Ok ? null : r.Error);
+                // D: feed A's text into Needle
+                if (needleOk && r.Ok)
+                {
+                    var tools = BuildWeatherTool();
+                    var t0 = System.Diagnostics.Stopwatch.StartNew();
+                    var comp = await Needle.CompileAsync($"User request: \"{_input}\"\nAssistant said: {r.Text}", tools,
+                        new NeedleCompilationOptions { MaxNewTokens = 1024 });
+                    t0.Stop();
+                    _results["D chrome-text-then-needle"] = new(t0.Elapsed.TotalMilliseconds, r.Text,
+                        JsonSerializer.Serialize(comp.Calls), comp.GetOutcome().ToString(), comp.Error);
+                }
+                // B: Chrome schema-constrained
+                await using var s2 = await Chrome.CreateSessionAsync(_system, temperature: 0, topK: 1);
+                using var schemaDoc = JsonDocument.Parse(_schemaText);
+                var r2 = await s2.PromptAsync(_input, new { responseConstraint = schemaDoc.RootElement });
+                string? structured = null; string? outcome = null;
+                if (r2.Ok && r2.Text is not null)
+                {
+                    try
+                    {
+                        using var doc = JsonDocument.Parse(r2.Text);
+                        structured = JsonSerializer.Serialize(doc.RootElement);
+                        outcome = SchemaValidator.Matches(doc.RootElement, schemaDoc.RootElement) ? "schema-valid" : "SCHEMA-INVALID";
+                    }
+                    catch { outcome = "not JSON"; }
+                }
+                _results["B chrome-schema"] = new(r2.Ms, r2.Text, structured, outcome, r2.Ok ? null : r2.Error);
+            }
+            // C: Needle direct
+            if (needleOk)
+            {
+                var tools = BuildWeatherTool();
+                var t0 = System.Diagnostics.Stopwatch.StartNew();
+                var comp = await Needle.CompileAsync($"User request: \"{_input}\"", tools,
+                    new NeedleCompilationOptions { MaxNewTokens = 1024 });
+                t0.Stop();
+                _results["C needle-direct"] = new(t0.Elapsed.TotalMilliseconds, null,
+                    JsonSerializer.Serialize(comp.Calls), comp.GetOutcome().ToString() + $" (confidence {comp.Confidence?.ToString("0.###") ?? "n/a"})", comp.Error);
+            }
+        }
+        catch (Exception e) { _results["error"] = new(0, null, null, null, e.Message); }
+        finally { _busy = false; }
+    }
+
+    private static List<NeedleTool> BuildWeatherTool()
+    {
+        var schema = JsonDocument.Parse("""
+            { "type": "object",
+              "properties": {
+                "countries": { "type": "array", "items": { "type": "string", "pattern": "^[A-Z]{2}$" } },
+                "unit": { "type": "string", "enum": ["celsius", "fahrenheit"] }
+              },
+              "required": ["countries", "unit"], "additionalProperties": false }
+            """).RootElement;
+        return new List<NeedleTool>
+        {
+            NeedleTool.Create("get_weather", "Weather for ISO alpha-2 countries; empty array = abstain; unit defaults to celsius.", schema)
+        };
+    }
+}

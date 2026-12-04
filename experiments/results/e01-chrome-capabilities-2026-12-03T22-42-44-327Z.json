@@ -1,0 +1,153 @@
+{
+  "experiment": "e01-chrome-capabilities",
+  "url": "http://127.0.0.1:8321/harness/runner.html?exp=e01-chrome-capabilities",
+  "browser": "Chrome/158.0.8127.88",
+  "finished": true,
+  "result": {
+    "experiment": "e01-chrome-capabilities",
+    "env": {
+      "at": "2026-12-03T22:40:41.852Z",
+      "url": "http://127.0.0.1:8321/harness/runner.html?exp=e01-chrome-capabilities",
+      "origin": "http://127.0.0.1:8321",
+      "secureContext": true,
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "language": "en-GB",
+      "hardwareConcurrency": 18,
+      "deviceMemoryGB": 16,
+      "platform": "Win32",
+      "webAssembly": true,
+      "sharedArrayBuffer": false,
+      "crossOriginIsolated": false,
+      "indexedDB": true,
+      "caches": true,
+      "opfs": true,
+      "cdpBrowser": null
+    },
+    "probe": {
+      "present": true,
+      "availability": "available",
+      "staticMembers": [
+        "length",
+        "name",
+        "prototype",
+        "availability",
+        "create"
+      ],
+      "prototypeMembers": [
+        "contextUsage",
+        "contextWindow",
+        "oncontextoverflow",
+        "append",
+        "clone",
+        "destroy",
+        "measureContextUsage",
+        "prompt",
+        "promptStreaming",
+        "constructor"
+      ],
+      "sessionMembers": [
+        "contextUsage",
+        "contextWindow",
+        "oncontextoverflow",
+        "append",
+        "clone",
+        "destroy",
+        "measureContextUsage",
+        "prompt",
+        "promptStreaming",
+        "constructor"
+      ],
+      "params": null,
+      "availabilityRecheck": "available"
+    },
+    "lifecycle": {
+      "parameterAttempts": {
+        "{}": {
+          "ok": true,
+          "createMs": 7227,
+          "context": {}
+        },
+        "{\"temperature\":0,\"topK\":1}": {
+          "ok": true,
+          "createMs": 7.8,
+          "context": {}
+        },
+        "{\"initialPrompts\":[{\"role\":\"system\",\"content\":\"You are terse.\"}]}": {
+          "ok": true,
+          "createMs": 5763.4,
+          "context": {}
+        }
+      },
+      "firstPrompt": {
+        "ok": true,
+        "text": "Budapest is the capital of Hungary.",
+        "ms": 1084.2,
+        "contextAfter": {}
+      },
+      "secondPrompt": {
+        "ok": true,
+        "text": "Around 1.7 million.",
+        "ms": 1057.7,
+        "contextAfter": {}
+      },
+      "streaming": {
+        "ok": true,
+        "text": "\n\n\n\n",
+        "chunks": 10,
+        "ms": 1367.8
+      },
+      "clone": {
+        "ok": true,
+        "promptOnClone": {
+          "ok": true,
+          "text": "1 2 3 4 5\n\n\n\n",
+          "ms": 1310.2
+        },
+        "context": {}
+      },
+      "structuredAttempts": {
+        "responseConstraint": {
+          "ok": true,
+          "error": null,
+          "ms": 3846.8,
+          "text": "{\n  \"countries\": [\"HU\", \"AT\"],\n  \"unit\": \"celsius\"\n}",
+          "parsed": {
+            "countries": [
+              "HU",
+              "AT"
+            ],
+            "unit": "celsius"
+          },
+          "schemaValid": true
+        },
+        "responseJSONSchema": {
+          "ok": true,
+          "error": null,
+          "ms": 94453,
+          "text": "Okay, here's a breakdown of the weather in Hungary and Austria right now (as of October 26, 2023), with information for both countries.  I'll provide general conditions, temperature ranges, and a bit about what to expect.\n\n**Hungary**\n\n*   **General Conditions:**  Hungary is currently experiencing a transitional autumn. The weather is becoming cooler and more unpredictable. Expect a mix of sunny days, cloud cover, and periods of rain. \n*   **Temperatures:**\n    *   **Average High:** 16-20°C (61-68°F)\n    *   **Average Low:** 6-10°C (43-50°F)\n    *   **Feel Like:** Depending on wind, it can feel cooler. Expect a breeze, particularly in the northern parts of the country.\n*   **Rainfall:** Moderate rainfall is possible.\n*   **Wind:** Expect moderate winds, sometimes gusty. \n*   **Regional Variations:**\n    *   **Northern Hungary (Mountains):**  Colder, with more precipitation (including rain and occasional snow at higher elevations).  Temperatures could be closer to freezing at night.\n    *   **Central Hungary (Budapest):**  More variable. Can have sunshine mixed with showers.  Temperatures generally milder than the north.\n    *   **Southern Hungary:**  Generally warmer, with a higher chance of sunny days.\n\n**Austria**\n\n*   **General Conditions:**  Austria is also in its autumn transition.  Conditions vary significantly depending on altitude.  The Alps are experiencing colder temperatures and more precipitation.  Lower elevations often have milder, but increasingly cool, weather.\n*   **Temperatures:**\n    *   **Average High:** 10-18°C (50-64°F) - The higher the altitude, the lower the average high.\n    *   **Average Low:** 2-7°C (36-45°F) -  Expect colder temperatures in the Alps.\n    *   **Feel Like:**  Significant differences depend on wind.  Wind can make it feel much colder, especially in the mountains.\n*   **Snow:**  Early snowfall is possible in the higher Alps, especially on the highest peaks.\n*   **Rainfall:** Moderate to heavy rainfall possible, particularly in the Alps.\n*   **Wind:**  Can be strong, particularly in the mountainous regions.\n*   **Regional Variations:**\n    *   **Alps:** Cold, with significant snowfall at higher elevations. Expect icy conditions.\n    *   **Vienna (Lower Austria):** Milder, with a mix of sunshine and showers. Temperatures are cooler than in summer. \n    *   **Salzburg/Tyrol:** Expect cooler conditions and possible rain/snow, especially at higher altitudes.\n\n\n**Where to get the most up-to-date forecasts:**\n\n*   **Hungary:**\n    *   [https://www.index.hu/idei-tortenelem/idokoron_index_idokoron_0](https://www.index.hu/idei-tortenelem/idokoron_index_idokoron_0) (Index.hu - Hungarian news site, good weather section)\n    *   [https://www.dpsz.hu/](https://www.dpsz.hu/) (Hungarian Meteorological Service)\n\n*   **Austria:**\n    *   [https://www. wetter.com/at/wuerzburg/11540/](https://www. wetter.com/at/wuerzburg/11540/) (Wetter.com - Good detailed Austrian forecasts)\n    *   [https://www.atmosfair.de/wetter/oesterreich/](https://www.atmosfair.de/wetter/oesterreich/) (atmosfair.de - Another good Austrian weather source)\n    *   [https://www. wetter.com/at/salzburg/11534/](https://www. wetter.com/at/salzburg/11534/) (Salzburg specific forecast)\n\n\n\n**To get the most accurate forecast for a specific city or region, please let me know which area in Hungary or Austria you are interested in!**  I can then provide a more detailed forecast.\n\n\n\n",
+          "parsed": null,
+          "schemaValid": false
+        }
+      },
+      "promptAfterDestroy": {
+        "ok": false,
+        "error": "InvalidStateError: Failed to execute 'prompt' on 'LanguageModel': The model execution session has been destroyed.",
+        "ms": 0.8
+      },
+      "outOfRangeTemperature": {
+        "ok": true,
+        "prompt": {
+          "ok": true,
+          "text": "Hi there! 👋 \n\nIt's nice to meet you. How can I help you today? 😊 \n\nDo you have any questions, need some information, or just want to chat? Let me know! 😊\n\n\n\n",
+          "ms": 4881.2
+        }
+      },
+      "cancellation": {
+        "ok": false,
+        "error": "AbortError: signal is aborted without reason",
+        "abortedAfterMs": 300
+      }
+    }
+  },
+  "error": null
+}

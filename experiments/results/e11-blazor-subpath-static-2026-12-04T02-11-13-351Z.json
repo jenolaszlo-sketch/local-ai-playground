@@ -1,0 +1,83 @@
+{
+  "experiment": "e11-blazor-subpath-static",
+  "base": "http://127.0.0.1:8322/local-ai-playground",
+  "browser": "Chrome/158.0.8127.88",
+  "steps": {
+    "home": {
+      "bootText": "Local AI Playground (experimental)\nChat\nStructured output\nNeedle\nCompare\nLocal AI Playground — feasibility prototype\n\nTwo browser-native engines, independently initialized: Chrome's built-in LanguageModel (Prompt API) and Cactus 4.1.4 WASM running Needle 3 (needle3.cact, SHA-256-pinned to the CactusNeedleSharp 0.3.0 artifacts). No server, no API keys, no cloud inference.\n\nChrome AI (Prompt API)\nPr",
+      "href": "http://127.0.0.1:8322/local-ai-playground/#/",
+      "baseURI": "http://127.0.0.1:8322/local-ai-playground/",
+      "baseHref": "/local-ai-playground/",
+      "crossOriginIsolated": false,
+      "sharedArrayBuffer": "undefined",
+      "secureContext": true,
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "laiChromeDefined": "object",
+      "laiNeedleDefined": "object",
+      "chromeProbe": {
+        "present": true,
+        "availability": "available",
+        "staticMembers": [
+          "length",
+          "name",
+          "prototype",
+          "availability",
+          "create"
+        ],
+        "prototypeMembers": [
+          "contextUsage",
+          "contextWindow",
+          "oncontextoverflow",
+          "append",
+          "clone",
+          "destroy",
+          "measureContextUsage",
+          "prompt",
+          "promptStreaming",
+          "constructor"
+        ],
+        "error": null
+      }
+    },
+    "structured": {
+      "resultText": "Raw response (4467.8 ms)\n{\"countries\":[\"HU\",\"AT\",\"PH\"],\"unit\":\"celsius\",\"clarification\":\"Weather conditions for Hungary, Austria, and the Philippines.\"}\nParsed JSON\n{\n  \"countries\": [\n    \"HU\",\n    \"AT\",\n    \"PH\"\n  ],\n  \"unit\": \"celsius\",\n  \"clarification\": \"Weather conditions for Hungary, Austria, and the Philippines.\"\n}\nSchema validation (deterministic, vendored NeedleArgumentSchema)\n\nvalid against the supplied schema (schema validity does not imply semantic correctness)"
+    },
+    "needle": {
+      "status": "status: ready",
+      "resultText": "Outcome: Failed (policy: minimum confidence 0.80) — confidence: 0.0870 — 19926.7 ms\nAccepted calls\n(none)\nreasoning\ncountries ['Hungary','Austria','Philippines'] from query.\nRaw native envelope\n{\n  \"Success\": false,\n  \"Calls\": [],\n  \"ResponseType\": \"call\",\n  \"SuppressedCalls\": [],\n  \"RejectedCalls\": [],\n  \"Validation\": null,\n  \"Reason\": \"runtime_failure\",\n  \"PeakRamMegabytes\": 0,\n  \"Confidence\": 0.087,\n  \"Reasoning\": \"countries [\\u0027Hungary\\u0027,\\u0027Austria\\u0027,\\u0027Philippines\\u0027] from query.\",\n  \"Error\": \"tool call truncated: token budget exhausted\",\n  \"ErrorCode\": \"truncated\",\n  \"PrefillTokensPerSecond\": 79.1,\n  \"DecodeTokensPerSecond\": 59.8\n}\n\ntool call truncated: token budget exhausted (truncated)\n\nGenerated tool calls are never executed."
+    }
+  },
+  "network": {
+    "total": 53,
+    "non200": [
+      {
+        "url": "http://127.0.0.1:8322/local-ai-playground/artifacts/wasm/cactus.js",
+        "status": 404,
+        "mime": ""
+      },
+      {
+        "url": "http://127.0.0.1:8322/local-ai-playground/artifacts/wasm/cactus.wasm",
+        "status": 404,
+        "mime": ""
+      }
+    ],
+    "artifacts": [
+      {
+        "url": "/artifacts/wasm/cactus.js",
+        "status": 404,
+        "mime": ""
+      },
+      {
+        "url": "/artifacts/wasm/cactus.wasm",
+        "status": 404,
+        "mime": ""
+      },
+      {
+        "url": "/artifacts/model/needle3.cact",
+        "status": 200,
+        "mime": "application/octet-stream"
+      }
+    ]
+  },
+  "finished": true
+}

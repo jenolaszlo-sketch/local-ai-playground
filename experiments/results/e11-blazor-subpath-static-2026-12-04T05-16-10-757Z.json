@@ -1,0 +1,78 @@
+{
+  "experiment": "e11-blazor-subpath-static",
+  "base": "http://127.0.0.1:8322/local-ai-playground",
+  "browser": "Chrome/158.0.8127.88",
+  "steps": {
+    "home": {
+      "bootText": "Local AI Playground (experimental)\nChat\nStructured output\nNeedle\nCompare\nLocal AI Playground — feasibility prototype\n\nTwo browser-native engines, independently initialized: Chrome's built-in LanguageModel (Prompt API) and Cactus 4.1.4 WASM running Needle 3 (needle3.cact, SHA-256-pinned to the CactusNeedleSharp 0.3.0 artifacts). No server, no API keys, no cloud inference.\n\nChrome AI (Prompt API)\nPr",
+      "href": "http://127.0.0.1:8322/local-ai-playground/#/",
+      "baseURI": "http://127.0.0.1:8322/local-ai-playground/",
+      "baseHref": "/local-ai-playground/",
+      "crossOriginIsolated": false,
+      "sharedArrayBuffer": "undefined",
+      "secureContext": true,
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "laiChromeDefined": "object",
+      "laiNeedleDefined": "object",
+      "chromeProbe": {
+        "present": true,
+        "availability": "available",
+        "staticMembers": [
+          "length",
+          "name",
+          "prototype",
+          "availability",
+          "create"
+        ],
+        "prototypeMembers": [
+          "contextUsage",
+          "contextWindow",
+          "oncontextoverflow",
+          "append",
+          "clone",
+          "destroy",
+          "measureContextUsage",
+          "prompt",
+          "promptStreaming",
+          "constructor"
+        ],
+        "error": null
+      }
+    },
+    "structured": {
+      "resultText": "Raw response (3995 ms)\n{\"countries\":[\"HU\",\"AT\",\"PH\"],\"unit\":\"celsius\",\"clarification\":\"Weather information for Hungary, Austria, and the Philippines.\"}\nParsed JSON\n{\n  \"countries\": [\n    \"HU\",\n    \"AT\",\n    \"PH\"\n  ],\n  \"unit\": \"celsius\",\n  \"clarification\": \"Weather information for Hungary, Austria, and the Philippines.\"\n}\nSchema validation (deterministic, vendored NeedleArgumentSchema)\n\nvalid against the supplied schema (schema validity does not imply semantic correctness)"
+    },
+    "needle": {
+      "status": "status: ready",
+      "resultText": "Outcome: LowConfidence (policy: minimum confidence 0.80) — confidence: 0.3942 — 2334.9 ms\nAccepted calls\nfind_hotel({\"city\":\"Budapest\",\"guests\":2,\"nights\":3})\nnative validation: negation=False ungrounded=[]\nreasoning\ncity 'Budapest' from query; guests 2 from 'two adults'; nights 3 from 'three nights'.\nRaw native envelope\n{\n  \"Success\": true,\n  \"Calls\": [\n    {\n      \"Name\": \"find_hotel\",\n      \"Arguments\": {\n        \"city\": \"Budapest\",\n        \"guests\": 2,\n        \"nights\": 3\n      }\n    }\n  ],\n  \"ResponseType\": \"call\",\n  \"SuppressedCalls\": [],\n  \"RejectedCalls\": [],\n  \"Validation\": {\n    \"Ungrounded\": [],\n    \"Negation\": false\n  },\n  \"Reason\": null,\n  \"PeakRamMegabytes\": null,\n  \"Confidence\": 0.3942,\n  \"Reasoning\": \"city \\u0027Budapest\\u0027 from query; guests 2 from \\u0027two adults\\u0027; nights 3 from \\u0027three nights\\u0027.\",\n  \"Error\": null,\n  \"ErrorCode\": null,\n  \"PrefillTokensPerSecond\": 130.4,\n  \"DecodeTokensPerSecond\": 102.9\n}\n\nGenerated tool calls are never executed."
+    }
+  },
+  "network": {
+    "total": 52,
+    "non200": [
+      {
+        "url": "http://127.0.0.1:8322/favicon.ico",
+        "status": 404,
+        "mime": "text/plain"
+      }
+    ],
+    "artifacts": [
+      {
+        "url": "/artifacts/wasm-4.1.4/cactus.js",
+        "status": 200,
+        "mime": "text/javascript"
+      },
+      {
+        "url": "/artifacts/wasm-4.1.4/cactus.wasm",
+        "status": 200,
+        "mime": "application/wasm"
+      },
+      {
+        "url": "/artifacts/model/needle3.cact",
+        "status": 200,
+        "mime": "application/octet-stream"
+      }
+    ]
+  },
+  "finished": true
+}

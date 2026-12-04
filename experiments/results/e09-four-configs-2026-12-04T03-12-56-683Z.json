@@ -1,0 +1,722 @@
+{
+  "experiment": "e09-four-configs",
+  "url": "http://127.0.0.1:8321/harness/runner.html?exp=e09-four-configs&only=w-single,t-hotel,w-abstain&maxtokens=1024",
+  "browser": "Chrome/158.0.8127.88",
+  "finished": true,
+  "result": {
+    "experiment": "e09-four-configs",
+    "maxNewTokens": 1024,
+    "env": {
+      "at": "2026-12-04T03:10:55.257Z",
+      "url": "http://127.0.0.1:8321/harness/runner.html?exp=e09-four-configs&only=w-single,t-hotel,w-abstain&maxtokens=1024",
+      "origin": "http://127.0.0.1:8321",
+      "secureContext": true,
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "language": "en-GB",
+      "hardwareConcurrency": 18,
+      "deviceMemoryGB": 16,
+      "platform": "Win32",
+      "webAssembly": true,
+      "sharedArrayBuffer": false,
+      "crossOriginIsolated": false,
+      "indexedDB": true,
+      "caches": true,
+      "opfs": true,
+      "cdpBrowser": null
+    },
+    "probe": {
+      "present": true,
+      "availability": "available",
+      "staticMembers": [
+        "length",
+        "name",
+        "prototype",
+        "availability",
+        "create"
+      ],
+      "prototypeMembers": [
+        "contextUsage",
+        "contextWindow",
+        "oncontextoverflow",
+        "append",
+        "clone",
+        "destroy",
+        "measureContextUsage",
+        "prompt",
+        "promptStreaming",
+        "constructor"
+      ],
+      "sessionMembers": [
+        "contextUsage",
+        "contextWindow",
+        "oncontextoverflow",
+        "append",
+        "clone",
+        "destroy",
+        "measureContextUsage",
+        "prompt",
+        "promptStreaming",
+        "constructor"
+      ],
+      "params": null
+    },
+    "prompts": {
+      "system": "You are a precise weather-request extraction engine. Extract the requested countries and temperature unit. Normalize every country name to its ISO 3166-1 alpha-2 code using this catalogue: HU = Hungary, Magyarorszag; AT = Austria; PH = Philippines, the Philippines; GB = United Kingdom, UK, Great Britain, Britain, England; DE = Germany; FR = France; BE = Belgium; SK = Slovakia; UA = Ukraine; RO = Romania; RS = Serbia; HR = Croatia; SI = Slovenia; US = United States, USA, US, America. If no country can be determined, return an empty countries array. The temperature unit defaults to celsius unless the user explicitly states otherwise. Do not invent countries, do not retrieve real weather, and do not answer questions that are not about weather.",
+      "weatherUserTemplate": "User request: \"__INPUT__\"",
+      "systemFacts": "Current date: 2026-12-03. Locale: en-US.",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "countries": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z]{2}$"
+            }
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "celsius",
+              "fahrenheit"
+            ]
+          },
+          "clarification": {
+            "type": "string",
+            "description": "Set when information is missing or contradictory; countries stays empty."
+          }
+        },
+        "required": [
+          "countries",
+          "unit"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "configs": {
+      "A": [
+        {
+          "id": "w-single",
+          "scenario": "weather",
+          "category": "direct",
+          "input": "Tell me the weather in Hungary.",
+          "ok": true,
+          "error": null,
+          "ms": 3465.4,
+          "text": "```json\n{\n  \"countries\": [\"HU\"],\n  \"temperature_unit\": \"celsius\"\n}\n```",
+          "parsed": {
+            "countries": [
+              "HU"
+            ],
+            "temperature_unit": "celsius"
+          },
+          "parseError": null,
+          "schemaValid": null,
+          "actual": {
+            "countries": [
+              "HU"
+            ],
+            "unit": null,
+            "clarification": null
+          },
+          "score": {
+            "match": false,
+            "detail": "countries ok; unit MISMATCH exp=celsius got=null"
+          },
+          "expected": {
+            "countries": [
+              "HU"
+            ],
+            "unit": "celsius"
+          },
+          "context": {
+            "contextUsage": 220,
+            "contextWindow": 9216,
+            "hasMeasureContextUsage": true,
+            "hasAppend": true,
+            "hasOnContextOverflow": true
+          }
+        },
+        {
+          "id": "w-abstain",
+          "scenario": "weather",
+          "category": "abstain",
+          "input": "What is the capital of Hungary?",
+          "ok": true,
+          "error": null,
+          "ms": 8101.8,
+          "text": "I am designed to extract weather requests. This query asks about the capital of Hungary, which is not a weather-related request. Therefore, I will return an empty array for countries and default to Celsius for the temperature unit.\n\n```json\n{\n  \"countries\": [],\n  \"temperature_unit\": \"celsius\"\n}\n```",
+          "parsed": {
+            "countries": [],
+            "temperature_unit": "celsius"
+          },
+          "parseError": null,
+          "schemaValid": null,
+          "actual": {
+            "countries": [],
+            "unit": null,
+            "clarification": null
+          },
+          "score": {
+            "match": false,
+            "detail": "expected abstention, got {\"countries\":[],\"unit\":null,\"clarification\":null}"
+          },
+          "expected": {
+            "abstain": true
+          },
+          "context": {
+            "contextUsage": 264,
+            "contextWindow": 9216,
+            "hasMeasureContextUsage": true,
+            "hasAppend": true,
+            "hasOnContextOverflow": true
+          }
+        },
+        {
+          "id": "t-hotel",
+          "scenario": "tools",
+          "category": "tool-selection",
+          "input": "Find a hotel in Budapest for two adults for three nights",
+          "ok": true,
+          "error": null,
+          "ms": 3305.2,
+          "text": "```json\n{\n  \"countries\": [\"HU\"],\n  \"temperature_unit\": \"celsius\"\n}\n```",
+          "parsed": {
+            "countries": [
+              "HU"
+            ],
+            "temperature_unit": "celsius"
+          },
+          "parseError": null,
+          "schemaValid": null,
+          "actual": {
+            "countries": [
+              "HU"
+            ],
+            "unit": null,
+            "clarification": null
+          },
+          "score": {
+            "match": false,
+            "detail": "tool MISMATCH exp=find_hotel got=undefined"
+          },
+          "expected": {
+            "tool": "find_hotel",
+            "arguments": {
+              "city": "Budapest",
+              "guests": 2,
+              "nights": 3
+            }
+          },
+          "context": {
+            "contextUsage": 225,
+            "contextWindow": 9216,
+            "hasMeasureContextUsage": true,
+            "hasAppend": true,
+            "hasOnContextOverflow": true
+          }
+        }
+      ],
+      "B": [
+        {
+          "id": "w-single",
+          "scenario": "weather",
+          "category": "direct",
+          "input": "Tell me the weather in Hungary.",
+          "ok": true,
+          "error": null,
+          "ms": 3288.5,
+          "text": "{\"countries\":[\"HU\"],\"unit\":\"celsius\",\"clarification\":\"\"}",
+          "parsed": {
+            "countries": [
+              "HU"
+            ],
+            "unit": "celsius",
+            "clarification": ""
+          },
+          "parseError": null,
+          "schemaValid": true,
+          "actual": {
+            "countries": [
+              "HU"
+            ],
+            "unit": "celsius",
+            "clarification": ""
+          },
+          "score": {
+            "match": true,
+            "detail": "countries ok; unit ok"
+          },
+          "expected": {
+            "countries": [
+              "HU"
+            ],
+            "unit": "celsius"
+          },
+          "context": {
+            "contextUsage": 327,
+            "contextWindow": 9216,
+            "hasMeasureContextUsage": true,
+            "hasAppend": true,
+            "hasOnContextOverflow": true
+          }
+        },
+        {
+          "id": "w-abstain",
+          "scenario": "weather",
+          "category": "abstain",
+          "input": "What is the capital of Hungary?",
+          "ok": true,
+          "error": null,
+          "ms": 2709.8,
+          "text": "{\"countries\":[\"HU\"],\"unit\":\"celsius\",\"clarification\":\"\"}",
+          "parsed": {
+            "countries": [
+              "HU"
+            ],
+            "unit": "celsius",
+            "clarification": ""
+          },
+          "parseError": null,
+          "schemaValid": true,
+          "actual": {
+            "countries": [
+              "HU"
+            ],
+            "unit": "celsius",
+            "clarification": ""
+          },
+          "score": {
+            "match": false,
+            "detail": "expected abstention, got {\"countries\":[\"HU\"],\"unit\":\"celsius\",\"clarification\":\"\"}"
+          },
+          "expected": {
+            "abstain": true
+          },
+          "context": {
+            "contextUsage": 327,
+            "contextWindow": 9216,
+            "hasMeasureContextUsage": true,
+            "hasAppend": true,
+            "hasOnContextOverflow": true
+          }
+        },
+        {
+          "id": "t-hotel",
+          "scenario": "tools",
+          "category": "tool-selection",
+          "input": "Find a hotel in Budapest for two adults for three nights",
+          "ok": true,
+          "error": null,
+          "ms": 2582.7,
+          "text": "{\"countries\":[\"HU\"],\"unit\":\"celsius\",\"clarification\":\"\"}",
+          "parsed": {
+            "countries": [
+              "HU"
+            ],
+            "unit": "celsius",
+            "clarification": ""
+          },
+          "parseError": null,
+          "schemaValid": true,
+          "actual": {
+            "countries": [
+              "HU"
+            ],
+            "unit": "celsius",
+            "clarification": ""
+          },
+          "score": {
+            "match": false,
+            "detail": "tool MISMATCH exp=find_hotel got=undefined"
+          },
+          "expected": {
+            "tool": "find_hotel",
+            "arguments": {
+              "city": "Budapest",
+              "guests": 2,
+              "nights": 3
+            }
+          },
+          "context": {
+            "contextUsage": 332,
+            "contextWindow": 9216,
+            "hasMeasureContextUsage": true,
+            "hasAppend": true,
+            "hasOnContextOverflow": true
+          }
+        }
+      ],
+      "C": [
+        {
+          "id": "w-single",
+          "scenario": "weather",
+          "category": "direct",
+          "input": "Tell me the weather in Hungary.",
+          "prompt": "User request: \"Tell me the weather in Hungary.\"",
+          "ok": true,
+          "ms": 19957.7,
+          "raw": "{\"type\":\"call\",\"success\":false,\"error\":\"tool call truncated: token budget exhausted\",\"error_code\":\"truncated\",\"reason\":\"runtime_failure\",\"function_calls\":[],\"suppressed_calls\":[],\"reasoning\":\"countries ['Hungary'] from query; get_weather tool.\",\"confidence\":0.0909,\"prefill_tps\":60.0,\"decode_tps\":52.2,\"peak_ram_mb\":0.0}",
+          "envelope": {
+            "type": "call",
+            "success": false,
+            "error": "tool call truncated: token budget exhausted",
+            "error_code": "truncated",
+            "reason": "runtime_failure",
+            "function_calls": [],
+            "suppressed_calls": [],
+            "reasoning": "countries ['Hungary'] from query; get_weather tool.",
+            "confidence": 0.0909,
+            "prefill_tps": 60,
+            "decode_tps": 52.2,
+            "peak_ram_mb": 0
+          },
+          "parseError": null,
+          "actual": {
+            "abstain": false,
+            "error": "truncated",
+            "raw": true
+          },
+          "score": {
+            "match": false,
+            "detail": "countries MISMATCH exp=[\"HU\"] got=undefined; unit MISMATCH exp=celsius got=undefined"
+          },
+          "expected": {
+            "countries": [
+              "HU"
+            ],
+            "unit": "celsius"
+          }
+        },
+        {
+          "id": "w-abstain",
+          "scenario": "weather",
+          "category": "abstain",
+          "input": "What is the capital of Hungary?",
+          "prompt": "User request: \"What is the capital of Hungary?\"",
+          "ok": true,
+          "ms": 19862.8,
+          "raw": "{\"type\":\"call\",\"success\":false,\"error\":\"tool call truncated: token budget exhausted\",\"error_code\":\"truncated\",\"reason\":\"runtime_failure\",\"function_calls\":[],\"suppressed_calls\":[],\"reasoning\":\"Country 'Hungary' from query. Tool get_weather.\",\"confidence\":0.1214,\"prefill_tps\":66.0,\"decode_tps\":52.3,\"peak_ram_mb\":0.0}",
+          "envelope": {
+            "type": "call",
+            "success": false,
+            "error": "tool call truncated: token budget exhausted",
+            "error_code": "truncated",
+            "reason": "runtime_failure",
+            "function_calls": [],
+            "suppressed_calls": [],
+            "reasoning": "Country 'Hungary' from query. Tool get_weather.",
+            "confidence": 0.1214,
+            "prefill_tps": 66,
+            "decode_tps": 52.3,
+            "peak_ram_mb": 0
+          },
+          "parseError": null,
+          "actual": {
+            "abstain": false,
+            "error": "truncated",
+            "raw": true
+          },
+          "score": {
+            "match": false,
+            "detail": "expected abstention, got {\"abstain\":false,\"error\":\"truncated\",\"raw\":true}"
+          },
+          "expected": {
+            "abstain": true
+          }
+        },
+        {
+          "id": "t-hotel",
+          "scenario": "tools",
+          "category": "tool-selection",
+          "input": "Find a hotel in Budapest for two adults for three nights",
+          "prompt": "User request: \"Find a hotel in Budapest for two adults for three nights\"",
+          "ok": true,
+          "ms": 1494.7,
+          "raw": "{\"type\":\"call\",\"success\":true,\"error\":null,\"error_code\":null,\"reason\":null,\"function_calls\":[{\"name\":\"find_hotel\",\"arguments\":{\"city\":\"Budapest\",\"guests\":2,\"nights\":3}}],\"suppressed_calls\":[],\"reasoning\":\"city 'Budapest' from query; guests 2 from 'two adults'; nights 3 from 'three nights'.\",\"confidence\":0.5868,\"prefill_tps\":66.8,\"decode_tps\":57.0,\"peak_ram_mb\":-2097151.9,\"validation\":{\"ungrounded\":[],\"negation\":false}}",
+          "envelope": {
+            "type": "call",
+            "success": true,
+            "error": null,
+            "error_code": null,
+            "reason": null,
+            "function_calls": [
+              {
+                "name": "find_hotel",
+                "arguments": {
+                  "city": "Budapest",
+                  "guests": 2,
+                  "nights": 3
+                }
+              }
+            ],
+            "suppressed_calls": [],
+            "reasoning": "city 'Budapest' from query; guests 2 from 'two adults'; nights 3 from 'three nights'.",
+            "confidence": 0.5868,
+            "prefill_tps": 66.8,
+            "decode_tps": 57,
+            "peak_ram_mb": -2097151.9,
+            "validation": {
+              "ungrounded": [],
+              "negation": false
+            }
+          },
+          "parseError": null,
+          "actual": {
+            "tool": "find_hotel",
+            "arguments": {
+              "city": "Budapest",
+              "guests": 2,
+              "nights": 3
+            }
+          },
+          "score": {
+            "match": true,
+            "detail": "tool + arguments match"
+          },
+          "expected": {
+            "tool": "find_hotel",
+            "arguments": {
+              "city": "Budapest",
+              "guests": 2,
+              "nights": 3
+            }
+          }
+        }
+      ],
+      "D": [
+        {
+          "id": "w-single",
+          "scenario": "weather",
+          "category": "direct",
+          "input": "Tell me the weather in Hungary.",
+          "prompt": "User request: \"Tell me the weather in Hungary.\"\nAssistant (free text) said: ```json\n{\n  \"countries\": [\"HU\"],\n  \"temperature_unit\": \"celsius\"\n}\n```\nCompile the correct tool call from the user request.",
+          "ok": true,
+          "ms": 1970.3,
+          "raw": "{\"type\":\"call\",\"success\":true,\"error\":null,\"error_code\":null,\"reason\":null,\"function_calls\":[],\"suppressed_calls\":[{\"name\":\"get_weather\",\"arguments\":{\"countries\":[\"HU\"],\"unit\":\"celsius\"}}],\"reasoning\":\"countries ['HU'] from 'Hungary' in query.\",\"confidence\":0.1591,\"prefill_tps\":66.5,\"decode_tps\":53.8,\"peak_ram_mb\":-2097151.8,\"validation\":{\"ungrounded\":[],\"negation\":false}}",
+          "envelope": {
+            "type": "call",
+            "success": true,
+            "error": null,
+            "error_code": null,
+            "reason": null,
+            "function_calls": [],
+            "suppressed_calls": [
+              {
+                "name": "get_weather",
+                "arguments": {
+                  "countries": [
+                    "HU"
+                  ],
+                  "unit": "celsius"
+                }
+              }
+            ],
+            "reasoning": "countries ['HU'] from 'Hungary' in query.",
+            "confidence": 0.1591,
+            "prefill_tps": 66.5,
+            "decode_tps": 53.8,
+            "peak_ram_mb": -2097151.8,
+            "validation": {
+              "ungrounded": [],
+              "negation": false
+            }
+          },
+          "parseError": null,
+          "actual": {
+            "abstain": true
+          },
+          "score": {
+            "match": false,
+            "detail": "countries MISMATCH exp=[\"HU\"] got=undefined; unit MISMATCH exp=celsius got=undefined"
+          },
+          "expected": {
+            "countries": [
+              "HU"
+            ],
+            "unit": "celsius"
+          }
+        },
+        {
+          "id": "w-abstain",
+          "scenario": "weather",
+          "category": "abstain",
+          "input": "What is the capital of Hungary?",
+          "prompt": "User request: \"What is the capital of Hungary?\"\nAssistant (free text) said: I am designed to extract weather requests. This query asks about the capital of Hungary, which is not a weather-related request. Therefore, I will return an empty array for countries and default to Celsius for the temperature unit.\n\n```json\n{\n  \"countries\": [],\n  \"temperature_unit\": \"celsius\"\n}\n```\nCompile the correct tool call from the user request.",
+          "ok": true,
+          "ms": 22045,
+          "raw": "{\"type\":\"call\",\"success\":false,\"error\":\"tool call truncated: token budget exhausted\",\"error_code\":\"truncated\",\"reason\":\"runtime_failure\",\"function_calls\":[],\"suppressed_calls\":[],\"reasoning\":\"countries ['C'] from 'capital of Hungary'; unit 'celsius' from 'default to Celsius'.\",\"confidence\":0.1259,\"prefill_tps\":64.9,\"decode_tps\":50.9,\"peak_ram_mb\":0.0}",
+          "envelope": {
+            "type": "call",
+            "success": false,
+            "error": "tool call truncated: token budget exhausted",
+            "error_code": "truncated",
+            "reason": "runtime_failure",
+            "function_calls": [],
+            "suppressed_calls": [],
+            "reasoning": "countries ['C'] from 'capital of Hungary'; unit 'celsius' from 'default to Celsius'.",
+            "confidence": 0.1259,
+            "prefill_tps": 64.9,
+            "decode_tps": 50.9,
+            "peak_ram_mb": 0
+          },
+          "parseError": null,
+          "actual": {
+            "abstain": false,
+            "error": "truncated",
+            "raw": true
+          },
+          "score": {
+            "match": false,
+            "detail": "expected abstention, got {\"abstain\":false,\"error\":\"truncated\",\"raw\":true}"
+          },
+          "expected": {
+            "abstain": true
+          }
+        },
+        {
+          "id": "t-hotel",
+          "scenario": "tools",
+          "category": "tool-selection",
+          "input": "Find a hotel in Budapest for two adults for three nights",
+          "prompt": "User request: \"Find a hotel in Budapest for two adults for three nights\"\nAssistant (free text) said: ```json\n{\n  \"countries\": [\"HU\"],\n  \"temperature_unit\": \"celsius\"\n}\n```\nCompile the correct tool call from the user request.",
+          "ok": true,
+          "ms": 2749.6,
+          "raw": "{\"type\":\"call\",\"success\":true,\"error\":null,\"error_code\":null,\"reason\":null,\"function_calls\":[],\"suppressed_calls\":[{\"name\":\"find_hotel\",\"arguments\":{\"city\":\"Budapest\",\"guests\":2,\"nights\":3}}],\"reasoning\":\"city 'Budapest' from query; guests 2 from 'two adults'; nights 3 from 'three nights'.\",\"confidence\":0.4936,\"prefill_tps\":61.0,\"decode_tps\":46.3,\"peak_ram_mb\":-2097151.8,\"validation\":{\"ungrounded\":[],\"negation\":false}}",
+          "envelope": {
+            "type": "call",
+            "success": true,
+            "error": null,
+            "error_code": null,
+            "reason": null,
+            "function_calls": [],
+            "suppressed_calls": [
+              {
+                "name": "find_hotel",
+                "arguments": {
+                  "city": "Budapest",
+                  "guests": 2,
+                  "nights": 3
+                }
+              }
+            ],
+            "reasoning": "city 'Budapest' from query; guests 2 from 'two adults'; nights 3 from 'three nights'.",
+            "confidence": 0.4936,
+            "prefill_tps": 61,
+            "decode_tps": 46.3,
+            "peak_ram_mb": -2097151.8,
+            "validation": {
+              "ungrounded": [],
+              "negation": false
+            }
+          },
+          "parseError": null,
+          "actual": {
+            "abstain": true
+          },
+          "score": {
+            "match": false,
+            "detail": "expected tool find_hotel, got none"
+          },
+          "expected": {
+            "tool": "find_hotel",
+            "arguments": {
+              "city": "Budapest",
+              "guests": 2,
+              "nights": 3
+            }
+          }
+        }
+      ]
+    },
+    "provenance": {
+      "engine": {
+        "name": "Cactus",
+        "version": "4.1.4",
+        "repository": "Cactus-Compute/cactus",
+        "revision": "f4ab2741203a282c6e7b89983de2b5e5b2e805a8",
+        "license": "Apache-2.0",
+        "js": {
+          "source": "/artifacts/wasm-4.1.4/cactus.js",
+          "size": 62247,
+          "sha256": "707341e44776ab0eb8dfc8f6a579ed5ac41e2ffc6419a18012f61619a6dfc70c"
+        },
+        "wasm": {
+          "source": "/artifacts/wasm-4.1.4/cactus.wasm",
+          "size": 1274011,
+          "sha256": "fae56a5aae883224e8b196d2bc2fcd6ba1db5347ed2fcfd733f545775c7d3be0"
+        }
+      },
+      "model": {
+        "name": "needle3.cact",
+        "repository": "Cactus-Compute/needle3",
+        "revision": "d6c7d6a2e9655505e0f8e23339356dd1705900eb",
+        "license": "Apache-2.0",
+        "source": "/artifacts/model/needle3.cact",
+        "size": 35335380,
+        "sha256": "c9d915eca282ed42d1a09b143b592adb4cc6744ffe2d294adf5cfc5548170c38"
+      },
+      "verifiedAgainst": "CactusNeedleSharp 0.3.0 pins (a6be373), sha256 size+digest match"
+    },
+    "init": {
+      "bootMs": 138.1,
+      "loadMs": 73.8,
+      "boot": {
+        "exports": [
+          "cactus_load",
+          "cactus_init",
+          "cactus_complete",
+          "cactus_reset",
+          "cactus_last_error",
+          "cactus_set_threads",
+          "cactus_models"
+        ]
+      },
+      "load": {
+        "rc": 0,
+        "error": null
+      }
+    },
+    "needleSession": {
+      "ok": true,
+      "ms": 6240.9,
+      "error": null
+    },
+    "summary": {
+      "A": {
+        "items": 3,
+        "errors": 0,
+        "scored": 3,
+        "matches": 0,
+        "mismatches": 3,
+        "meanMs": 4957.5
+      },
+      "B": {
+        "items": 3,
+        "errors": 0,
+        "scored": 3,
+        "matches": 1,
+        "mismatches": 2,
+        "meanMs": 2860.3
+      },
+      "C": {
+        "items": 3,
+        "errors": 0,
+        "scored": 3,
+        "matches": 1,
+        "mismatches": 2,
+        "meanMs": 13771.7
+      },
+      "D": {
+        "items": 3,
+        "errors": 0,
+        "scored": 3,
+        "matches": 0,
+        "mismatches": 3,
+        "meanMs": 8921.6
+      }
+    }
+  },
+  "error": null
+}

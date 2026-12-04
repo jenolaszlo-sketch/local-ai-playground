@@ -1,0 +1,8 @@
+{
+  "experiment": "e05-needle-baseline",
+  "url": "http://127.0.0.1:8321/harness/runner.html?exp=e05-needle-baseline",
+  "browser": "Chrome/158.0.8127.88",
+  "finished": true,
+  "result": null,
+  "error": "SyntaxError: Unexpected token 'var'"
+}

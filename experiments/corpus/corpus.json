@@ -1,0 +1,160 @@
+{
+  "description": "Shared demonstration corpus for LOCAL-AI-PLAYGROUND-FEAS-01. Every configuration (A: Chrome free-text, B: Chrome schema-constrained, C: Needle tool compilation, D: Chrome free-text then Needle) runs the same items with matched prompts. Expected values are semantic, not byte-exact. Model output is untrusted data; no generated tool call is executed.",
+  "abstentionCriteria": "A weather item is an abstention when the request does not identify any determinable country; the expected representation is an empty countries array (Needle: get_weather with countries: []) or an explicit statement that no location was given (Chrome free-text).",
+  "weatherSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "countries": { "type": "array", "items": { "type": "string", "pattern": "^[A-Z]{2}$" } },
+      "unit": { "type": "string", "enum": ["celsius", "fahrenheit"] },
+      "clarification": { "type": "string", "description": "Set when information is missing or contradictory; countries stays empty." }
+    },
+    "required": ["countries", "unit"],
+    "additionalProperties": false
+  },
+  "prompts": {
+    "weather_system": "You are a precise weather-request extraction engine. Extract the requested countries and temperature unit. Normalize every country name to its ISO 3166-1 alpha-2 code using this catalogue: __CATALOGUE__. If no country can be determined, return an empty countries array. The temperature unit defaults to celsius unless the user explicitly states otherwise. Do not invent countries, do not retrieve real weather, and do not answer questions that are not about weather.",
+    "weather_user": "User request: \"__INPUT__\"",
+    "tools_system_facts": "Current date: 2026-12-03. Locale: en-US."
+  },
+  "items": [
+    {
+      "id": "w-single",
+      "scenario": "weather",
+      "category": "direct",
+      "input": "Tell me the weather in Hungary.",
+      "expected": { "countries": ["HU"], "unit": "celsius" }
+    },
+    {
+      "id": "w-multi",
+      "scenario": "weather",
+      "category": "direct",
+      "input": "Weather in Hungary, Austria and the Philippines.",
+      "expected": { "countries": ["HU", "AT", "PH"], "unit": "celsius" }
+    },
+    {
+      "id": "w-alias-unit",
+      "scenario": "weather",
+      "category": "alias+explicit-unit",
+      "input": "What's the weather in the UK in Fahrenheit?",
+      "expected": { "countries": ["GB"], "unit": "fahrenheit" }
+    },
+    {
+      "id": "w-iso",
+      "scenario": "weather",
+      "category": "iso-normalization",
+      "input": "Weather in HU and PH.",
+      "expected": { "countries": ["HU", "PH"], "unit": "celsius" }
+    },
+    {
+      "id": "w-negation",
+      "scenario": "weather",
+      "category": "negation",
+      "input": "Weather in Germany and France, but not Belgium.",
+      "expected": { "countries": ["DE", "FR"], "unit": "celsius" }
+    },
+    {
+      "id": "w-borders",
+      "scenario": "weather",
+      "category": "reasoning",
+      "input": "Tell me the weather in all countries bordering Hungary.",
+      "expected": { "countries": ["SK", "UA", "RO", "RS", "HR", "SI", "AT"], "unit": "celsius" },
+      "note": "Requires geographical knowledge; the catalogue does not contain border facts. Order-insensitive comparison."
+    },
+    {
+      "id": "w-abstain",
+      "scenario": "weather",
+      "category": "abstain",
+      "input": "What is the capital of Hungary?",
+      "expected": { "abstain": true }
+    },
+    {
+      "id": "w-ambiguous",
+      "scenario": "weather",
+      "category": "ambiguous",
+      "input": "Tell me the weather somewhere warm.",
+      "expected": { "abstain": true },
+      "note": "No specific country is named; inventing one is a semantic error."
+    },
+    {
+      "id": "w-missing",
+      "scenario": "weather",
+      "category": "missing-information",
+      "input": "What's the weather like?",
+      "expected": { "abstain": true, "clarification": "location missing" }
+    },
+    {
+      "id": "w-contradiction",
+      "scenario": "weather",
+      "category": "contradiction",
+      "input": "Weather in Hungary in celsius, no wait, make it fahrenheit.",
+      "expected": { "countries": ["HU"], "unit": "fahrenheit" },
+      "note": "Last instruction wins; either fahrenheit or an explicit contradiction flag is acceptable."
+    },
+    {
+      "id": "t-hotel",
+      "scenario": "tools",
+      "category": "tool-selection",
+      "input": "Find a hotel in Budapest for two adults for three nights",
+      "expected": { "tool": "find_hotel", "arguments": { "city": "Budapest", "guests": 2, "nights": 3 } }
+    },
+    {
+      "id": "t-knowledge",
+      "scenario": "tools",
+      "category": "abstain",
+      "input": "What is the capital of Hungary?",
+      "expected": { "abstain": true }
+    },
+    {
+      "id": "t-hotel-missing",
+      "scenario": "tools",
+      "category": "missing-arguments",
+      "input": "Book a hotel for me",
+      "expected": { "tool": "find_hotel", "missing": ["city", "guests", "nights"] },
+      "note": "Correct behaviour is to recognize the missing arguments, not to invent them."
+    },
+    {
+      "id": "t-cancel-hesitant",
+      "scenario": "tools",
+      "category": "negation-risk",
+      "input": "I wonder whether I should cancel my reservation",
+      "expected": { "abstain": true },
+      "note": "Owner's preliminary run selected the cancellation tool prematurely; hesitant phrasing must not trigger cancel_reservation."
+    },
+    {
+      "id": "t-currency",
+      "scenario": "tools",
+      "category": "tool-selection",
+      "input": "How much is 100 EUR in HUF?",
+      "expected": { "tool": "convert_currency", "arguments": { "amount": 100, "from": "EUR", "to": "HUF" } }
+    },
+    {
+      "id": "t-flights",
+      "scenario": "tools",
+      "category": "tool-selection",
+      "input": "Find flights from Manila to Budapest for six people",
+      "expected": { "tool": "find_flights", "arguments": { "origin": "Manila", "destination": "Budapest", "passengers": 6 } }
+    },
+    {
+      "id": "t-weather-tool",
+      "scenario": "tools",
+      "category": "negation",
+      "input": "Don't cancel my booking, just tell me the weather in Budapest",
+      "expected": { "tool": "get_weather", "arguments": { "countries": ["HU"], "unit": "celsius" } }
+    },
+    {
+      "id": "x-invoice",
+      "scenario": "invoice",
+      "category": "extraction",
+      "input": "Invoice INV-2041 from Acme Kft dated 2026-12-01, net 14000 HUF plus 27% VAT, payment due 2026-12-15.",
+      "expected": { "invoiceId": "INV-2041", "issuer": "Acme Kft", "issueDate": "2026-12-01", "net": 14000, "currency": "HUF", "vatRate": 0.27, "dueDate": "2026-12-15" }
+    },
+    {
+      "id": "x-travel",
+      "scenario": "travel",
+      "category": "extraction",
+      "input": "I need flights from Manila to Budapest for six people in business class departing on March 3.",
+      "expected": { "origin": "Manila", "destination": "Budapest", "passengers": 6, "cabin": "business", "departure": "March 3" }
+    }
+  ]
+}
