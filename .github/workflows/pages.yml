@@ -38,6 +38,8 @@ jobs:
           dotnet restore src/LocalAIPlayground
           dotnet restore tests/PlaygroundCoreTests
           dotnet restore tests/AdapterContractTests
+          dotnet restore tests/QualificationTests
+          dotnet restore tests/ChallengeCorpus
 
       - name: Build
         run: dotnet build src/LocalAIPlayground -c Release --no-restore
@@ -46,6 +48,8 @@ jobs:
         run: |
           dotnet build tests/PlaygroundCoreTests -c Release --no-restore
           dotnet build tests/AdapterContractTests -c Release --no-restore
+          dotnet build tests/QualificationTests -c Release --no-restore
+          dotnet build tests/ChallengeCorpus -c Release --no-restore
 
       - name: Run PlaygroundCoreTests
         run: dotnet run --project tests/PlaygroundCoreTests -c Release --no-build
@@ -53,8 +57,14 @@ jobs:
       - name: Run AdapterContractTests
         run: dotnet run --project tests/AdapterContractTests -c Release --no-build
 
+      - name: Run QualificationTests
+        run: dotnet run --project tests/QualificationTests -c Release --no-build
+
+      - name: Run ChallengeCorpus
+        run: dotnet run --project tests/ChallengeCorpus -c Release --no-build
+
       - name: Publish Blazor app
-        run: dotnet publish src/LocalAIPlayground/LocalAIPlayground.csproj -c Release -o ./out --no-build
+        run: dotnet publish src/LocalAIPlayground/LocalAIPlayground.csproj -c Release -o ./out
 
       - name: Verify publish output
         run: |
@@ -71,7 +81,25 @@ jobs:
             Write-Error "Publish output missing correct base href"
             exit 1
           }
-          Write-Host "Publish output verified successfully"
+          # Verify fingerprint placeholder is resolved
+          $unresolved = (Get-Content "./out/wwwroot/index.html" -Raw) | Select-String '#\[\{fingerprint\}\]'
+          if ($unresolved) {
+            Write-Error "Publish output contains unresolved fingerprint placeholder: $unresolved"
+            exit 1
+          }
+          # Verify import map is populated
+          $importMap = (Get-Content "./out/wwwroot/index.html" -Raw) | Select-String '<script type="importmap">'
+          if (-not $importMap) {
+            Write-Error "Publish output missing import map"
+            exit 1
+          }
+          # Verify fingerprinted bootstrap script exists
+          $bootstrapScript = Get-ChildItem "./out/wwwroot/_framework/" -Filter "blazor.webassembly.*.js" | Where-Object { $_.Name -notmatch '\.(br|gz)$' } | Select-Object -First 1
+          if (-not $bootstrapScript) {
+            Write-Error "Publish output missing fingerprinted blazor.webassembly bootstrap script"
+            exit 1
+          }
+          Write-Host "Publish output verified successfully: $($bootstrapScript.Name)"
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
