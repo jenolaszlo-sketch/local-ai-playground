@@ -34,7 +34,7 @@ jobs:
           dotnet-version: '10.0.x'
 
       - name: Restore dependencies
-        run: dotnet restore src/LocalAIPlayground
+        run: dotnet restore src/LocalAIPlayground tests/PlaygroundCoreTests tests/AdapterContractTests
 
       - name: Build
         run: dotnet build src/LocalAIPlayground -c Release --no-restore
