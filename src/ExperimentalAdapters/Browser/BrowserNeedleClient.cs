@@ -31,7 +31,7 @@ namespace LocalAIPlayground.Adapters.Browser;
 /// </summary>
 public sealed record BrowserNeedleResult(
     ToolCallCompilation Compilation, int Rc, int MaxNewTokens, bool BudgetExhausted,
-    string? EnvelopeErrorCode, double Ms);
+    string? EnvelopeErrorCode, double Ms, double SessionInitMs = 0, string? RawEnvelope = null);
 
 public sealed class BrowserNeedleClient : IToolCallCompiler, IStructuredExtractor, INeedleSessionFactory, IAsyncDisposable
 {
@@ -44,8 +44,17 @@ public sealed class BrowserNeedleClient : IToolCallCompiler, IStructuredExtracto
     /// <summary>Provenance JSON produced by the JS side after SHA-256 verification.</summary>
     public string? ProvenanceJson => _wasm.ProvenanceJson;
 
+    /// <summary>Timings of the last engine initialization (WASM boot and model load).</summary>
+    public double? LastBootMs => _wasm.LastBootMs;
+    public double? LastLoadMs => _wasm.LastLoadMs;
+    public bool? LastCached => _wasm.LastCached;
+
     public async ValueTask EnsureReadyAsync(CancellationToken ct = default) =>
-        await _wasm.EnsureInitializedAsync(allowRemote: true, ct);
+        await EnsureReadyAsync(null, ct);
+
+    /// <summary>Initialize with byte-level progress (first use downloads ~35 MB of artifacts).</summary>
+    public async ValueTask EnsureReadyAsync(IProgress<NeedleDownloadProgress>? progress, CancellationToken ct = default) =>
+        await _wasm.EnsureInitializedAsync(allowRemote: true, progress, ct);
 
     /// <summary>Engine-global reset (cactus_reset) — the recovery path after an error (R-05/R-16).</summary>
     public async ValueTask ResetEngineAsync(CancellationToken ct = default)
@@ -72,7 +81,9 @@ public sealed class BrowserNeedleClient : IToolCallCompiler, IStructuredExtracto
     public async ValueTask<BrowserNeedleResult> CompileDetailedAsync(string input, IReadOnlyList<NeedleTool> tools,
         NeedleCompilationOptions? options = null, CancellationToken cancellationToken = default)
     {
+        var initWatch = System.Diagnostics.Stopwatch.StartNew();
         var session = await CreateSessionAsync(tools, null, cancellationToken);
+        initWatch.Stop();
         try
         {
             var maxNewTokens = options?.MaxNewTokens is > 0 ? options.MaxNewTokens.Value : 1024;
@@ -85,7 +96,9 @@ public sealed class BrowserNeedleClient : IToolCallCompiler, IStructuredExtracto
                 maxNewTokens,
                 IsBudgetExhausted(result.Rc, maxNewTokens, envelopeErrorCode),
                 envelopeErrorCode,
-                result.Ms);
+                result.Ms,
+                initWatch.Elapsed.TotalMilliseconds,
+                result.Raw);
         }
         finally
         {

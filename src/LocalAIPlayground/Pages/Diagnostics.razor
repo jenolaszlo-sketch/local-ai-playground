@@ -1,0 +1,288 @@
+@page "/diagnostics"
+@inject EngineRegistry Engines
+@inject BrowserEnvironment Environment
+@inject ResultExporter Exporter
+@inject IJSRuntime JS
+@implements IDisposable
+
+<header class="page-head">
+    <p class="eyebrow">Local observability</p>
+    <h1>Diagnostics</h1>
+    <p class="lede">
+        Everything here is measured in this tab: lifecycle transitions, probe results, timings,
+        diagnostics entries and the runs you have executed. Export is a local file download;
+        nothing is transmitted.
+    </p>
+    <div class="actions">
+        <button @onclick="RefreshAsync">Refresh environment</button>
+        <button class="secondary" @onclick="ExportAsync">Export diagnostics JSON</button>
+        <button class="ghost" @onclick="ClearLog">Clear log</button>
+    </div>
+</header>
+
+<div class="grid-2">
+    <section class="card">
+        <div class="card-head"><h2>Chrome</h2><EngineBadge Engine="EngineId.Chrome" /></div>
+        <dl class="facts">
+            <div><dt>State</dt><dd>@Engines.ChromeLifecycle.State</dd></div>
+            <div><dt>Availability</dt><dd>@(Engines.ChromeAvailability ?? "not probed")</dd></div>
+            <div><dt>Last error</dt><dd>@(Engines.ChromeLifecycle.LastError ?? Engines.ChromeError ?? "none")</dd></div>
+            <div><dt>Session create</dt><dd>@FormatMs(Engines.ChromeSessionCreateMs)</dd></div>
+            <div><dt>Chat session</dt><dd>@(Engines.ChatSessionReady ? "open" : "closed") · @Engines.ChatTurns.Count turn(s)</dd></div>
+        </dl>
+    </section>
+    <section class="card">
+        <div class="card-head"><h2>Needle</h2><EngineBadge Engine="EngineId.Needle" /></div>
+        <dl class="facts">
+            <div><dt>State</dt><dd>@Engines.NeedleLifecycle.State</dd></div>
+            <div><dt>Initialized</dt><dd>@(Engines.NeedleInitialized ? "yes" : "no")</dd></div>
+            <div><dt>Boot / load</dt><dd>@FormatMs(Engines.NeedleBootMs) / @FormatMs(Engines.NeedleLoadMs)</dd></div>
+            <div><dt>Total init</dt><dd>@FormatMs(Engines.NeedleInitMs) @(Engines.NeedleCached == true ? "(cached)" : "")</dd></div>
+            <div><dt>Last error</dt><dd>@(Engines.NeedleLifecycle.LastError ?? Engines.NeedleError ?? "none")</dd></div>
+        </dl>
+    </section>
+</div>
+
+<section class="card">
+    <h2>Browser environment</h2>
+    @if (_env is null)
+    {
+        <p class="muted">Reading environment…</p>
+    }
+    else
+    {
+        <div class="table-scroll">
+            <table>
+                <tbody>
+                    <tr><th>User agent</th><td>@_env.UserAgent</td></tr>
+                    <tr><th>Platform</th><td>@_env.Platform</td></tr>
+                    <tr><th>Language</th><td>@_env.Language</td></tr>
+                    <tr><th>Theme</th><td>@_env.Theme</td></tr>
+                    <tr><th>Viewport</th><td>@_env.ViewportWidth × @_env.ViewportHeight · DPR @_env.DevicePixelRatio</td></tr>
+                    <tr><th>Hardware concurrency</th><td>@_env.HardwareConcurrency</td></tr>
+                    <tr><th>Online</th><td>@_env.Online</td></tr>
+                    <tr><th>Page</th><td class="break">@_env.PageUrl</td></tr>
+                </tbody>
+            </table>
+        </div>
+    }
+    @if (_cachedArtifacts.Length > 0)
+    {
+        <p class="hint">Cache Storage (<code>lai-artifacts-v1</code>) entries: @string.Join(", ", _cachedArtifacts.Select(Path.GetFileName))</p>
+    }
+    else
+    {
+        <p class="hint">No Needle artifacts in Cache Storage yet (they are cached after a successful initialization).</p>
+    }
+</section>
+
+<section class="card">
+    <h2>Capability matrix</h2>
+    <div class="table-scroll">
+        <table>
+            <thead><tr><th>Capability</th><th>Chrome</th><th>Needle</th></tr></thead>
+            <tbody>
+                @foreach (var row in CapabilityRows)
+                {
+                    <tr><td>@row.Name</td><td>@row.Chrome</td><td>@row.Needle</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    @foreach (var capability in EngineCapabilities.All)
+    {
+        <details>
+            <summary>@capability.DisplayName — limitations</summary>
+            <ul class="tight">@foreach (var limitation in capability.Limitations) { <li>@limitation</li> }</ul>
+        </details>
+    }
+</section>
+
+<section class="card">
+    <h2>Lifecycle history</h2>
+    @if (Engines.LifecycleHistory.Count == 0)
+    {
+        <p class="muted">No transitions observed yet.</p>
+    }
+    else
+    {
+        <div class="table-scroll">
+            <table>
+                <thead><tr><th>Time</th><th>Engine</th><th>Transition</th><th>Reason</th><th>Error</th></tr></thead>
+                <tbody>
+                    @foreach (var change in Engines.LifecycleHistory.Reverse().Take(40))
+                    {
+                        <tr>
+                            <td>@change.AtUtc.ToLocalTime().ToString("HH:mm:ss.fff")</td>
+                            <td>@change.Engine</td>
+                            <td>@change.From → @change.To</td>
+                            <td>@change.Reason</td>
+                            <td>@(change.Error ?? "")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<section class="card">
+    <div class="card-head">
+        <h2>Diagnostics log</h2>
+        <label class="field inline">
+            <span class="field-label">Level</span>
+            <select @bind="_levelFilter">
+                <option value="all">all</option>
+                <option value="info">info</option>
+                <option value="warning">warning</option>
+                <option value="error">error</option>
+            </select>
+        </label>
+    </div>
+    <div class="table-scroll" id="diagnostics-log">
+        <table>
+            <thead><tr><th>Time</th><th>Level</th><th>Engine</th><th>Category</th><th>Message</th><th>Details</th></tr></thead>
+            <tbody>
+                @foreach (var entry in FilteredLog)
+                {
+                    <tr class="log-@entry.Level.ToString().ToLowerInvariant()">
+                        <td class="nowrap">@entry.TimeText</td>
+                        <td>@entry.Level</td>
+                        <td>@entry.EngineText</td>
+                        <td>@entry.Category</td>
+                        <td>@entry.Message</td>
+                        <td>
+                            @if (entry.Details is not null)
+                            {
+                                @string.Join(" · ", entry.Details.Select(kv => $"{kv.Key}={kv.Value}"))
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (FilteredLog.Count == 0)
+    {
+        <p class="muted">No entries at this level.</p>
+    }
+</section>
+
+<section class="card">
+    <div class="card-head">
+        <h2>Run history</h2>
+        <span class="hint">Latest @Exporter.History.Count record(s), kept in memory only.</span>
+    </div>
+    @if (Exporter.History.Count == 0)
+    {
+        <p class="muted">No runs recorded in this tab yet. Exporting a run from a playground adds it here.</p>
+    }
+    else
+    {
+        <div class="table-scroll">
+            <table>
+                <thead><tr><th>Time</th><th>Engine</th><th>Example</th><th>Outcome</th><th>Init</th><th>Inference</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var record in Exporter.History)
+                    {
+                        <tr>
+                            <td>@record.GeneratedAtUtc.ToLocalTime().ToString("HH:mm:ss")</td>
+                            <td>@record.Engine</td>
+                            <td>@(record.Example?.Id ?? "—")</td>
+                            <td>@(record.Outcome ?? "—")</td>
+                            <td>@FormatMs(record.Timing.InitMs)</td>
+                            <td>@FormatMs(record.Timing.InferenceMs)</td>
+                            <td><button class="small secondary" @onclick="() => ExportRecordAsync(record)">Export</button></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+@code {
+    private BrowserEnvInfo? _env;
+    private string[] _cachedArtifacts = [];
+    private string _levelFilter = "all";
+
+    private sealed record CapabilityRow(string Name, string Chrome, string Needle);
+
+    private static readonly CapabilityRow[] CapabilityRows =
+    [
+        new("Conversation", "yes", "no"),
+        new("Streaming", "yes", "no"),
+        new("User cancellation", "yes (AbortSignal)", "no"),
+        new("Native tool selection", "no (toolDecision schema)", "yes"),
+        new("Structured output", "responseConstraint", "extract tool / tools"),
+        new("Conversation context tokens", "9,216 (observed)", "not applicable"),
+        new("Downloads artifacts", "model (~4 GB, per profile)", "engine + model (~35 MB)"),
+    ];
+
+    private IReadOnlyList<DiagnosticEntry> FilteredLog
+    {
+        get
+        {
+            var entries = Engines.Diagnostics.Snapshot().Reverse().Take(100);
+            return _levelFilter == "all"
+                ? entries.ToArray()
+                : entries.Where(e => e.Level.ToString().Equals(_levelFilter, StringComparison.OrdinalIgnoreCase)).ToArray();
+        }
+    }
+
+    private static string FormatMs(double? ms) => ms is null ? "n/a" : $"{ms:0} ms";
+
+    protected override async Task OnInitializedAsync()
+    {
+        Engines.Changed += OnChanged;
+        Engines.Diagnostics.Changed += OnChanged;
+        await RefreshAsync();
+    }
+
+    private void OnChanged() => InvokeAsync(StateHasChanged);
+
+    private async Task RefreshAsync()
+    {
+        _env = await Environment.GetAsync();
+        try { _cachedArtifacts = await JS.InvokeAsync<string[]>("laiNeedle.cachedArtifacts") ?? []; }
+        catch (JSException) { _cachedArtifacts = []; }
+        StateHasChanged();
+    }
+
+    private void ClearLog()
+    {
+        Engines.Diagnostics.Clear();
+        StateHasChanged();
+    }
+
+    private async Task ExportRecordAsync(ExperimentRecord record) => await Exporter.ExportAsync(record);
+
+    private async Task ExportAsync()
+    {
+        var env = _env ?? await Environment.GetAsync();
+        var payload = new
+        {
+            app_version = AppInfo.Version,
+            generated_at_utc = DateTimeOffset.UtcNow,
+            environment = env,
+            engines = new object[]
+            {
+                new { id = "chrome", state = Engines.ChromeLifecycle.State.ToString(), availability = Engines.ChromeAvailability, last_error = Engines.ChromeLifecycle.LastError ?? Engines.ChromeError, session_create_ms = Engines.ChromeSessionCreateMs, chat_session_open = Engines.ChatSessionReady },
+                new { id = "needle", state = Engines.NeedleLifecycle.State.ToString(), initialized = Engines.NeedleInitialized, boot_ms = Engines.NeedleBootMs, load_ms = Engines.NeedleLoadMs, init_ms = Engines.NeedleInitMs, cached = Engines.NeedleCached, last_error = Engines.NeedleLifecycle.LastError ?? Engines.NeedleError, provenance = Engines.NeedleProvenance },
+            },
+            capabilities = EngineCapabilities.All,
+            lifecycle = Engines.LifecycleHistory,
+            diagnostics = Engines.Diagnostics.Snapshot(),
+            runs = Exporter.History,
+            cached_artifacts = _cachedArtifacts,
+        };
+        var stamp = DateTimeOffset.UtcNow.ToLocalTime().ToString("yyyyMMdd-HHmmss");
+        await Exporter.ExportPayloadAsync($"lai-diagnostics-{stamp}.json", payload);
+    }
+
+    public void Dispose()
+    {
+        Engines.Changed -= OnChanged;
+        Engines.Diagnostics.Changed -= OnChanged;
+    }
+}

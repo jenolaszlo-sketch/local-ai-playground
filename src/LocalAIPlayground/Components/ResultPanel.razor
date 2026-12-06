@@ -1,0 +1,48 @@
+<section class="result">
+    <header class="result-head">
+        <h3>@Title</h3>
+        @if (!string.IsNullOrWhiteSpace(Timing))
+        {
+            <span class="timing">@Timing</span>
+        }
+    </header>
+
+    @if (!string.IsNullOrWhiteSpace(Error))
+    {
+        <p class="callout err" role="alert">@Error</p>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(Raw))
+    {
+        <details open>
+            <summary>Raw response</summary>
+            <pre>@Raw</pre>
+        </details>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(Parsed))
+    {
+        <details open>
+            <summary>Parsed JSON</summary>
+            <pre>@Parsed</pre>
+        </details>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(Validation))
+    {
+        <p class="@(Valid == false ? "callout err" : Valid == true ? "callout ok" : "callout")">@Validation</p>
+    }
+
+    @ChildContent
+</section>
+
+@code {
+    [Parameter] public string Title { get; set; } = "Result";
+    [Parameter] public string? Timing { get; set; }
+    [Parameter] public string? Error { get; set; }
+    [Parameter] public string? Raw { get; set; }
+    [Parameter] public string? Parsed { get; set; }
+    [Parameter] public string? Validation { get; set; }
+    [Parameter] public bool? Valid { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

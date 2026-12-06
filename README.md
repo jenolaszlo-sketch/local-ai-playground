@@ -1,99 +1,128 @@
-# local-ai-playground — LOCAL-AI-PLAYGROUND-FEAS-01
+# Local AI Playground
 
-Evidence-driven feasibility investigation of **browser-native AI** for this workspace's
-playground scope:
+Two **real local AI engines** in one browser tab — compared side by side, never
+chained:
 
-- **Chrome Prompt API** (`LanguageModel`) in the installed Chrome build,
-- **CactusNeedleSharp / Needle 3** running in **WASM** in the browser
-  (upstream Cactus 4.1.4 `releases/4.1.4/wasm` engine + `needle3.cact` weights),
-- a **Blazor WebAssembly** prototype on **.NET 10**,
-- deployment as a **static site on GitHub Pages** (project-site subpath).
+| Engine | What it is | How it runs |
+|---|---|---|
+| **Chrome Prompt API** (Gemini Nano) | Chrome's built-in on-device language model | inside the browser, no server, no API key |
+| **Cactus Needle 3** (Cactus 4.1.4 WASM) | pinned upstream engine + `needle3.cact` weights | WebAssembly in a Web Worker, SHA-256 verified |
 
-Everything ran locally on this workstation. No production system was changed, nothing
-was published or deployed, no remote repository was created, and **no generated tool
-call was ever executed** (model output is treated as untrusted data throughout).
+Everything is local. The app has **no backend, no telemetry and no uploads**, and a
+generated tool call is **never executed** — model output is treated as untrusted data
+throughout.
 
-## Headline result
+> Status: implementation complete (LOCAL-AI-PLAYGROUND-IMPL-01). The app is built,
+> tested and verified end-to-end against the real installed Chrome; it is **not
+> deployed** (deployment was explicitly out of scope).
 
-All four building blocks were demonstrated end-to-end with real artifacts and real
-inference in the real installed Chrome 158.0.8127.88:
+## What you can do
 
-| Block | Result |
+| Route | What it does |
 |---|---|
-| Chrome Prompt API | `availability() = "available"` with the on-device model already in the profile (no redownload); schema-constrained output works via `responseConstraint` |
-| Needle 3 in WASM | pinned upstream `cactus.js`/`cactus.wasm` + `needle3.cact` (SHA-256 verified) boot in a Web Worker and produce genuine Needle envelopes (calls, confidence, validation, suppressions) |
-| Blazor WASM (.NET 10) | prototype app builds, publishes and runs from a static host under `/local-ai-playground/`; both engines driven through C# adapters that reuse vendored CactusNeedleSharp managed contracts |
-| Static GitHub Pages hosting | verified locally by serving the published `wwwroot` under the same subpath; no COOP/COEP headers needed (single-threaded WASM), fragment routing for deep links |
+| `#/` | overview: what each engine can and cannot do, with measured facts |
+| `#/examples` | the editable example catalogue — 21 curated cases across 14 categories |
+| `#/chat` | Chrome conversation: system prompt, streaming, stop, reset |
+| `#/structured` | Chrome structured output with an **editable schema**: raw + parsed, local validation, timings |
+| `#/needle` | Needle playground: initialise the engine, edit input/schema/tools, see the typed call, outcome and diagnostics |
+| `#/compare` | comparison lab: one shared input, two independent engines, side by side, with the expected result compared semantically |
+| `#/diagnostics` | lifecycle history, engine facts, capability matrix, diagnostics log, run history and a local JSON export |
 
-Terminal disposition: **B** — feasible for the commissioned scope with recorded
-limitations; see `research/TERMINAL-REPORT.md`.
+Every example can be deep-linked, e.g. `#/compare?example=tool-cancel`.
+
+### Things the UI refuses to fake
+
+- **No cancellation for Needle.** The build exposes none, so the app shows no stop
+  button instead of a decorative one.
+- **No pipeline.** REFINE-01 measured that feeding Chrome's text into Needle loses
+  information; the comparison lab therefore runs both engines independently.
+- **No invented progress.** Chrome exposes no model-download progress, so none is
+  shown; Needle does expose byte progress, so it is shown.
+- **Schema validity is not correctness.** A grammar-constrained answer can still be
+  wrong; the UI says so next to the result.
+- **Confidence is advisory.** It is the model's own estimate, not a guarantee.
+
+## Run it locally
+
+```powershell
+# 1. build and publish (Release)
+dotnet publish src/LocalAIPlayground/LocalAIPlayground.csproj -c Release -o out\impl01
+
+# 2. serve the published wwwroot under the GitHub Pages project subpath
+#    (ARTIFACTS_DIR is optional: it mounts the pinned Needle artifacts locally)
+$env:ARTIFACTS_DIR = 'D:\temp\LOCAL-AI-PLAYGROUND-FEAS-01\artifacts'
+node verification\serve.mjs out\impl01\wwwroot 8327 /local-ai-playground
+
+# 3. open http://127.0.0.1:8327/local-ai-playground/ in Chrome
+```
+
+Requirements:
+
+- **Chrome 158+** for the Prompt API engine (the Chrome page reports `Unavailable`
+  elsewhere).
+- The **Needle artifacts** (`cactus.js`, `cactus.wasm`, `needle3.cact`, ~35 MB) are
+  fetched on first use and cached; they are never committed to this repository.
 
 ## Repository layout
 
 ```
 README.md                         this file
-research/                         commission deliverables (see research/EXPERIMENT-PLAN.md)
-  UPSTREAM.md                     canonical repos + upstream artifact pins + licenses
-  CHROME-AI.md                    Prompt API evidence (E-01/E-02/E-06)
-  NEEDLE-WASM.md                  Needle-in-WASM evidence (E-05/E-07/E-08)
-  ARCHITECTURE-DECISION.md        Alternative A vs B for shipping the engine
-  STATIC-HOSTING.md               GitHub Pages constraints + E-11
-  RESOURCE.md                     sizes, RAM, CPU, timings
-  EXPERIMENT-PLAN.md              E-01..E-11 + methodology
-  EXPERIMENT-RESULTS.md           measured results per experiment
-  EXPERIMENT-LEDGER.md            append-only ledger of runs
-  KNOWN-LIMITATIONS.md            what does not work / is unreliable
-  NEXT-COMMISSION.md              proposed follow-up scope
-  TERMINAL-REPORT.md              terminal report + disposition
-  EVIDENCE-MANIFEST.sha256        SHA-256 seal of all evidence files
-  licenses/                       upstream license texts (Apache-2.0)
-experiments/
-  corpus/                         shared corpus (weather primary + tools/invoice/travel)
-  harness/                        browser harness (runner + libs + exp modules)
-  results/                        saved machine-readable results (JSON + JSONL streams)
 src/
-  ExperimentalAdapters/           C# adapters + verbatim vendored CactusNeedleSharp files
-  LocalAIPlayground/              Blazor WASM prototype (net10.0)
-verification/                     CDP drivers + static server used to run the evidence
+  PlaygroundCore/                 UI-independent core: catalogue, lifecycle, run guard,
+                                  capability matrix, diagnostics, export model, comparer
+  ExperimentalAdapters/           C# adapters (Chrome Prompt API, Needle WASM) + the
+                                  verbatim vendored CactusNeedleSharp managed contracts
+  LocalAIPlayground/              the Blazor WebAssembly app (.NET 10)
+tests/
+  AdapterContractTests/           pre-existing adapter contract suite (35 checks)
+  PlaygroundCoreTests/            new core suite (88 checks)
+verification/
+  serve.mjs                       plain static host used for the subpath verification
+  cdp.mjs                         dependency-free Chrome DevTools Protocol client
+  impl01-smoke.mjs                end-to-end smoke test of the published app
+research/
+  impl-01/                       this commission's evidence (D-IMPL-01..12)
+  refinement-01/                 the accepted prototype and its measurements
+  ...                             FEAS-01 feasibility evidence
+experiments/
+  impl/results/                   machine-readable results (e.g. the smoke JSON)
 ```
 
-## How the evidence was produced
-
-- `verification/serve.mjs` serves `experiments/` on `http://127.0.0.1:8321` (secure
-  context) with the pinned artifacts mounted at `/artifacts/*`, plus a second instance
-  serving the published Blazor `wwwroot` under `/local-ai-playground/` on port 8322.
-- A second, experimental Chrome instance was launched with
-  `--remote-debugging-port=9333 --user-data-dir=D:\temp\LOCAL-AI-PLAYGROUND-FEAS-01\chrome-profile`
-  (the on-device model was copied from the owner's real profile; no redownload).
-- `verification/run-exp.mjs` / `e10-offline.mjs` / `e11-blazor.mjs` drive that Chrome
-  over CDP (zero-dependency WebSocket client in `verification/cdp.mjs`).
-- The native baseline (E-07) is a console app in the disposable workspace
-  `D:\temp\LOCAL-AI-PLAYGROUND-FEAS-01\e07-native` referencing the published NuGet
-  package `CactusNeedleSharp` 0.3.0.
-
-## Reproduce (local only)
+## Build, test, publish
 
 ```powershell
-# 1. serve the harness (artifacts dir must point at the verified downloads)
-$env:ARTIFACTS_DIR = 'D:\temp\LOCAL-AI-PLAYGROUND-FEAS-01\artifacts'
-node verification\serve.mjs experiments 8321 /
-# 2. launch experimental Chrome (see header of verification/run-exp.mjs)
-# 3. run an experiment
-node verification\run-exp.mjs e05-needle-baseline --save --timeout 900000
-# 4. build + publish the Blazor prototype, serve it under the Pages subpath
- dotnet publish src\LocalAIPlayground -c Release -o <out>
-node verification\serve.mjs <out>\wwwroot 8322 /local-ai-playground
-node verification\e11-blazor.mjs --save
+dotnet build src/LocalAIPlayground -c Release
+dotnet run --project tests/PlaygroundCoreTests  -c Release   # 88 checks
+dotnet run --project tests/AdapterContractTests -c Release   # 35 checks
 ```
 
-Model weights are **never committed**: they live under the disposable
-`D:\temp\LOCAL-AI-PLAYGROUND-FEAS-01\artifacts` tree and are recoverable from the
-pinned Hugging Face URLs in `research/UPSTREAM.md` (`.gitignore` excludes `artifacts/`
-and `*.cact`).
+Both suites are offline and deterministic; they never call a model.
 
-## Canonical repositories (untouched)
+## Verification
 
-- `C:\Users\Laszlos\source\repos\CactusNeedleSharp` @ `a6be373` (main, clean)
-- `C:\Users\Laszlos\source\repos\policy-playground` @ `442a131`
+The published app was driven end-to-end against the **real installed Chrome**
+(158.0.8127.108) over CDP on a plain static host under `/local-ai-playground/`:
+boot, light/dark theme, responsive layout, streamed chat, cancellation,
+schema-constrained structured output, a real Needle 3 tool call, the comparison lab,
+the diagnostics export, fragment deep links and an offline re-initialisation from the
+verified artifact cache — **24 assertions, 0 failures, 0 non-200 responses, 0 requests
+outside the app origin**.
 
-Both were verified unchanged at seal time; see `research/TERMINAL-REPORT.md`.
+Evidence, hashes and the governance record: [`research/impl-01/`](research/impl-01/),
+starting with
+[`IMPLEMENTATION-VERIFICATION.md`](research/impl-01/IMPLEMENTATION-VERIFICATION.md)
+(D-IMPL-01 … D-IMPL-12) and
+[`TERMINAL-REPORT.md`](research/impl-01/TERMINAL-REPORT.md).
+
+## Licences and attribution
+
+- The vendored managed contracts come from
+  [CactusNeedleSharp](https://github.com/jenolaszlo-sketch/cactus-needle-sharp) 0.3.0
+  (Apache-2.0); the exact file list and the three documented mechanical modifications
+  are in
+  [`src/ExperimentalAdapters/Vendored/PROVENANCE.md`](src/ExperimentalAdapters/Vendored/PROVENANCE.md).
+- The Needle 3 weights and the Cactus 4.1.4 WASM build are Apache-2.0; their licence
+  texts are in [`research/licenses/`](research/licenses/) and their pinned digests in
+  [`research/impl-01/STATIC-SUBPATH-READINESS.md`](research/impl-01/STATIC-SUBPATH-READINESS.md).
+- Model weights are not redistributed here: they are fetched from the pinned upstream
+  locations and verified locally.

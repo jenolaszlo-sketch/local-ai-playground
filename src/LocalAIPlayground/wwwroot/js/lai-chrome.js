@@ -1,6 +1,8 @@
 // laiChrome — JS interop surface for Chrome's built-in Prompt API (LanguageModel).
 // Browser-specific only; called from C# via IJSRuntime. Session objects live in a
 // handle map and are released through destroy(), so no JS session leaks.
+// Each in-flight prompt owns an AbortController: abort(handle) rejects it with
+// AbortError (FEAS-01 E-01 observed), and the session stays usable.
 window.laiChrome = (() => {
   const sessions = new Map();
   let nextHandle = 1;
@@ -37,31 +39,39 @@ window.laiChrome = (() => {
       if (opts && opts.systemPrompt) options.initialPrompts = [{ role: 'system', content: opts.systemPrompt }];
       const session = await LanguageModel.create(options);
       const handle = nextHandle++;
-      sessions.set(handle, session);
-      return { ok: true, handle, createMs: Math.round((performance.now() - t0) * 100) / 100, error: null };
+      sessions.set(handle, { session, controller: null });
+      return { ok: true, handle, createMs: round(performance.now() - t0), error: null };
     } catch (e) {
-      return { ok: false, handle: 0, createMs: Math.round((performance.now() - t0) * 100) / 100, error: `${e.name}: ${e.message}` };
+      return { ok: false, handle: 0, createMs: round(performance.now() - t0), error: `${e.name}: ${e.message}` };
     }
   }
 
+  function round(ms) { return Math.round(ms * 100) / 100; }
+
   async function prompt(handle, input, options) {
-    const s = sessions.get(handle);
-    if (!s) return { ok: false, text: null, ms: 0, chunks: 0, error: 'unknown session handle' };
+    const entry = sessions.get(handle);
+    if (!entry) return { ok: false, text: null, ms: 0, chunks: 0, error: 'unknown session handle' };
     const t0 = performance.now();
+    const controller = new AbortController();
+    entry.controller = controller;
     try {
-      const text = await s.prompt(input, options ?? {});
-      return { ok: true, text, ms: Math.round((performance.now() - t0) * 100) / 100, chunks: 0, error: null };
+      const text = await entry.session.prompt(input, { ...(options ?? {}), signal: controller.signal });
+      return { ok: true, text, ms: round(performance.now() - t0), chunks: 0, error: null };
     } catch (e) {
-      return { ok: false, text: null, ms: Math.round((performance.now() - t0) * 100) / 100, chunks: 0, error: `${e.name}: ${e.message}` };
+      return { ok: false, text: null, ms: round(performance.now() - t0), chunks: 0, error: `${e.name}: ${e.message}` };
+    } finally {
+      if (entry.controller === controller) entry.controller = null;
     }
   }
 
   async function promptStream(handle, input, options, callback) {
-    const s = sessions.get(handle);
-    if (!s) return { ok: false, text: null, ms: 0, chunks: 0, error: 'unknown session handle' };
+    const entry = sessions.get(handle);
+    if (!entry) return { ok: false, text: null, ms: 0, chunks: 0, error: 'unknown session handle' };
     const t0 = performance.now();
+    const controller = new AbortController();
+    entry.controller = controller;
     try {
-      const stream = s.promptStreaming(input, options ?? {});
+      const stream = entry.session.promptStreaming(input, { ...(options ?? {}), signal: controller.signal });
       let text = '';
       let chunks = 0;
       for await (const chunk of stream) {
@@ -69,33 +79,43 @@ window.laiChrome = (() => {
         text += chunk;
         await callback.invokeMethodAsync('OnChunk', chunk);
       }
-      return { ok: true, text, ms: Math.round((performance.now() - t0) * 100) / 100, chunks, error: null };
+      return { ok: true, text, ms: round(performance.now() - t0), chunks, error: null };
     } catch (e) {
-      return { ok: false, text: null, ms: Math.round((performance.now() - t0) * 100) / 100, chunks, error: `${e.name}: ${e.message}` };
+      return { ok: false, text: null, ms: round(performance.now() - t0), chunks: 0, error: `${e.name}: ${e.message}` };
+    } finally {
+      if (entry.controller === controller) entry.controller = null;
+    }
+  }
+
+  // User-initiated cancellation of the in-flight prompt of this session.
+  function abort(handle) {
+    const entry = sessions.get(handle);
+    if (entry && entry.controller) {
+      try { entry.controller.abort(); } catch { /* already aborted */ }
     }
   }
 
   function context(handle) {
-    const s = sessions.get(handle);
-    if (!s) return { contextUsage: null, contextWindow: null };
-    return { contextUsage: s.contextUsage ?? null, contextWindow: s.contextWindow ?? null };
+    const entry = sessions.get(handle);
+    if (!entry) return { contextUsage: null, contextWindow: null };
+    return { contextUsage: entry.session.contextUsage ?? null, contextWindow: entry.session.contextWindow ?? null };
   }
 
   async function measureContextUsage(handle, input, options) {
-    const s = sessions.get(handle);
-    if (!s || typeof s.measureContextUsage !== 'function') return null;
+    const entry = sessions.get(handle);
+    if (!entry || typeof entry.session.measureContextUsage !== 'function') return null;
     // REFINE-01 (R-02): the constraint option is accepted here too; on Chrome 158
     // the measured usage did not include the schema, so callers should not rely on it.
-    return await s.measureContextUsage(input, options ?? undefined);
+    return await entry.session.measureContextUsage(input, options ?? undefined);
   }
 
   async function clone(handle) {
-    const s = sessions.get(handle);
-    if (!s) return { ok: false, handle: 0, error: 'unknown session handle' };
+    const entry = sessions.get(handle);
+    if (!entry) return { ok: false, handle: 0, error: 'unknown session handle' };
     try {
-      const c = await s.clone();
+      const c = await entry.session.clone();
       const h = nextHandle++;
-      sessions.set(h, c);
+      sessions.set(h, { session: c, controller: null });
       return { ok: true, handle: h, error: null };
     } catch (e) {
       return { ok: false, handle: 0, error: `${e.name}: ${e.message}` };
@@ -103,9 +123,13 @@ window.laiChrome = (() => {
   }
 
   function destroy(handle) {
-    const s = sessions.get(handle);
-    if (s) { try { s.destroy(); } catch { /* already destroyed */ } sessions.delete(handle); }
+    const entry = sessions.get(handle);
+    if (entry) {
+      if (entry.controller) { try { entry.controller.abort(); } catch { /* ignore */ } }
+      try { entry.session.destroy(); } catch { /* already destroyed */ }
+      sessions.delete(handle);
+    }
   }
 
-  return { probe, availability, create, prompt, promptStream, context, measureContextUsage, clone, destroy };
+  return { probe, availability, create, prompt, promptStream, abort, context, measureContextUsage, clone, destroy };
 })();

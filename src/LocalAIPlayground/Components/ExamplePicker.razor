@@ -1,0 +1,46 @@
+@using LocalAIPlayground.Core.Examples
+
+<label class="field">
+    <span class="field-label">Example</span>
+    <select id="@Id" value="@SelectedId" @onchange="OnChanged" aria-describedby="@($"{Id}-hint")">
+        <option value="">— choose an example —</option>
+        @foreach (var group in Groups)
+        {
+            <optgroup label="@group.Key">
+                @foreach (var example in group)
+                {
+                    <option value="@example.Id">@example.Title</option>
+                }
+            </optgroup>
+        }
+    </select>
+</label>
+@if (Selected is not null)
+{
+    <p class="hint" id="@($"{Id}-hint")">
+        <span class="tag">@Selected.Category</span> @Selected.Description
+    </p>
+}
+else
+{
+    <p class="hint" id="@($"{Id}-hint")">Examples are editable starting points. Load one, then change anything before running.</p>
+}
+
+@code {
+    [Parameter] public string Id { get; set; } = "example-picker";
+    [Parameter] public string? SelectedId { get; set; }
+    [Parameter] public ExampleEngines? Engine { get; set; }
+    [Parameter] public EventCallback<PlaygroundExample> OnSelect { get; set; }
+
+    private PlaygroundExample? Selected => ExampleCatalogue.Find(SelectedId);
+    private IEnumerable<IGrouping<string, PlaygroundExample>> Groups =>
+        ExampleCatalogue.All
+            .Where(e => Engine is null || (e.Engines & Engine.Value) == Engine.Value)
+            .GroupBy(e => e.Category);
+
+    private async Task OnChanged(ChangeEventArgs args)
+    {
+        var example = ExampleCatalogue.Find(args.Value?.ToString());
+        if (example is not null) await OnSelect.InvokeAsync(example);
+    }
+}

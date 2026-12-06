@@ -1,68 +1,196 @@
 @page "/"
-@inject PlaygroundEngines Engines
+@inject EngineRegistry Engines
+@implements IDisposable
 
-<h1>Local AI Playground — feasibility prototype</h1>
-<p>
-    Two browser-native engines, independently initialized:
-    Chrome's built-in <code>LanguageModel</code> (Prompt API) and
-    Cactus 4.1.4 WASM running Needle 3 (<code>needle3.cact</code>, SHA-256-pinned to the
-    CactusNeedleSharp 0.3.0 artifacts). No server, no API keys, no cloud inference.
-</p>
-
-<div class="grid">
-    <div class="card">
-        <h3>Chrome AI (Prompt API)</h3>
-        @if (!Engines.ChromeProbed)
-        {
-            <button @onclick="Engines.ProbeChromeAsync">Probe</button>
-        }
-        else if (Engines.ChromeProbe is { Present: true })
-        {
-            <p class="ok">present — availability: <b>@Engines.ChromeProbe.Availability</b></p>
-            <p class="label">session members: @string.Join(", ", Engines.ChromeProbe.PrototypeMembers ?? Array.Empty<string>())</p>
-        }
-        else
-        {
-            <p class="err">not available: @Engines.ChromeProbe?.Error</p>
-        }
+<header class="hero">
+    <p class="eyebrow">Browser-native inference · no server · no API keys</p>
+    <h1>Two local AI engines, one honest playground.</h1>
+    <p class="lede">
+        Compare Chrome's built-in Prompt API (Gemini Nano) with Cactus Needle 3 running from
+        pinned WebAssembly. Both engines execute entirely on this machine. The playground never
+        chains one engine into the other, never executes a generated tool call, and never sends
+        your input anywhere except to your browser's own model runtime.
+    </p>
+    <div class="actions">
+        <a class="button" href="#/examples">Browse examples</a>
+        <a class="button secondary" href="#/compare">Open comparison lab</a>
+        <a class="button ghost" href="#/diagnostics">Diagnostics</a>
     </div>
-    <div class="card">
-        <h3>Needle 3 via Cactus WASM</h3>
-        <p>status: <b>@Engines.NeedleStatus</b></p>
-        @if (!Engines.NeedleReady && Engines.NeedleStatus != "initializing (downloading/verifying engine + model on first use)…")
+</header>
+
+<div class="grid-2">
+    <section class="card engine-card" aria-labelledby="chrome-card-title">
+        <div class="card-head">
+            <h2 id="chrome-card-title">Chrome Prompt API</h2>
+            <EngineBadge Engine="EngineId.Chrome" />
+        </div>
+        <p class="muted">Gemini Nano through Chrome's built-in <code>LanguageModel</code> API.</p>
+        <dl class="facts">
+            <div><dt>Availability</dt><dd>@(Engines.ChromeAvailability ?? "not probed yet")</dd></div>
+            <div><dt>Context</dt><dd>9,216 tokens (observed, Chrome 158)</dd></div>
+            <div><dt>First use</dt><dd>model download (~4 GB) per browser profile</dd></div>
+            <div><dt>Structured output</dt><dd>per-call <code>responseConstraint</code></dd></div>
+        </dl>
+        <div class="actions">
+            <button id="btn-probe-chrome" @onclick="ProbeChromeAsync" disabled="@_probing">
+                @(_probing ? "Probing…" : "Check availability")
+            </button>
+            <a class="button secondary" href="#/chat">Open Chrome playground</a>
+        </div>
+        @if (Engines.ChromeError is not null)
         {
-            <button @onclick="Engines.InitializeNeedleAsync">Initialize (verify + load)</button>
+            <p class="callout err">@Engines.ChromeError</p>
         }
-        else if (Engines.NeedleStatus!.StartsWith("initializing"))
+        else if (Engines.ChromeAvailability == "downloadable")
         {
-            <button disabled>Initializing…</button>
+            <p class="callout warn">The model is not downloaded for this profile yet. The first run downloads it; this can take several minutes and cannot be cancelled by the page.</p>
         }
+        else if (Engines.ChromeAvailability == "available")
+        {
+            <p class="callout ok">The model is available for this profile.</p>
+        }
+    </section>
+
+    <section class="card engine-card" aria-labelledby="needle-card-title">
+        <div class="card-head">
+            <h2 id="needle-card-title">Cactus Needle 3</h2>
+            <EngineBadge Engine="EngineId.Needle" />
+        </div>
+        <p class="muted">Genuine Needle 3 inference from the pinned Cactus 4.1.4 WASM build, verified by SHA-256 before load.</p>
+        <dl class="facts">
+            <div><dt>Artifacts</dt><dd>~35 MB model + ~1.3 MB engine, cached after first use</dd></div>
+            <div><dt>Warm start</dt><dd>~131–178 ms boot · ~74–100 ms model load</dd></div>
+            <div><dt>Output</dt><dd>typed tool calls, never executed</dd></div>
+            <div><dt>Cancellation</dt><dd>not exposed by this build — the UI does not fake one</dd></div>
+        </dl>
+        @if (Engines.NeedleInitialized)
+        {
+            <p class="callout ok">
+                Ready. Boot @FormatMs(Engines.NeedleBootMs), model load @FormatMs(Engines.NeedleLoadMs),
+                total initialization @FormatMs(Engines.NeedleInitMs)@(Engines.NeedleCached == true ? " (from cache)" : "").
+            </p>
+        }
+        else if (Engines.NeedleLifecycle.State == EngineState.Downloading)
+        {
+            <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@NeedlePercent">
+                <div class="progress-bar" style="width:@(NeedlePercent)%"></div>
+            </div>
+            <p class="hint" id="needle-init-progress">@Engines.NeedleProgressText</p>
+        }
+        <div class="actions">
+            <button id="btn-init-needle" @onclick="InitializeNeedleAsync" disabled="@_initializing">
+                @(_initializing ? "Initializing…" : Engines.NeedleInitialized ? "Re-check engine" : "Initialize engine + model")
+            </button>
+            <a class="button secondary" href="#/needle">Open Needle playground</a>
+        </div>
         @if (Engines.NeedleError is not null)
         {
-            <p class="err">@Engines.NeedleError</p>
+            <p class="callout err">@Engines.NeedleError</p>
         }
         @if (Engines.NeedleProvenance is not null)
         {
-            <details><summary>provenance (verified pins)</summary><pre>@Engines.NeedleProvenance</pre></details>
+            <details>
+                <summary>Verified provenance</summary>
+                <pre>@Engines.NeedleProvenance</pre>
+            </details>
         }
+    </section>
+</div>
+
+<section class="card">
+    <h2>What each engine can actually do</h2>
+    <p class="muted">Capabilities come from FEAS-01 and REFINE-01 observations, not from API marketing. A missing feature is shown as missing.</p>
+    <div class="table-scroll">
+        <table>
+            <thead>
+                <tr><th>Capability</th><th>Chrome Prompt API</th><th>Cactus Needle 3</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>Multi-turn conversation</td><td>Yes</td><td>No (one compilation per session)</td></tr>
+                <tr><td>Streaming output</td><td>Yes</td><td>No</td></tr>
+                <tr><td>User cancellation</td><td>Yes (AbortSignal)</td><td>No — not exposed by the pinned build</td></tr>
+                <tr><td>Native tool selection</td><td>No — equivalent toolDecision schema</td><td>Yes</td></tr>
+                <tr><td>Structured output</td><td>Per-call JSON Schema constraint</td><td>Synthetic extract tool or native tools</td></tr>
+                <tr><td>Works offline after first use</td><td>Yes, once the model is local</td><td>Yes, artifacts cached and re-verified</td></tr>
+            </tbody>
+        </table>
     </div>
+</section>
+
+<div class="grid-3">
+    <section class="card">
+        <h2>1 · Pick an example</h2>
+        <p>Twenty curated cases from the accepted refined corpus: extraction, tool selection, ambiguity, abstention, multilingual input, adversarial injection and known limitations.</p>
+        <a href="#/examples">Open the catalogue →</a>
+    </section>
+    <section class="card">
+        <h2>2 · Run one engine</h2>
+        <p>Chrome supports conversation, streaming, cancellation and schema-constrained output. Needle exposes typed calls, confidence and raw diagnostics. Every field stays editable.</p>
+        <a href="#/chat">Chrome chat</a> · <a href="#/structured">Structured output</a> · <a href="#/needle">Needle</a>
+    </section>
+    <section class="card">
+        <h2>3 · Compare honestly</h2>
+        <p>The comparison lab runs both engines on the same edited input with engine-specific, logically equivalent task definitions — side by side, never chained.</p>
+        <a href="#/compare">Open comparison lab →</a>
+    </section>
 </div>
 
-<p>
-    Modes: <a href="chat">Chat</a> · <a href="structured">Structured output</a> ·
-    <a href="needle">Needle</a> · <a href="compare">Compare</a> · <a href="scenarios">Scenarios</a>.
-    Each page works even when only one engine is available.
-</p>
-
-<div class="card">
-    <h3>Known limitations (REFINE-01 findings, see research/refinement-01/)</h3>
-    <ul>
-        <li>Chrome 158 enforces <code>responseConstraint</code> per prompt call; <code>responseJSONSchema</code> is silently ignored and create()-time schema options are not enforced (R-02). Enforcement is grammatical, not semantic — the prompt text cannot override the schema, but enum/field values can still be semantically wrong (R-03).</li>
-        <li>Only the core JSON-Schema subset is enforced; constructs like <code>not</code>, <code>if/then</code>, <code>contains</code>, <code>uniqueItems</code> are rejected with NotSupportedError, others are accepted but unenforced (R-04). Validate locally (fail-closed) — done in this UI.</li>
-        <li>Needle WASM <code>peak_ram_mb</code> is garbage (−2097151.x) and is nulled before parsing; native reports a real value (R-06).</li>
-        <li>Needle termination: rc = tokens generated; rc == maxNewTokens or envelope <code>error_code: "truncated"</code> means budget/prompt truncation; output buffer too small fails closed with rc = −1 (R-06/R-06b).</li>
-        <li>Needle confidence below the 0.80 policy threshold is common on hard items (R-08/R-11); the outcome label (LowConfidence/Suppressed/NoCall) is the contract, not the raw call.</li>
-        <li>Chrome→Needle intermediate-text pipelines lose information vs direct Needle (R-14); the Scenarios page shows both.</li>
-        <li>Chrome model download (~4 GB) happens once per profile; <code>kErrorUnknown</code> was not reproduced in 20 long-lived structured prompts (R-05); sessions recover via destroy + create.</li>
+<section class="card">
+    <h2>Privacy and network behaviour</h2>
+    <ul class="tight">
+        <li>Prompts, schemas, tools and model output stay in this browser tab. There is no backend, no analytics and no API key.</li>
+        <li>Network access happens only to fetch pinned engine/model artifacts (local mount first, then SHA-256-pinned Hugging Face URLs) and, on first use, when Chrome downloads its model.</li>
+        <li>Exports and diagnostics are generated locally and saved only when you press a download button.</li>
+        <li>Generated tool calls are displayed as data and are never executed.</li>
     </ul>
-</div>
+</section>
+
+<section class="card">
+    <h2>Known limitations</h2>
+    <ul class="tight">
+        <li>Chrome enforces a JSON Schema grammatically, not semantically: a schema-valid answer can still be wrong (R-03). Only the core subset is enforced (R-04); the app validates locally and fail-closed.</li>
+        <li>Needle has a fixed token budget. <code>rc == budget</code> or <code>error_code: "truncated"</code> means truncation (R-06). Confidence is advisory; the 0.80 policy label is not a correctness guarantee (R-08).</li>
+        <li>Both engines are weak on some out-of-scope requests and geographic reasoning; those cases are kept visible in the catalogue rather than hidden.</li>
+        <li>Feeding Chrome's free text into Needle loses information (R-14). This playground does not offer that pipeline as a default; the comparison lab keeps the engines independent.</li>
+    </ul>
+</section>
+
+<footer class="attribution">
+    <p>
+        Built with Chrome's Prompt API and <a href="https://github.com/Cactus-Compute/cactus" rel="noopener">Cactus</a> /
+        <a href="https://github.com/Cactus-Compute/needle3" rel="noopener">Needle</a> (Apache-2.0).
+        Independent project; no endorsement by Google or Cactus Compute is implied.
+    </p>
+    <p class="muted">Version @AppInfo.Version · evidence in <code>research/impl-01/</code></p>
+</footer>
+
+@code {
+    private bool _probing;
+    private bool _initializing;
+
+    private int NeedlePercent => Engines.NeedleProgressTotal > 0
+        ? (int)Math.Clamp(Engines.NeedleProgressLoaded * 100 / Engines.NeedleProgressTotal, 0, 100)
+        : 0;
+
+    private static string FormatMs(double? ms) => ms is null ? "n/a" : $"{ms:0} ms";
+
+    protected override void OnInitialized() => Engines.Changed += OnChanged;
+
+    private void OnChanged() => InvokeAsync(StateHasChanged);
+
+    private async Task ProbeChromeAsync()
+    {
+        _probing = true;
+        try { await Engines.ProbeChromeAsync(); }
+        finally { _probing = false; StateHasChanged(); }
+    }
+
+    private async Task InitializeNeedleAsync()
+    {
+        _initializing = true;
+        try { await Engines.InitializeNeedleAsync(); }
+        finally { _initializing = false; StateHasChanged(); }
+    }
+
+    public void Dispose() => Engines.Changed -= OnChanged;
+}

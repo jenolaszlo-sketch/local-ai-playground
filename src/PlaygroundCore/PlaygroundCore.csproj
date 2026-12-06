@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>LocalAIPlayground.Core</RootNamespace>
+    <Description>
+      UI-independent core of the LOCAL-AI-PLAYGROUND-IMPL-01 playground: the editable
+      example catalogue, engine lifecycle state machine, run/stale-response guard,
+      capability matrix, diagnostics log and experiment-record export model.
+      Pure .NET, no JS interop, no browser dependency, fully unit-testable.
+    </Description>
+  </PropertyGroup>
+
+</Project>

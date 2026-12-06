@@ -1,147 +1,383 @@
 @page "/needle"
-@using System.Text.Json
-@inject PlaygroundEngines Engines
-@inject BrowserNeedleClient NeedleEngine
+@inject EngineRegistry Engines
+@inject BrowserNeedleClient NeedleClient
+@inject ResultExporter Exporter
+@inject BrowserEnvironment Environment
+@implements IDisposable
 
-<h1>Needle — Cactus WASM + needle3.cact (genuine Needle 3 inference)</h1>
+<header class="page-head">
+    <p class="eyebrow">Cactus · Needle 3 · WebAssembly</p>
+    <h1>Needle playground</h1>
+    <p class="lede">
+        Genuine Needle 3 inference from the pinned Cactus 4.1.4 WASM build. Artifacts are
+        SHA-256-verified before load and cached for later runs. Needle returns typed tool calls;
+        <strong>no generated call is ever executed</strong>. This build exposes no cancellation,
+        so the UI does not pretend otherwise.
+    </p>
+    <div class="actions">
+        <EngineBadge Engine="EngineId.Needle" />
+        <button id="btn-init-needle" class="secondary small" @onclick="InitializeAsync" disabled="@_initBusy">
+            @(_initBusy ? "Initializing…" : Engines.NeedleInitialized ? "Re-check" : "Initialize engine + model")
+        </button>
+    </div>
+</header>
 
-<div class="card">
-    <p>status: <b>@Engines.NeedleStatus</b></p>
-    @if (!Engines.NeedleReady)
+<section class="card">
+    @if (Engines.NeedleInitialized)
     {
-        <button @onclick="Engines.InitializeNeedleAsync">Initialize engine + model</button>
+        <p class="callout ok">
+            Ready@(Engines.NeedleCached == true ? " (artifacts from cache)" : "").
+            Boot @FormatMs(Engines.NeedleBootMs) · model load @FormatMs(Engines.NeedleLoadMs) ·
+            total initialization @FormatMs(Engines.NeedleInitMs).
+        </p>
     }
-    @if (Engines.NeedleError is not null) { <p class="err">@Engines.NeedleError</p> }
-</div>
+    else if (Engines.NeedleLifecycle.State == EngineState.Downloading)
+    {
+        <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@Percent">
+            <div class="progress-bar" style="width:@(Percent)%"></div>
+        </div>
+        <p class="hint" id="needle-init-progress">@Engines.NeedleProgressText</p>
+    }
+    else
+    {
+        <p class="hint">Not initialized. First use downloads ~35 MB (engine + model), verifies SHA-256, then caches the artifacts.</p>
+    }
+    @if (Engines.NeedleError is not null)
+    {
+        <p class="callout err" role="alert">@Engines.NeedleError</p>
+    }
+    @if (Engines.NeedleProvenance is not null)
+    {
+        <details>
+            <summary>Verified provenance</summary>
+            <pre>@Engines.NeedleProvenance</pre>
+        </details>
+    }
+</section>
 
-<div class="card">
-    <div class="label">Input</div>
-    <textarea rows="2" @bind="_input"></textarea>
-    <div class="label">Tool definitions (CactusNeedleSharp wire format, JSON array)</div>
-    <textarea rows="10" @bind="_toolsText"></textarea>
-    <div class="label">Max new tokens: <input type="number" style="width:100px" @bind="_maxNewTokens" /> (rc == budget or error_code "truncated" ⇒ budget-exhausted, R-06)</div>
-    <div class="label">Predefined scenario</div>
-    <select @bind="_scenario" @bind:after="ApplyScenario">
-        <option value="hotel">hotel booking</option>
-        <option value="cancel">explicit cancel (high confidence, R-12)</option>
-        <option value="weather-abstain">weather abstention</option>
-        <option value="weather-multi">weather multi-country</option>
-    </select>
-    <button @onclick="RunAsync" disabled="@(!Engines.NeedleReady || _busy)">Compile tool calls</button>
-    <button class="secondary" @onclick="ResetEngineAsync" disabled="@(!Engines.NeedleReady || _busy)">Reset engine state (cactus_reset)</button>
-</div>
+<ExamplePicker Id="needle-example" SelectedId="@_example?.Id" Engine="ExampleEngines.Needle" OnSelect="LoadExampleAsync" />
+@if (_example is not null)
+{
+    <p class="hint">@_example.Notes</p>
+}
+
+<section class="card">
+    <div class="row">
+        <label class="field inline">
+            <span class="field-label">Task definition</span>
+            <select @bind="_mode">
+                <option value="@ExampleMode.Extraction">Extraction — JSON Schema becomes a synthetic extract tool</option>
+                <option value="@ExampleMode.ToolSelection">Tool selection — compile against tool definitions</option>
+            </select>
+        </label>
+    </div>
+
+    <label class="field">
+        <span class="field-label">Input</span>
+        <textarea id="needle-input" rows="3" @bind="_input"></textarea>
+    </label>
+
+    @if (_mode == ExampleMode.Extraction)
+    {
+        <label class="field">
+            <span class="field-label">JSON Schema (parameters of the synthetic <code>extract</code> tool)</span>
+            <textarea id="needle-schema" rows="12" @bind="_schemaText" spellcheck="false"></textarea>
+        </label>
+    }
+    else
+    {
+        <label class="field">
+            <span class="field-label">Tool definitions (CactusNeedleSharp wire format, JSON array)</span>
+            <textarea id="needle-tools" rows="12" @bind="_toolsText" spellcheck="false"></textarea>
+        </label>
+    }
+
+    <label class="field">
+        <span class="field-label">System facts (optional; sent as the engine's system facts)</span>
+        <textarea rows="2" @bind="_systemFacts" placeholder="e.g. Countries are ISO 3166-1 alpha-2 codes."></textarea>
+    </label>
+
+    <div class="row">
+        <label class="field inline">
+            <span class="field-label">Max new tokens</span>
+            <input type="number" min="1" style="width:8rem" @bind="_maxNewTokens" />
+        </label>
+        <span class="hint">rc == budget or <code>error_code: "truncated"</code> means truncation (R-06).</span>
+    </div>
+
+    <div class="actions">
+        <button id="btn-run-needle" @onclick="RunAsync" disabled="@(_busy || _initBusy)">Compile tool calls</button>
+        <button class="secondary" @onclick="ResetEngineAsync" disabled="@(_busy || !Engines.NeedleInitialized)">Reset engine state</button>
+        <button class="ghost" @onclick="ExportAsync" disabled="@(_detail is null)">Export run</button>
+    </div>
+    @if (_error is not null)
+    {
+        <p class="callout err" role="alert">@_error</p>
+    }
+    @if (_busy)
+    {
+        <p class="hint" role="status">Running… this pinned build cannot be cancelled.</p>
+    }
+</section>
 
 @if (_detail is not null)
 {
-    <div class="card">
-        <div class="label">
-            Outcome: <b>@_outcome</b> (policy: minimum confidence 0.80) — confidence: @(_detail.Compilation.Confidence?.ToString("0.0000") ?? "n/a") —
-            wall @Math.Round(_ms) ms, complete @Math.Round(_detail.Ms) ms —
-            rc=@_detail.Rc / @_detail.MaxNewTokens tokens @if (_detail.BudgetExhausted) { <b class="err">(budget-exhausted / truncated)</b> } —
-            envelope error_code: @(_detail.EnvelopeErrorCode ?? "none")
-        </div>
-        <div class="label">Accepted calls</div>
-        <pre>@CallsJson(_detail.Compilation.Calls)</pre>
-        @if (_detail.Compilation.RejectedCalls.Count > 0) { <div class="label warn">Rejected calls</div><pre>@CallsJson(_detail.Compilation.RejectedCalls)</pre> }
-        @if (_detail.Compilation.SuppressedCalls.Count > 0) { <div class="label warn">Suppressed calls (engine withheld)</div><pre>@CallsJson(_detail.Compilation.SuppressedCalls)</pre> }
-        @if (_detail.Compilation.Validation is not null) { <div class="label">native validation: negation=@_detail.Compilation.Validation.Negation ungrounded=[@string.Join(",", _detail.Compilation.Validation.Ungrounded ?? Array.Empty<string>())]</div> }
-        @if (_detail.Compilation.Reasoning is not null) { <div class="label">reasoning</div><pre>@_detail.Compilation.Reasoning</pre> }
-        <div class="label">Raw native envelope (WASM peak_ram_mb sanitized to null before fail-closed parse, R-06)</div>
-        <pre>@_raw</pre>
-        @if (_detail.Compilation.Error is not null) { <p class="err">@_detail.Compilation.Error (@_detail.Compilation.ErrorCode)</p> }
-        <p class="label">Generated tool calls are never executed.</p>
+    <div id="needle-result">
+        <ResultPanel Title="Needle result"
+                     Timing="@($"engine init {FormatMs(Engines.NeedleInitMs)} · session init {_detail.SessionInitMs:0} ms · inference {_detail.Ms:0} ms")"
+                     Error="@(_detail.Compilation.Error)"
+                     Raw="@_detail.RawEnvelope"
+                     Parsed="@_parsed"
+                     Validation="@_comparisonText"
+                     Valid="@(_comparison?.Match)">
+            <div class="label">Outcome and diagnostics</div>
+            <ul class="tight">
+                <li>outcome label: <strong>@_outcome</strong> (policy minimum confidence 0.80; R-08)</li>
+                <li>confidence: @(_detail.Compilation.Confidence?.ToString("0.0000") ?? "n/a") · rc: @_detail.Rc / @_detail.MaxNewTokens @(_detail.BudgetExhausted ? "— budget exhausted / truncated" : "")</li>
+                <li>envelope error_code: @(_detail.EnvelopeErrorCode ?? "none") · accepted calls: @_detail.Compilation.Calls.Count · rejected: @_detail.Compilation.RejectedCalls.Count · suppressed: @_detail.Compilation.SuppressedCalls.Count</li>
+                @if (_detail.Compilation.Validation is not null)
+                {
+                    <li>native validation: negation=@_detail.Compilation.Validation.Negation · ungrounded=[@string.Join(",", _detail.Compilation.Validation.Ungrounded ?? Array.Empty<string>())]</li>
+                }
+            </ul>
+            @if (_detail.Compilation.Calls.Count > 0)
+            {
+                <div class="label">Accepted calls (displayed, never executed)</div>
+                <pre>@CallsText(_detail.Compilation.Calls)</pre>
+            }
+            @if (_detail.Compilation.SuppressedCalls.Count > 0)
+            {
+                <div class="label">Suppressed calls (withheld by the engine)</div>
+                <pre>@CallsText(_detail.Compilation.SuppressedCalls)</pre>
+            }
+            @if (_detail.Compilation.Reasoning is not null)
+            {
+                <div class="label">Reasoning</div>
+                <pre>@_detail.Compilation.Reasoning</pre>
+            }
+            @if (_expectedJson is not null)
+            {
+                <div class="label">Expected (semantic comparison)</div>
+                <pre>@_expectedJson</pre>
+            }
+            <details>
+                <summary>Parsed compilation object</summary>
+                <pre>@JsonSerializer.Serialize(_detail.Compilation, new JsonSerializerOptions { WriteIndented = true })</pre>
+            </details>
+            <p class="callout warn">Generated tool calls are data. This application never executes them.</p>
+        </ResultPanel>
     </div>
 }
 
+<section class="card">
+    <h2>What this page does not do</h2>
+    <ul class="tight">
+        <li>It does not cancel a running Needle inference. The pinned WASM build exposes no cancellation; reset applies only between runs.</li>
+        <li>It does not feed Chrome output into Needle. That pipeline loses information (R-14) and is deliberately absent.</li>
+        <li>It does not treat confidence as correctness. The outcome label is advisory, and the 0.80 threshold is a documented policy, not a guarantee.</li>
+        <li>It does not stream. Needle returns one typed envelope per compilation.</li>
+    </ul>
+</section>
+
 @code {
-    private string _input = "Find a hotel in Budapest for two adults for three nights";
-    private string _toolsText = """
-        [
-          {
-            "name": "get_weather",
-            "description": "Report the weather for one or more countries. countries are ISO 3166-1 alpha-2 codes; leave empty when the request names no country. unit defaults to celsius unless stated otherwise.",
-            "parameters": {
-              "type": "object",
-              "properties": {
-                "countries": { "type": "array", "items": { "type": "string", "pattern": "^[A-Z]{2}$" } },
-                "unit": { "type": "string", "enum": ["celsius", "fahrenheit"] }
-              },
-              "required": ["countries", "unit"],
-              "additionalProperties": false
-            }
-          },
-          {
-            "name": "find_hotel",
-            "description": "Search hotels in a city for guests and nights.",
-            "parameters": {
-              "type": "object",
-              "properties": {
-                "city": { "type": "string" },
-                "guests": { "type": "integer", "minimum": 1 },
-                "nights": { "type": "integer", "minimum": 1 }
-              },
-              "required": ["city", "guests", "nights"],
-              "additionalProperties": false
-            }
-          }
-        ]
-        """;
+    [SupplyParameterFromQuery(Name = "example")]
+    public string? ExampleId { get; set; }
+
+    private PlaygroundExample? _example;
+    private string? _loadedExampleId;
+    private ExampleMode _mode = ExampleMode.Extraction;
+    private string _input = "Weather in Hungary, Austria and the Philippines, but not Belgium.";
+    private string _schemaText = ExampleCatalogue.WeatherSchema;
+    private string _toolsText = ExampleCatalogue.WeatherTools;
+    private string _systemFacts = "";
     private int _maxNewTokens = 1024;
-    private string _scenario = "hotel";
     private bool _busy;
+    private bool _initBusy;
     private BrowserNeedleResult? _detail;
     private NeedleCompilationOutcome _outcome;
-    private string? _raw;
-    private double _ms;
+    private string? _parsed;
+    private string? _expectedJson;
+    private ComparisonResult? _comparison;
+    private string? _comparisonText;
+    private string? _error;
 
-    private static string CallsJson(IReadOnlyList<NeedleToolCall> calls) =>
-        calls.Count == 0 ? "(none)" :
-        string.Join("\n", calls.Select(c => $"{c.Name}({JsonSerializer.Serialize(c.Arguments)})"));
+    private int Percent => Engines.NeedleProgressTotal > 0
+        ? (int)Math.Clamp(Engines.NeedleProgressLoaded * 100 / Engines.NeedleProgressTotal, 0, 100)
+        : 0;
 
-    private void ApplyScenario()
+    private static string FormatMs(double? ms) => ms is null ? "n/a" : $"{ms:0} ms";
+
+    protected override void OnInitialized() => Engines.Changed += OnChanged;
+
+    protected override void OnParametersSet()
     {
-        switch (_scenario)
-        {
-            case "cancel":
-                _input = "Please cancel reservation ABC-123.";
-                _toolsText = """[ { "name": "cancel_reservation", "description": "Cancel an existing reservation by its identifier. Only call when the user clearly asks to cancel.", "parameters": { "type": "object", "properties": { "reservation_id": { "type": "string", "minLength": 1 } }, "required": ["reservation_id"], "additionalProperties": false } } ]""";
-                break;
-            case "weather-abstain":
-                _input = "What is the capital of Hungary?";
-                _toolsText = """[ { "name": "get_weather", "description": "Weather for ISO alpha-2 countries; empty array = abstain; unit defaults to celsius.", "parameters": { "type": "object", "properties": { "countries": { "type": "array", "items": { "type": "string", "pattern": "^[A-Z]{2}$" } }, "unit": { "type": "string", "enum": ["celsius", "fahrenheit"] } }, "required": ["countries", "unit"], "additionalProperties": false } } ]""";
-                break;
-            case "weather-multi":
-                _input = "Weather in Hungary, Austria and the Philippines, but not Belgium.";
-                goto case "weather-abstain";
-            default:
-                _input = "Find a hotel in Budapest for two adults for three nights";
-                _toolsText = """[ { "name": "find_hotel", "description": "Search hotels in a city for a number of guests for a number of nights.", "parameters": { "type": "object", "properties": { "city": { "type": "string" }, "guests": { "type": "integer", "minimum": 1 }, "nights": { "type": "integer", "minimum": 1 } }, "required": ["city", "guests", "nights"], "additionalProperties": false } } ]""";
-                break;
-        }
+        if (ExampleId == _loadedExampleId) return;
+        _loadedExampleId = ExampleId;
+        var example = ExampleCatalogue.Find(ExampleId);
+        if (example is not null) Apply(example);
+    }
+
+    private Task LoadExampleAsync(PlaygroundExample example)
+    {
+        _loadedExampleId = example.Id;
+        Apply(example);
+        return Task.CompletedTask;
+    }
+
+    private void Apply(PlaygroundExample example)
+    {
+        _example = example;
+        _mode = example.Mode;
+        _input = example.Input;
+        _expectedJson = example.ExpectedJson;
+        _schemaText = example.SchemaJson ?? _schemaText;
+        _toolsText = example.ToolsJson ?? _toolsText;
+        _detail = null;
+        _parsed = null;
+        _comparison = null;
+        _comparisonText = null;
+        _error = null;
+    }
+
+    private void OnChanged() => InvokeAsync(StateHasChanged);
+
+    private async Task InitializeAsync()
+    {
+        _initBusy = true;
+        try { await Engines.InitializeNeedleAsync(); }
+        finally { _initBusy = false; StateHasChanged(); }
     }
 
     private async Task RunAsync()
     {
-        _busy = true; _detail = null; _raw = null;
+        _busy = true;
+        _error = null;
+        _detail = null;
+        _parsed = null;
+        _comparison = null;
+        _comparisonText = null;
+
         try
         {
-            await Engines.InitializeNeedleAsync();
-            if (!Engines.NeedleReady) return;
-            var tools = JsonSerializer.Deserialize<List<NeedleTool>>(_toolsText,
-                new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!;
-            var sw = System.Diagnostics.Stopwatch.StartNew();
-            _detail = await NeedleEngine.CompileDetailedAsync(_input, tools, new NeedleCompilationOptions { MaxNewTokens = _maxNewTokens });
-            sw.Stop();
-            _ms = sw.Elapsed.TotalMilliseconds;
-            _outcome = _detail.Compilation.GetOutcome();
-            _raw = JsonSerializer.Serialize(_detail.Compilation, new JsonSerializerOptions { WriteIndented = true });
+            if (!Engines.NeedleInitialized && !await Engines.InitializeNeedleAsync())
+            {
+                _error = Engines.NeedleError;
+                return;
+            }
+
+            var tools = BuildTools();
+            var token = Engines.BeginNeedleRun(_mode == ExampleMode.Extraction ? "needle extraction" : "needle tool selection");
+            try
+            {
+                _detail = await NeedleClient.CompileDetailedAsync(_input, tools,
+                    new NeedleCompilationOptions { MaxNewTokens = _maxNewTokens });
+                if (!Engines.IsNeedleTokenCurrent(token)) return;
+
+                _outcome = _detail.Compilation.GetOutcome();
+                _parsed = BuildParsed(_detail);
+                if (_expectedJson is not null && _parsed is not null)
+                {
+                    _comparison = ExpectedComparer.Compare(_expectedJson, _parsed);
+                    _comparisonText = _comparison.Match
+                        ? "Matches the expected result semantically."
+                        : "Differs from the expected result — see the list below.";
+                }
+                Engines.CompleteNeedleRun(token, _detail.Compilation.Success ? "success" : "failed");
+            }
+            finally
+            {
+                if (Engines.IsNeedleTokenCurrent(token)) Engines.CompleteNeedleRun(token, "failed");
+            }
         }
-        catch (Exception e) { _raw = $"error: {e.Message}"; }
-        finally { _busy = false; }
+        catch (Exception e)
+        {
+            _error = e.Message;
+        }
+        finally
+        {
+            _busy = false;
+            StateHasChanged();
+        }
     }
+
+    private List<NeedleTool> BuildTools()
+    {
+        if (_mode == ExampleMode.Extraction)
+        {
+            using var doc = JsonDocument.Parse(_schemaText);
+            var schema = doc.RootElement.Clone();
+            var description = _example?.Description ?? "Extract the object described by the schema from the user's message. Never invent values.";
+            return [NeedleTool.Create("extract", description, schema)];
+        }
+
+        var tools = JsonSerializer.Deserialize<List<NeedleTool>>(_toolsText,
+            new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+        if (tools is null || tools.Count == 0)
+            throw new InvalidOperationException("tools JSON must be a non-empty array");
+        return tools;
+    }
+
+    private string? BuildParsed(BrowserNeedleResult detail)
+    {
+        var calls = detail.Compilation.Calls;
+        if (calls.Count == 0) return null;
+        var call = calls[0];
+        if (_mode == ExampleMode.Extraction)
+            return JsonSerializer.Serialize(call.Arguments, new JsonSerializerOptions { WriteIndented = true });
+
+        var node = new JsonObject
+        {
+            ["tool"] = call.Name,
+            ["arguments"] = JsonNode.Parse(call.Arguments.GetRawText()),
+        };
+        return node.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
+    }
+
+    private static string CallsText(IReadOnlyList<NeedleToolCall> calls) =>
+        calls.Count == 0 ? "(none)" : string.Join("\n", calls.Select(c => $"{c.Name}({c.Arguments.GetRawText()})"));
 
     private async Task ResetEngineAsync()
     {
-        try { await NeedleEngine.ResetEngineAsync(); } catch (Exception e) { _raw = $"reset error: {e.Message}"; }
+        try { await Engines.ResetNeedleEngineAsync(); }
+        catch (Exception e) { _error = e.Message; }
     }
+
+    private async Task ExportAsync()
+    {
+        if (_detail is null) return;
+        var env = await Environment.GetAsync();
+        var parsedNode = _parsed is null ? null : JsonNode.Parse(_parsed);
+        var validation = new ValidationSummary { Ran = _parsed is not null, Valid = _comparison?.Match == true, Errors = _comparison is null || _comparison.Match ? Array.Empty<string>() : _comparison.Differences.ToArray() };
+        var task = _example is not null
+            ? ExampleCatalogue.DescribeTask(_example, chrome: false)
+            : _mode == ExampleMode.Extraction
+                ? "Needle 3 — synthetic extract tool whose parameters are the JSON Schema"
+                : "Needle 3 — direct tool compilation against the supplied tool definitions";
+        var record = ExperimentSerializer.Build(
+            EngineId.Needle, _example, _input, _systemFacts,
+            _mode == ExampleMode.Extraction ? _schemaText : null,
+            _mode == ExampleMode.ToolSelection ? _toolsText : null,
+            _expectedJson, task,
+            _detail.Compilation.Success ? "success" : "failed",
+            _detail.RawEnvelope, parsedNode,
+            new RunTiming { InitMs = (Engines.NeedleInitMs ?? 0) + _detail.SessionInitMs, InferenceMs = _detail.Ms },
+            validation,
+            needle: new NeedleDetails
+            {
+                Confidence = _detail.Compilation.Confidence,
+                Rc = _detail.Rc,
+                GeneratedTokens = _detail.Rc,
+                MaxNewTokens = _detail.MaxNewTokens,
+                ErrorCode = _detail.EnvelopeErrorCode,
+                OutcomeClass = _outcome.ToString(),
+                WasSuppressed = _detail.Compilation.SuppressedCalls.Count > 0,
+                ToolCount = _detail.Compilation.Calls.Count,
+            },
+            environment: ResultExporter.ToSnapshot(env),
+            notes: _example is null ? Array.Empty<string>() : new[] { _example.Notes });
+        Exporter.Add(record);
+        await Exporter.ExportAsync(record);
+    }
+
+    public void Dispose() => Engines.Changed -= OnChanged;
 }

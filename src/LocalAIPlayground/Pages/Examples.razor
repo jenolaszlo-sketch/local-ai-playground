@@ -1,0 +1,117 @@
+@page "/examples"
+
+<header class="page-head">
+    <p class="eyebrow">Editable catalogue</p>
+    <h1>Examples</h1>
+    <p class="lede">
+        @ExampleCatalogue.All.Count curated cases across @ExampleCatalogue.Coverage.Count coverage categories.
+        Every example is only a starting point: the input, system prompt, schema, tools and expectation can all
+        be edited before a run. Expected values are shown for comparison and never gate a run.
+    </p>
+</header>
+
+<section class="card">
+    <div class="filters">
+        <label class="field">
+            <span class="field-label">Search</span>
+            <input type="search" placeholder="title, category, description…" @bind="_query" @bind:event="oninput" />
+        </label>
+        <label class="field">
+            <span class="field-label">Category</span>
+            <select @bind="_category">
+                <option value="">All categories</option>
+                @foreach (var category in ExampleCatalogue.Categories)
+                {
+                    <option value="@category">@category</option>
+                }
+            </select>
+        </label>
+        <label class="field">
+            <span class="field-label">Engine</span>
+            <select @bind="_engine">
+                <option value="both">Both engines</option>
+                <option value="chrome">Chrome only</option>
+                <option value="needle">Needle only</option>
+            </select>
+        </label>
+    </div>
+    <p class="hint">Showing @Filtered.Count of @ExampleCatalogue.All.Count examples.</p>
+</section>
+
+<div class="example-grid" id="example-catalogue">
+    @foreach (var example in Filtered)
+    {
+        <article class="card example-card" id="@($"example-{example.Id}")">
+            <div class="card-head">
+                <h2>@example.Title</h2>
+                <span class="tag">@example.Category</span>
+            </div>
+            <p class="muted">@example.Description</p>
+            <p class="chips">
+                <span class="chip">@example.Mode</span>
+                @if ((example.Engines & ExampleEngines.Chrome) != 0) { <span class="chip">Chrome</span> }
+                @if ((example.Engines & ExampleEngines.Needle) != 0) { <span class="chip">Needle</span> }
+            </p>
+            <details>
+                <summary>Input and expectation</summary>
+                <div class="label">Input</div>
+                <pre>@example.Input</pre>
+                @if (example.ExpectedJson is not null)
+                {
+                    <div class="label">Expected (semantic)</div>
+                    <pre>@example.ExpectedJson</pre>
+                }
+                <div class="label">Notes</div>
+                <p class="hint">@example.Notes</p>
+            </details>
+            <div class="actions">
+                @if ((example.Engines & ExampleEngines.Chrome) != 0)
+                {
+                    <a class="button small" href="@($"#/structured?example={example.Id}")">Chrome</a>
+                }
+                @if ((example.Engines & ExampleEngines.Needle) != 0)
+                {
+                    <a class="button small secondary" href="@($"#/needle?example={example.Id}")">Needle</a>
+                }
+                <a class="button small ghost" href="@($"#/compare?example={example.Id}")">Compare</a>
+            </div>
+        </article>
+    }
+</div>
+
+@if (Filtered.Count == 0)
+{
+    <p class="callout">No examples match these filters.</p>
+}
+
+<section class="card">
+    <h2>Required coverage</h2>
+    <p class="muted">Each named area below is backed by at least one example; the catalogue is validated by an offline test.</p>
+    <ul class="coverage">
+        @foreach (var (name, ids) in ExampleCatalogue.Coverage)
+        {
+            <li><strong>@name</strong> — @string.Join(", ", ids)</li>
+        }
+    </ul>
+</section>
+
+@code {
+    private string _query = "";
+    private string _category = "";
+    private string _engine = "both";
+
+    private List<PlaygroundExample> Filtered => ExampleCatalogue.All.Where(Matches).ToList();
+
+    private bool Matches(PlaygroundExample example)
+    {
+        if (!string.IsNullOrWhiteSpace(_category) && example.Category != _category) return false;
+        if (_engine == "chrome" && (example.Engines & ExampleEngines.Chrome) == 0) return false;
+        if (_engine == "needle" && (example.Engines & ExampleEngines.Needle) == 0) return false;
+        if (string.IsNullOrWhiteSpace(_query)) return true;
+        var q = _query.Trim();
+        return example.Title.Contains(q, StringComparison.OrdinalIgnoreCase)
+            || example.Category.Contains(q, StringComparison.OrdinalIgnoreCase)
+            || example.Description.Contains(q, StringComparison.OrdinalIgnoreCase)
+            || example.Id.Contains(q, StringComparison.OrdinalIgnoreCase);
+    }
+}

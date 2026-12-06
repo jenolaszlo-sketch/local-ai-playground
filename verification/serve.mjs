@@ -17,6 +17,9 @@ const port = Number(process.argv[3] ?? 8321);
 const subpath = (process.argv[4] ?? '').replace(/\/+$/, '');
 const resultsDir = process.argv[5] ?? new URL('../experiments/results', import.meta.url).pathname;
 const artifactsDir = process.env.ARTIFACTS_DIR ?? null;
+// CACHEABLE=1 mimics long-lived static-host caching for fingerprinted framework files
+// and pinned artifacts (used by the cache/offline phase of impl01-smoke.mjs).
+const cacheable = process.env.CACHEABLE === '1';
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -61,9 +64,10 @@ const server = createServer(async (req, res) => {
       return;
     }
     const data = await readFile(filePath);
+    const immutable = cacheable && (path.startsWith('/_framework/') || path.startsWith('/artifacts/'));
     res.writeHead(200, {
       'Content-Type': MIME[extname(filePath)] ?? 'application/octet-stream',
-      'Cache-Control': 'no-store',
+      'Cache-Control': immutable ? 'public, max-age=31536000, immutable' : 'no-store',
     });
     res.end(data);
   } catch (err) {

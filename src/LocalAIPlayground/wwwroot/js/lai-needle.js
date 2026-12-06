@@ -1,7 +1,8 @@
 // laiNeedle — JS interop surface for the pinned Cactus 4.1.4 WASM engine running
 // genuine Needle 3 inference in a Web Worker. Same ABI exports as the native
 // CactusNeedleSharp binding (cactus_load/init/complete/reset/last_error/set_threads).
-// Artifacts are SHA-256-verified against the CactusNeedleSharp 0.3.0 pins before load.
+// Artifacts are SHA-256-verified against the CactusNeedleSharp 0.3.0 pins before load,
+// whether they arrive from the network or from Cache Storage (R-17: cache-primed).
 window.laiNeedle = (() => {
   const PINS = {
     engineVersion: '4.1.4',
@@ -11,6 +12,7 @@ window.laiNeedle = (() => {
     wasm: { size: 1274011, sha256: 'fae56a5aae883224e8b196d2bc2fcd6ba1db5347ed2fcfd733f545775c7d3be0' },
     model: { size: 35335380, sha256: 'c9d915eca282ed42d1a09b143b592adb4cc6744ffe2d294adf5cfc5548170c38' },
   };
+  const CACHE_NAME = 'lai-artifacts-v1';
   const HF = 'https://huggingface.co';
   const urls = {
     // Local paths resolve under the app's base href; the verification server mounts the
@@ -27,19 +29,85 @@ window.laiNeedle = (() => {
     return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
   }
 
-  async function fetchVerified(spec, pin, allowRemote) {
+  function absolute(url) { return new URL(url, document.baseURI).href; }
+
+  async function openCache() {
+    try { return await caches.open(CACHE_NAME); } catch { return null; }
+  }
+
+  async function verify(bytes, pin, url, errors) {
+    const sha256 = await sha256Hex(bytes);
+    if (bytes.length !== pin.size || sha256 !== pin.sha256) {
+      errors.push(`${url}: size=${bytes.length}/${pin.size} sha256 mismatch`);
+      return null;
+    }
+    return { bytes, sha256, size: bytes.length };
+  }
+
+  async function readCached(cache, url, pin, phase, progressRef) {
+    if (!cache) return null;
+    try {
+      const hit = await cache.match(url);
+      if (!hit) return null;
+      const bytes = new Uint8Array(await hit.arrayBuffer());
+      const errors = [];
+      const checked = await verify(bytes, pin, url, errors);
+      if (!checked) { await cache.delete(url); return null; }
+      if (progressRef) {
+        await progressRef.invokeMethodAsync('OnProgress', phase, pin.size, pin.size);
+      }
+      return { ...checked, source: `cache:${url}`, cached: true };
+    } catch { return null; }
+  }
+
+  async function download(url, phase, progressRef) {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const declared = Number(res.headers.get('content-length')) || 0;
+    if (!res.body || typeof res.body.getReader !== 'function') {
+      const bytes = new Uint8Array(await res.arrayBuffer());
+      if (progressRef) await progressRef.invokeMethodAsync('OnProgress', phase, bytes.length, declared || bytes.length);
+      return bytes;
+    }
+    const reader = res.body.getReader();
+    const chunks = [];
+    let loaded = 0;
+    let lastReport = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value);
+      loaded += value.length;
+      const now = performance.now();
+      if (progressRef && (now - lastReport > 200 || (declared && loaded >= declared))) {
+        lastReport = now;
+        await progressRef.invokeMethodAsync('OnProgress', phase, loaded, declared);
+      }
+    }
+    const bytes = new Uint8Array(loaded);
+    let offset = 0;
+    for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.length; }
+    if (progressRef) await progressRef.invokeMethodAsync('OnProgress', phase, loaded, declared || loaded);
+    return bytes;
+  }
+
+  async function fetchVerified(spec, pin, allowRemote, phase, progressRef) {
+    const cache = await openCache();
     const errors = [];
-    for (const url of [spec.local, ...(allowRemote ? [spec.remote] : [])]) {
+    const candidates = [absolute(spec.local), ...(allowRemote ? [absolute(spec.remote)] : [])];
+    for (const url of candidates) {
+      const cached = await readCached(cache, url, pin, phase, progressRef);
+      if (cached) return cached;
       try {
-        const res = await fetch(url);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const bytes = new Uint8Array(await res.arrayBuffer());
-        const sha256 = await sha256Hex(bytes);
-        if (bytes.length !== pin.size || sha256 !== pin.sha256) {
-          errors.push(`${url}: size=${bytes.length}/${pin.size} sha256 mismatch`);
-          continue;
+        const bytes = await download(url, phase, progressRef);
+        const checked = await verify(bytes, pin, url, errors);
+        if (!checked) continue;
+        if (cache) {
+          try {
+            await cache.put(url, new Response(bytes, { headers: { 'Content-Type': 'application/octet-stream' } }));
+          } catch { /* cache is best-effort */ }
         }
-        return { bytes, source: url, sha256, size: bytes.length };
+        return { ...checked, source: url, cached: false };
       } catch (e) { errors.push(`${url}: ${e.message}`); }
     }
     throw new Error(`artifact verification failed: ${errors.join('; ')}`);
@@ -89,6 +157,7 @@ window.laiNeedle = (() => {
   const sessions = new Map();
   let nextHandle = 1;
   let initialized = false;
+  let lastInit = null;
 
   function call(op, args) {
     // REFINE-01 (R-16): after terminate() the worker is gone; fail with a clear
@@ -101,16 +170,31 @@ window.laiNeedle = (() => {
     });
   }
 
-  async function initialize(opts) {
-    if (initialized) return { ok: true, bootMs: 0, loadMs: 0, provenanceJson: JSON.stringify({ cached: true }), error: null };
+  async function initialize(opts, progressRef) {
+    if (initialized) {
+      return { ok: true, bootMs: 0, loadMs: 0, cached: true, provenanceJson: lastInit ? JSON.stringify(lastInit) : JSON.stringify({ cached: true }), error: null };
+    }
     const allowRemote = !opts || opts.allowRemote !== false;
     const t0 = performance.now();
     try {
-      const js = await fetchVerified(urls.js, PINS.js, allowRemote);
-      const wasm = await fetchVerified(urls.wasm, PINS.wasm, allowRemote);
-      const model = await fetchVerified(urls.model, PINS.model, allowRemote);
-      const bootMs = Math.round((performance.now() - t0) * 100) / 100;
+      const js = await fetchVerified(urls.js, PINS.js, allowRemote, 'engine-js', progressRef);
+      const wasm = await fetchVerified(urls.wasm, PINS.wasm, allowRemote, 'engine-wasm', progressRef);
+      const model = await fetchVerified(urls.model, PINS.model, allowRemote, 'model', progressRef);
+      const cacheMs = Math.round((performance.now() - t0) * 100) / 100;
       worker = new Worker(URL.createObjectURL(new Blob([WORKER_SOURCE], { type: 'text/javascript' })));
+      worker.onerror = (ev) => {
+        // A crashed worker (for example an out-of-memory abort) would otherwise leave
+        // every pending call unresolved forever. Fail them with a clear message.
+        const message = `needle worker error: ${ev.message || 'unknown'}`;
+        initialized = false;
+        for (const pendingCall of pending.values()) pendingCall.reject(new Error(message));
+        pending.clear();
+      };
+      worker.onmessageerror = () => {
+        initialized = false;
+        for (const pendingCall of pending.values()) pendingCall.reject(new Error('needle worker message error'));
+        pending.clear();
+      };
       worker.onmessage = (ev) => {
         const { id, ok, result, error } = ev.data;
         const p = pending.get(id);
@@ -124,14 +208,15 @@ window.laiNeedle = (() => {
       const loadMs = Math.round((performance.now() - t1) * 100) / 100;
       if (load.rc < 0) throw new Error(`cactus_load rc=${load.rc}: ${load.error}`);
       initialized = true;
-      const provenance = {
-        engine: { name: 'Cactus', version: PINS.engineVersion, repository: 'Cactus-Compute/cactus', revision: PINS.engineRevision, license: 'Apache-2.0', js: { source: js.source, size: js.size, sha256: js.sha256 }, wasm: { source: wasm.source, size: wasm.size, sha256: wasm.sha256 } },
-        model: { name: 'needle3.cact', repository: 'Cactus-Compute/needle3', revision: PINS.modelRevision, license: 'Apache-2.0', source: model.source, size: model.size, sha256: model.sha256 },
+      lastInit = {
+        engine: { name: 'Cactus', version: PINS.engineVersion, repository: 'Cactus-Compute/cactus', revision: PINS.engineRevision, license: 'Apache-2.0', js: { source: js.source, size: js.size, sha256: js.sha256, cached: js.cached }, wasm: { source: wasm.source, size: wasm.size, sha256: wasm.sha256, cached: wasm.cached } },
+        model: { name: 'needle3.cact', repository: 'Cactus-Compute/needle3', revision: PINS.modelRevision, license: 'Apache-2.0', source: model.source, size: model.size, sha256: model.sha256, cached: model.cached },
         verifiedAgainst: 'CactusNeedleSharp 0.3.0 pins (commit a6be373): size + SHA-256 match',
+        cache: { name: CACHE_NAME, allCached: js.cached && wasm.cached && model.cached },
       };
-      return { ok: true, bootMs, loadMs, provenanceJson: JSON.stringify(provenance), error: null };
+      return { ok: true, bootMs: cacheMs, loadMs, cached: js.cached && wasm.cached && model.cached, provenanceJson: JSON.stringify(lastInit), error: null };
     } catch (e) {
-      return { ok: false, bootMs: 0, loadMs: 0, provenanceJson: null, error: String((e && e.message) || e) };
+      return { ok: false, bootMs: 0, loadMs: 0, cached: null, provenanceJson: null, error: String((e && e.message) || e) };
     }
   }
 
@@ -184,7 +269,15 @@ window.laiNeedle = (() => {
 
   function isInitialized() { return initialized; }
 
+  async function cachedArtifacts() {
+    const cache = await openCache();
+    if (!cache) return [];
+    const keys = await cache.keys();
+    const wanted = [absolute(urls.js.local), absolute(urls.wasm.local), absolute(urls.model.local), absolute(urls.js.remote), absolute(urls.wasm.remote), absolute(urls.model.remote)];
+    return keys.map((r) => r.url).filter((u) => wanted.includes(u));
+  }
+
   function terminate() { if (worker) { worker.terminate(); worker = null; } initialized = false; sessions.clear(); }
 
-  return { initialize, createSession, complete, reset, destroySession, resetEngine, isInitialized, terminate };
+  return { initialize, createSession, complete, reset, destroySession, resetEngine, isInitialized, cachedArtifacts, terminate };
 })();

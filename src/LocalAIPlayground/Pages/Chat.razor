@@ -1,111 +1,290 @@
 @page "/chat"
+@inject EngineRegistry Engines
+@inject ResultExporter Exporter
+@inject BrowserEnvironment Environment
 @inject ChromeAiClient Chrome
-@implements IAsyncDisposable
+@implements IDisposable
 
-<h1>Chat — Chrome AI</h1>
-
-<div class="card">
-    <div class="label">System prompt</div>
-    <textarea rows="2" @bind="_system">You are a helpful assistant. Answer concisely.</textarea>
-    <div class="label">Prompt</div>
-    <textarea rows="3" @bind="_prompt" placeholder="Ask something…"></textarea>
-    <label><input type="checkbox" @bind="_streaming" style="width:auto" /> streaming</label>
-    <label>temperature <input type="number" step="0.1" style="width:80px" @bind="_temperature" /></label>
-    <button @onclick="RunAsync" disabled="@_busy">Send</button>
-    <button class="secondary" @onclick="ResetAsync" disabled="@(_session is null)">New session</button>
-    <button class="secondary" @onclick="ShowContextAsync" disabled="@(_session is null)">Context</button>
-    <button class="secondary" @onclick="ShowAvailabilityAsync" disabled="@_busy">Availability</button>
-    @if (_error is not null)
-    {
-        <button class="secondary" @onclick="RecoverAsync" disabled="@_busy">Recover (new session)</button>
-    }
-    @if (_availability is not null) { <p class="label">availability: @_availability</p> }
-</div>
-
-@if (_session is not null)
-{
-    <div class="card">
-        <div class="label">Response @if (_lastMs > 0) { <span>(@_lastMs ms, session created in @_session.CreateMs ms)</span> }</div>
-        <pre>@_response</pre>
-        @if (_context is not null)
+<header class="page-head">
+    <p class="eyebrow">Chrome · Prompt API</p>
+    <h1>Chrome playground</h1>
+    <p class="lede">
+        Multi-turn conversation with Gemini Nano in Chrome. Streaming and cancellation are real;
+        the session is reused until you reset it or change its configuration.
+        <strong>No model output leaves this tab.</strong>
+    </p>
+    <div class="actions">
+        <EngineBadge Engine="EngineId.Chrome" />
+        @if (!Engines.ChromeProbed)
         {
-            <div class="label">contextUsage: @_context.ContextUsage / contextWindow: @_context.ContextWindow</div>
+            <button class="secondary small" @onclick="ProbeAsync" disabled="@_busy">Check availability</button>
+        }
+        else
+        {
+            <span class="hint">availability: @(Engines.ChromeAvailability ?? "unknown")</span>
         }
     </div>
-}
-@if (_error is not null)
+</header>
+
+<ExamplePicker Id="chat-example" SelectedId="@_example?.Id" Engine="ExampleEngines.Chrome" OnSelect="LoadExampleAsync" />
+@if (_example is not null)
 {
-    <div class="card err">@_error</div>
+    <p class="hint">Loaded example <code>@_example.Id</code>. @_example.Notes</p>
 }
+
+<section class="card">
+    <label class="field">
+        <span class="field-label">System prompt</span>
+        <textarea rows="3" @bind="_systemPrompt" aria-label="System prompt"></textarea>
+    </label>
+    <div class="row">
+        <label class="field inline">
+            <input type="checkbox" @bind="_streaming" /> streaming
+        </label>
+        <label class="field inline">
+            <span class="field-label">temperature</span>
+            <input type="number" step="0.1" min="0" max="2" style="width:7rem" @bind="_temperature" />
+        </label>
+        <span class="hint">Changing these starts a fresh session on the next message.</span>
+    </div>
+</section>
+
+<section class="card transcript-card">
+    <div class="card-head">
+        <h2>Conversation</h2>
+        <span class="timing" id="chat-status">@_status</span>
+    </div>
+    <div class="transcript" id="chat-transcript" aria-live="polite">
+        @if (Engines.ChatTurns.Count == 0)
+        {
+            <p class="muted">No messages yet. Ask something, or load an example above.</p>
+        }
+        @foreach (var turn in Engines.ChatTurns)
+        {
+            <article class="turn @(turn.IsUser ? "user" : "assistant") @(turn.IsError ? "error" : "")">
+                <div class="turn-meta">@turn.Label @if (turn.Ms is not null) { <span>· @turn.Ms.Value.ToString("0") ms</span> }</div>
+                <div class="turn-text">@turn.Text</div>
+            </article>
+        }
+    </div>
+
+    <label class="field">
+        <span class="field-label">Message</span>
+        <textarea id="chat-input" rows="3" @bind="_input" placeholder="Ask something…" disabled="@_busy"
+                  @onkeydown="HandleKeyDown"></textarea>
+    </label>
+    <div class="actions">
+        <button id="btn-chat-send" @onclick="SendAsync" disabled="@_busy">Send</button>
+        <button id="btn-chat-stop" class="secondary" @onclick="StopAsync" disabled="@(!_busy)">Stop response</button>
+        <button class="secondary" @onclick="ResetAsync" disabled="@_busy">New session</button>
+        <button class="ghost" @onclick="ShowContextAsync" disabled="@(!Engines.ChatSessionReady)">Context usage</button>
+        <button class="ghost" @onclick="ExportAsync" disabled="@(_lastRaw is null)">Export last run</button>
+    </div>
+
+    @if (_context is not null)
+    {
+        <p class="hint">context: @(_context.ContextUsage?.ToString("0") ?? "n/a") / @(_context.ContextWindow?.ToString("0") ?? "n/a") tokens
+            · session created in @(Engines.ChromeSessionCreateMs?.ToString("0") ?? "n/a") ms</p>
+    }
+    @if (_error is not null)
+    {
+        <p class="callout err" role="alert">@_error</p>
+    }
+    @if (_lastRaw is not null)
+    {
+        <details>
+            <summary>Raw last response (@(_lastMs?.ToString("0") ?? "?") ms)</summary>
+            <pre>@_lastRaw</pre>
+        </details>
+    }
+</section>
+
+<section class="card">
+    <h2>About this page</h2>
+    <ul class="tight">
+        <li>Cancellation aborts the in-flight prompt (AbortSignal); the session remains usable.</li>
+        <li>Stale responses are discarded by a run token, so a cancelled or superseded answer can never overwrite a newer one.</li>
+        <li>Chrome enforces a schema only when one is supplied per call — use <a href="#/structured">Structured output</a> for <code>responseConstraint</code>.</li>
+        <li>The model download (~4 GB) happens once per Chrome profile; this page cannot show its progress.</li>
+    </ul>
+</section>
 
 @code {
-    private string _system = "You are a helpful assistant. Answer concisely.";
-    private string _prompt = "";
-    private bool _streaming;
-    private double? _temperature;
-    private bool _busy;
-    private string? _response;
-    private string? _error;
-    private double _lastMs;
-    private ChromeAiSession? _session;
-    private ChromeContextInfo? _context;
-    private string? _availability;
+    [SupplyParameterFromQuery(Name = "example")]
+    public string? ExampleId { get; set; }
 
-    private async Task EnsureSessionAsync()
+    private PlaygroundExample? _example;
+    private string? _loadedExampleId;
+    private string _systemPrompt = "You are a helpful assistant. Answer concisely.";
+    private string _input = "";
+    private bool _streaming = true;
+    private double? _temperature = 0.7;
+    private bool _busy;
+    private string _status = "idle";
+    private string? _error;
+    private string? _lastRaw;
+    private double? _lastMs;
+    private string? _lastInput;
+    private bool _lastOk;
+    private ChromeContextInfo? _context;
+
+    protected override void OnInitialized() => Engines.Changed += OnChanged;
+
+    protected override void OnParametersSet()
     {
-        if (_session is null)
-            _session = await Chrome.CreateSessionAsync(_system, _temperature, null);
+        if (ExampleId == _loadedExampleId) return;
+        _loadedExampleId = ExampleId;
+        var example = ExampleCatalogue.Find(ExampleId);
+        if (example is null) return;
+        _example = example;
+        _systemPrompt = example.SystemPrompt;
+        _input = example.Input;
     }
 
-    private async Task RunAsync()
+    private Task LoadExampleAsync(PlaygroundExample example)
     {
-        _busy = true; _error = null; _response = null;
+        _example = example;
+        _loadedExampleId = example.Id;
+        _systemPrompt = example.SystemPrompt;
+        _input = example.Input;
+        return Task.CompletedTask;
+    }
+
+    private void OnChanged() => InvokeAsync(StateHasChanged);
+
+    private async Task ProbeAsync()
+    {
+        try { await Engines.ProbeChromeAsync(); }
+        finally { StateHasChanged(); }
+    }
+
+    private async Task SendAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_input)) return;
+        var text = _input;
+        _input = "";
+        _busy = true;
+        _error = null;
+        _status = _streaming ? "streaming…" : "waiting for Chrome…";
+        _lastRaw = null;
+        _lastMs = null;
+        _lastInput = text;
+
+        Engines.AddChatTurn(new ChatTurn { Role = "user", Text = text });
+        var assistant = new ChatTurn { Role = "assistant", Text = "" };
+        Engines.AddChatTurn(assistant);
+
+        var token = Engines.BeginChromeRun("chat prompt");
         try
         {
-            await EnsureSessionAsync();
+            var session = await Engines.GetOrCreateChatSessionAsync(_systemPrompt, _temperature);
+            if (!Engines.IsChromeTokenCurrent(token)) return;
+
+            ChromePromptResult result;
             if (_streaming)
             {
-                var sb = new System.Text.StringBuilder();
-                var r = await _session!.PromptStreamingAsync(_prompt, c => { sb.Append(c); _response = sb.ToString(); StateHasChanged(); });
-                _response = r.Text; _lastMs = r.Ms;
-                if (!r.Ok) _error = r.Error;
+                var builder = new System.Text.StringBuilder();
+                result = await session.PromptStreamingAsync(text, chunk =>
+                {
+                    if (!Engines.IsChromeTokenCurrent(token)) return;
+                    builder.Append(chunk);
+                    assistant.Text = builder.ToString();
+                    Engines.NotifyChatUpdated();
+                });
+                if (Engines.IsChromeTokenCurrent(token))
+                {
+                    assistant.Text = result.Text ?? builder.ToString();
+                }
             }
             else
             {
-                var r = await _session!.PromptAsync(_prompt);
-                _response = r.Text; _lastMs = r.Ms;
-                if (!r.Ok) _error = r.Error;
+                result = await session.PromptAsync(text);
+                assistant.Text = result.Text ?? "";
             }
+
+            if (!Engines.IsChromeTokenCurrent(token))
+            {
+                _status = "response discarded (cancelled or superseded)";
+                return;
+            }
+
+            _lastRaw = result.Text;
+            _lastMs = result.Ms;
+            _lastOk = result.Ok;
+            if (result.Ok)
+            {
+                assistant.Ms = result.Ms;
+                _status = $"{result.Ms:0} ms{(result.Chunks > 0 ? $" · {result.Chunks} chunks" : "")}";
+                Engines.CompleteChromeRun(token, "success");
+            }
+            else
+            {
+                assistant.IsError = true;
+                if (string.IsNullOrWhiteSpace(assistant.Text)) assistant.Text = result.Error ?? "unknown error";
+                _error = result.Error;
+                _status = "failed";
+                Engines.CompleteChromeRun(token, IsAbort(result.Error) ? "cancelled" : "failed");
+            }
+
+            _context = await Engines.GetChatContextAsync();
         }
-        catch (Exception e) { _error = e.Message; }
-        finally { _busy = false; }
+        catch (Exception e)
+        {
+            _error = e.Message;
+            assistant.IsError = true;
+            assistant.Text = e.Message;
+            _status = "failed";
+            Engines.CompleteChromeRun(token, "failed");
+        }
+        finally
+        {
+            _busy = false;
+            Engines.NotifyChatUpdated();
+        }
+    }
+
+    private async Task StopAsync()
+    {
+        _status = "aborting…";
+        await Engines.AbortChatAsync();
     }
 
     private async Task ResetAsync()
     {
-        if (_session is not null) await _session.DestroyAsync();
-        _session = null; _response = null; _context = null;
+        await Engines.ResetChatAsync();
+        _context = null;
+        _lastRaw = null;
+        _lastInput = null;
+        _error = null;
+        _status = "session reset";
     }
 
-    private async Task ShowContextAsync()
+    private async Task ShowContextAsync() => _context = await Engines.GetChatContextAsync();
+
+    private async Task ExportAsync()
     {
-        if (_session is not null) _context = await _session.ContextAsync();
+        if (_lastRaw is null) return;
+        var env = await Environment.GetAsync();
+        var record = ExperimentSerializer.Build(
+            EngineId.Chrome, _example, _lastInput ?? "", _systemPrompt, null, null,
+            _example?.ExpectedJson, "Chrome Prompt API chat completion",
+            _lastOk ? "success" : "failed", _lastRaw, null,
+            new RunTiming { InitMs = Engines.ChromeSessionCreateMs, InferenceMs = _lastMs },
+            chrome: new ChromeDetails { Availability = Engines.ChromeAvailability, Temperature = _temperature },
+            environment: ResultExporter.ToSnapshot(env),
+            notes: _example is null ? Array.Empty<string>() : new[] { _example.Notes });
+        Exporter.Add(record);
+        await Exporter.ExportAsync(record);
     }
 
-    private async Task ShowAvailabilityAsync()
+    private Task HandleKeyDown(KeyboardEventArgs args)
     {
-        _availability = await Chrome.AvailabilityAsync(new { temperature = _temperature });
+        if (args.Key == "Enter" && (args.CtrlKey || args.MetaKey)) return SendAsync();
+        return Task.CompletedTask;
     }
 
-    // REFINE-01 (R-05): after a session error the bounded recovery is destroy + create.
-    private async Task RecoverAsync()
-    {
-        await ResetAsync();
-        await RunAsync();
-    }
+    private static bool IsAbort(string? error) =>
+        error?.Contains("AbortError", StringComparison.OrdinalIgnoreCase) == true;
 
-    public async ValueTask DisposeAsync()
-    {
-        if (_session is not null) await _session.DisposeAsync();
-    }
+    public void Dispose() => Engines.Changed -= OnChanged;
 }

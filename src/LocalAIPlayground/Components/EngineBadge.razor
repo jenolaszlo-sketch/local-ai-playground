@@ -1,0 +1,34 @@
+@inject EngineRegistry Engines
+@implements IDisposable
+
+<span class="badge badge-@StateClass" title="@Tooltip" aria-label="@($"{EngineName}: {StateText}")">
+    <span class="badge-dot" aria-hidden="true"></span>@EngineName · @StateText
+</span>
+
+@code {
+    [Parameter] public EngineId Engine { get; set; }
+
+    private EngineState State => Engines.Lifecycle(Engine).State;
+    private string EngineName => Engine == EngineId.Chrome ? "Chrome" : "Needle";
+    private string StateClass => State.ToString().ToLowerInvariant();
+    private string StateText => State switch
+    {
+        EngineState.Unknown => "not probed",
+        EngineState.Unavailable => "unavailable",
+        EngineState.DownloadRequired => "download required",
+        EngineState.Downloading => "downloading",
+        EngineState.Ready => "ready",
+        EngineState.Running => "running",
+        EngineState.Failed => "failed",
+        EngineState.Cancelled => "cancelled",
+        EngineState.Disposed => "disposed",
+        _ => State.ToString(),
+    };
+    private string Tooltip => Engines.Lifecycle(Engine).LastError is { Length: > 0 } error
+        ? $"{StateText}: {error}"
+        : StateText;
+
+    protected override void OnInitialized() => Engines.Changed += OnChanged;
+    private void OnChanged() => InvokeAsync(StateHasChanged);
+    public void Dispose() => Engines.Changed -= OnChanged;
+}

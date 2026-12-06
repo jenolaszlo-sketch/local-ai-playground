@@ -1,146 +1,485 @@
 @page "/compare"
-@inject PlaygroundEngines Engines
-@inject ChromeAiClient Chrome
+@inject EngineRegistry Engines
 @inject BrowserNeedleClient Needle
-@using System.Text.Json
+@inject ResultExporter Exporter
+@inject BrowserEnvironment Environment
+@implements IDisposable
 
-<h1>Compare — Chrome AI vs Needle on the same input</h1>
+<header class="page-head">
+    <p class="eyebrow">Comparison lab</p>
+    <h1>Chrome vs Needle, side by side</h1>
+    <p class="lede">
+        Both engines run on the same edited input, independently, with engine-specific but
+        logically equivalent task definitions. There is no Chrome→Needle pipeline here:
+        intermediate free text loses information (R-14), so the lab keeps the two measurements separate.
+    </p>
+</header>
 
-<div class="card">
-    <div class="label">Shared input</div>
-    <textarea rows="2" @bind="_input"></textarea>
-    <div class="label">System prompt (Chrome) / system facts (Needle)</div>
-    <textarea rows="3" @bind="_system"></textarea>
-    <div class="label">JSON Schema for Chrome-constrained (B) and the synthesized Needle extraction tool</div>
-    <textarea rows="8" @bind="_schemaText"></textarea>
-    <button @onclick="RunAllAsync" disabled="@_busy">Run A/B/C/D</button>
-    <button class="secondary" @onclick="RecoverAsync" disabled="@_busy">Recover (engine reset) and re-run</button>
-    <span class="label">A: Chrome free text · B: Chrome schema-constrained · C: Needle tool compilation · D: Chrome free text → Needle</span>
+<ExamplePicker Id="compare-example" SelectedId="@_example?.Id" Engine="ExampleEngines.Both" OnSelect="LoadExampleAsync" />
+
+<section class="card">
+    <label class="field">
+        <span class="field-label">Shared input</span>
+        <textarea id="compare-input" rows="3" @bind="_input"></textarea>
+    </label>
+    <label class="field">
+        <span class="field-label">System prompt (used by the Chrome side)</span>
+        <textarea rows="3" @bind="_systemPrompt"></textarea>
+    </label>
+    <div class="row">
+        <label class="field inline">
+            <span class="field-label">Task definition</span>
+            <select @bind="_mode">
+                <option value="@ExampleMode.Extraction">Extraction (JSON Schema / synthetic extract tool)</option>
+                <option value="@ExampleMode.ToolSelection">Tool selection (toolDecision / native tools)</option>
+            </select>
+        </label>
+        <label class="field inline">
+            <span class="field-label">Needle max new tokens</span>
+            <input type="number" min="1" style="width:8rem" @bind="_maxNewTokens" />
+        </label>
+    </div>
+
+    @if (_mode == ExampleMode.Extraction)
+    {
+        <label class="field">
+            <span class="field-label">JSON Schema</span>
+            <textarea id="compare-schema" rows="10" @bind="_schemaText" spellcheck="false"></textarea>
+        </label>
+    }
+    else
+    {
+        <label class="field">
+            <span class="field-label">Tool definitions</span>
+            <textarea id="compare-tools" rows="10" @bind="_toolsText" spellcheck="false"></textarea>
+        </label>
+    }
+
+    <div class="definitions">
+        <p><strong>Chrome task:</strong> @ChromeTaskText</p>
+        <p><strong>Needle task:</strong> @NeedleTaskText</p>
+    </div>
+
+    <div class="actions">
+        <button id="btn-run-compare" @onclick="RunBothAsync" disabled="@_busy">Run both engines</button>
+        <button id="btn-stop-compare" class="secondary" @onclick="StopChromeAsync" disabled="@(!_chromeRunning)">Stop Chrome</button>
+        <button class="secondary" @onclick="ResetNeedleAsync" disabled="@(_busy || !Engines.NeedleInitialized)">Reset Needle engine</button>
+        <button class="ghost" @onclick="ExportAsync" disabled="@(_chromeSide is null && _needleSide is null)">Export comparison</button>
+    </div>
+    @if (_error is not null)
+    {
+        <p class="callout err" role="alert">@_error</p>
+    }
+    @if (_busy)
+    {
+        <p class="hint" role="status">Running both engines sequentially. Chrome supports cancellation; Needle does not.</p>
+    }
+</section>
+
+<div class="grid-2 compare-grid" id="compare-results">
+    <section class="card">
+        <div class="card-head">
+            <h2>Chrome · structured</h2>
+            <EngineBadge Engine="EngineId.Chrome" />
+        </div>
+        @if (_chromeSide is null)
+        {
+            <p class="muted">No run yet.</p>
+        }
+        else
+        {
+            <p class="hint">availability @(_chromeSide.Availability ?? "unknown") · session @(_chromeSide.CreateMs.ToString("0")) ms · inference @(_chromeSide.InferenceMs.ToString("0")) ms</p>
+            @if (_chromeSide.Error is not null)
+            {
+                <p class="callout err">@_chromeSide.Error</p>
+            }
+            <details open>
+                <summary>Raw response</summary>
+                <pre>@(_chromeSide.Raw ?? "(none)")</pre>
+            </details>
+            @if (_chromeSide.Parsed is not null)
+            {
+                <details open>
+                    <summary>Parsed</summary>
+                    <pre>@_chromeSide.Parsed</pre>
+                </details>
+            }
+            @if (_chromeSide.Validation is not null)
+            {
+                <p class="@(_chromeSide.Valid == false ? "callout err" : "callout ok")">@_chromeSide.Validation</p>
+            }
+            @if (_chromeSide.Comparison is not null)
+            {
+                <p class="@(_chromeSide.Comparison.Match ? "callout ok" : "callout warn")">
+                    Expected: @(_chromeSide.Comparison.Match ? "semantic match" : "differs")
+                </p>
+                @if (!_chromeSide.Comparison.Match)
+                {
+                    <ul class="tight differences">@foreach (var d in _chromeSide.Comparison.Differences) { <li>@d</li> }</ul>
+                }
+            }
+        }
+    </section>
+
+    <section class="card">
+        <div class="card-head">
+            <h2>Needle · @(_mode == ExampleMode.Extraction ? "extract tool" : "native tools")</h2>
+            <EngineBadge Engine="EngineId.Needle" />
+        </div>
+        @if (_needleSide is null)
+        {
+            <p class="muted">No run yet.</p>
+        }
+        else if (_needleSide.Detail is null)
+        {
+            <p class="callout err">@_needleSide.Error</p>
+        }
+        else
+        {
+            <p class="hint">engine init @FormatMs(Engines.NeedleInitMs) · session init @_needleSide.Detail.SessionInitMs.ToString("0") ms · inference @_needleSide.Detail.Ms.ToString("0") ms</p>
+            <details open>
+                <summary>Raw envelope</summary>
+                <pre>@(_needleSide.Detail.RawEnvelope ?? "(none)")</pre>
+            </details>
+            @if (_needleSide.Parsed is not null)
+            {
+                <details open>
+                    <summary>Parsed</summary>
+                    <pre>@_needleSide.Parsed</pre>
+                </details>
+            }
+            <p class="hint">outcome @_needleSide.Outcome · confidence @(_needleSide.Detail.Compilation.Confidence?.ToString("0.0000") ?? "n/a") · rc @_needleSide.Detail.Rc / @_needleSide.Detail.MaxNewTokens @(_needleSide.Detail.BudgetExhausted ? "· truncated" : "")</p>
+            @if (_needleSide.Comparison is not null)
+            {
+                <p class="@(_needleSide.Comparison.Match ? "callout ok" : "callout warn")">
+                    Expected: @(_needleSide.Comparison.Match ? "semantic match" : "differs")
+                </p>
+                @if (!_needleSide.Comparison.Match)
+                {
+                    <ul class="tight differences">@foreach (var d in _needleSide.Comparison.Differences) { <li>@d</li> }</ul>
+                }
+            }
+        }
+    </section>
 </div>
 
-@if (_results is not null)
+@if (_expectedJson is not null)
 {
-    <div class="grid">
-        @foreach (var kv in _results)
-        {
-            <div class="card">
-                <h3>@kv.Key</h3>
-                <div class="label">@kv.Value.Ms ms</div>
-                @if (kv.Value.Error is not null) { <p class="err">@kv.Value.Error</p> }
-                else
-                {
-                    <div class="label">raw / intermediate</div>
-                    <pre>@kv.Value.Text</pre>
-                    @if (kv.Value.Structured is not null)
-                    {
-                        <div class="label">structured result — @kv.Value.Outcome</div>
-                        <pre>@kv.Value.Structured</pre>
-                    }
-                }
-            </div>
-        }
-    </div>
+    <section class="card">
+        <h2>Expected (semantic)</h2>
+        <pre>@_expectedJson</pre>
+        <p class="hint">Object key order is ignored and arrays of primitives are compared as multisets. A mismatch is information, not a failure of the run.</p>
+    </section>
 }
 
+<section class="card">
+    <h2>Why there is no default pipeline</h2>
+    <p>
+        REFINE-01 (R-14) measured that inserting Chrome's intermediate free text before Needle
+        changes and loses information relative to direct tool selection. A pipeline would measure
+        that lossy composite, not either engine. The lab therefore shows two independent columns.
+        If you want to study the pipeline, run it explicitly as a separate experiment — do not read
+        it as an engine comparison.
+    </p>
+</section>
+
 @code {
-    private string _input = "Weather in Hungary, Austria and the Philippines, but not Belgium.";
-    private string _system = "You are a precise weather-request extraction engine. Normalize country names to ISO alpha-2 codes (HU=Hungary, AT=Austria, PH=Philippines, DE=Germany, FR=France, BE=Belgium, GB=UK). If no country can be determined, use an empty countries array. Default unit: celsius.";
-    private string _schemaText = """
-        {
-          "type": "object",
-          "properties": {
-            "countries": { "type": "array", "items": { "type": "string", "pattern": "^[A-Z]{2}$" } },
-            "unit": { "type": "string", "enum": ["celsius", "fahrenheit"] }
-          },
-          "required": ["countries", "unit"],
-          "additionalProperties": false
-        }
-        """;
-    private bool _busy;
-    private Dictionary<string, StageResult>? _results;
+    [SupplyParameterFromQuery(Name = "example")]
+    public string? ExampleId { get; set; }
 
-    private sealed record StageResult(double Ms, string? Text, string? Structured, string? Outcome, string? Error);
-
-    private async Task RunAllAsync()
+    private sealed class ChromeSide
     {
-        _busy = true; _results = new();
+        public string? Raw { get; set; }
+        public string? Parsed { get; set; }
+        public string? Validation { get; set; }
+        public bool? Valid { get; set; }
+        public string? Error { get; set; }
+        public string? Availability { get; set; }
+        public double CreateMs { get; set; }
+        public double InferenceMs { get; set; }
+        public ComparisonResult? Comparison { get; set; }
+    }
+
+    private sealed class NeedleSide
+    {
+        public BrowserNeedleResult Detail { get; init; } = null!;
+        public string? Parsed { get; set; }
+        public string? Error { get; set; }
+        public NeedleCompilationOutcome Outcome { get; set; }
+        public ComparisonResult? Comparison { get; set; }
+    }
+
+    private PlaygroundExample? _example;
+    private string? _loadedExampleId;
+    private string _input = "Weather in Hungary, Austria and the Philippines, but not Belgium.";
+    private string _systemPrompt = "You are a precise extraction assistant. Reply only with JSON that matches the schema. Never invent values.";
+    private ExampleMode _mode = ExampleMode.Extraction;
+    private string _schemaText = ExampleCatalogue.WeatherSchema;
+    private string _toolsText = ExampleCatalogue.WeatherTools;
+    private string? _expectedJson;
+    private int _maxNewTokens = 1024;
+    private bool _busy;
+    private bool _chromeRunning;
+    private string? _error;
+    private ChromeSide? _chromeSide;
+    private NeedleSide? _needleSide;
+    private ChromeAiSession? _chromeSession;
+
+    private string ChromeTaskText => _mode == ExampleMode.Extraction
+        ? "responseConstraint with the JSON Schema (validated locally)"
+        : "responseConstraint with a toolDecision schema: tool name + free-form arguments";
+    private string NeedleTaskText => _mode == ExampleMode.Extraction
+        ? "synthetic extract tool whose parameters are the same JSON Schema"
+        : "direct tool compilation against the same tool definitions";
+
+    private static string FormatMs(double? ms) => ms is null ? "n/a" : $"{ms:0} ms";
+
+    protected override void OnInitialized() => Engines.Changed += OnChanged;
+
+    protected override void OnParametersSet()
+    {
+        if (ExampleId == _loadedExampleId) return;
+        _loadedExampleId = ExampleId;
+        var example = ExampleCatalogue.Find(ExampleId);
+        if (example is not null) Apply(example);
+    }
+
+    private Task LoadExampleAsync(PlaygroundExample example)
+    {
+        _loadedExampleId = example.Id;
+        Apply(example);
+        return Task.CompletedTask;
+    }
+
+    private void Apply(PlaygroundExample example)
+    {
+        _example = example;
+        _mode = example.Mode;
+        _input = example.Input;
+        _systemPrompt = example.SystemPrompt;
+        _expectedJson = example.ExpectedJson;
+        _schemaText = example.SchemaJson ?? _schemaText;
+        _toolsText = example.ToolsJson ?? _toolsText;
+        _chromeSide = null;
+        _needleSide = null;
+        _error = null;
+    }
+
+    private void OnChanged() => InvokeAsync(StateHasChanged);
+
+    private async Task RunBothAsync()
+    {
+        _busy = true;
+        _error = null;
+        _chromeSide = null;
+        _needleSide = null;
+        try
+        {
+            await RunChromeAsync();
+            await RunNeedleAsync();
+        }
+        catch (Exception e)
+        {
+            _error = e.Message;
+        }
+        finally
+        {
+            _busy = false;
+            _chromeRunning = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task RunChromeAsync()
+    {
         try
         {
             await Engines.ProbeChromeAsync();
-            var chromeOk = Engines.ChromeProbe is { Present: true, Availability: "available" or "downloadable" };
-            await Engines.InitializeNeedleAsync();
-            var needleOk = Engines.NeedleReady;
-
-            // A: Chrome free text
-            if (chromeOk)
+            if (Engines.ChromeLifecycle.State == EngineState.Unavailable)
             {
-                await using var s = await Chrome.CreateSessionAsync(_system, temperature: 0, topK: 1);
-                var r = await s.PromptAsync(_input);
-                _results["A chrome-free-text"] = new(r.Ms, r.Text, null, null, r.Ok ? null : r.Error);
-                // D: feed A's text into Needle
-                if (needleOk && r.Ok)
-                {
-                    var tools = BuildWeatherTool();
-                    var t0 = System.Diagnostics.Stopwatch.StartNew();
-                    var comp = await Needle.CompileAsync($"User request: \"{_input}\"\nAssistant said: {r.Text}", tools,
-                        new NeedleCompilationOptions { MaxNewTokens = 1024 });
-                    t0.Stop();
-                    _results["D chrome-text-then-needle"] = new(t0.Elapsed.TotalMilliseconds, r.Text,
-                        JsonSerializer.Serialize(comp.Calls), comp.GetOutcome().ToString(), comp.Error);
-                }
-                // B: Chrome schema-constrained
-                await using var s2 = await Chrome.CreateSessionAsync(_system, temperature: 0, topK: 1);
-                using var schemaDoc = JsonDocument.Parse(_schemaText);
-                var r2 = await s2.PromptAsync(_input, new { responseConstraint = schemaDoc.RootElement });
-                string? structured = null; string? outcome = null;
-                if (r2.Ok && r2.Text is not null)
-                {
-                    try
-                    {
-                        using var doc = JsonDocument.Parse(r2.Text);
-                        structured = JsonSerializer.Serialize(doc.RootElement);
-                        outcome = SchemaValidator.Matches(doc.RootElement, schemaDoc.RootElement) ? "schema-valid" : "SCHEMA-INVALID";
-                    }
-                    catch { outcome = "not JSON"; }
-                }
-                _results["B chrome-schema"] = new(r2.Ms, r2.Text, structured, outcome, r2.Ok ? null : r2.Error);
+                _chromeSide = new ChromeSide { Error = $"Chrome unavailable: {Engines.ChromeError ?? Engines.ChromeAvailability}" };
+                return;
             }
-            // C: Needle direct
-            if (needleOk)
+
+            var schemaText = _mode == ExampleMode.Extraction
+                ? _schemaText
+                : ExampleTasks.BuildToolDecisionSchema(_toolsText);
+            using var schemaDoc = JsonDocument.Parse(schemaText);
+
+            var token = Engines.BeginChromeRun("comparison chrome");
+            _chromeRunning = true;
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            ChromeAiSession? session = null;
+            try
             {
-                var tools = BuildWeatherTool();
-                var t0 = System.Diagnostics.Stopwatch.StartNew();
-                var comp = await Needle.CompileAsync($"User request: \"{_input}\"", tools,
-                    new NeedleCompilationOptions { MaxNewTokens = 1024 });
-                t0.Stop();
-                _results["C needle-direct"] = new(t0.Elapsed.TotalMilliseconds, null,
-                    JsonSerializer.Serialize(comp.Calls), comp.GetOutcome().ToString() + $" (confidence {comp.Confidence?.ToString("0.###") ?? "n/a"})", comp.Error);
+                session = await Engines.CreateChromeSessionAsync(_systemPrompt, 0, 1);
+                _chromeSession = session;
+                var result = await session.PromptStructuredAsync(_input, schemaDoc.RootElement);
+                watch.Stop();
+                if (!Engines.IsChromeTokenCurrent(token)) return;
+
+                var side = new ChromeSide
+                {
+                    Raw = result.Text,
+                    Parsed = result.ParsedJson,
+                    Validation = result.ValidationMessage,
+                    Valid = result.SchemaValid,
+                    Error = result.Ok ? null : result.Error,
+                    Availability = Engines.ChromeAvailability,
+                    CreateMs = session.CreateMs,
+                    InferenceMs = result.Ms,
+                };
+                if (result.Ok && result.ParsedJson is not null && _expectedJson is not null)
+                    side.Comparison = ExpectedComparer.Compare(_expectedJson, result.ParsedJson);
+                _chromeSide = side;
+                Engines.CompleteChromeRun(token, result.Ok ? "success" : "failed");
+            }
+            finally
+            {
+                _chromeSession = null;
+                _chromeRunning = false;
+                if (session is not null) await session.DisposeAsync();
             }
         }
-        catch (Exception e) { _results["error"] = new(0, null, null, null, e.Message); }
-        finally { _busy = false; }
-    }
-
-    // REFINE-01 (R-05/R-16): bounded recovery after an error — engine reset + fresh run.
-    private async Task RecoverAsync()
-    {
-        try { await Needle.ResetEngineAsync(); } catch { /* engine may be uninitialized */ }
-        await RunAllAsync();
-    }
-
-    private static List<NeedleTool> BuildWeatherTool()
-    {
-        var schema = JsonDocument.Parse("""
-            { "type": "object",
-              "properties": {
-                "countries": { "type": "array", "items": { "type": "string", "pattern": "^[A-Z]{2}$" } },
-                "unit": { "type": "string", "enum": ["celsius", "fahrenheit"] }
-              },
-              "required": ["countries", "unit"], "additionalProperties": false }
-            """).RootElement;
-        return new List<NeedleTool>
+        catch (Exception e)
         {
-            NeedleTool.Create("get_weather", "Weather for ISO alpha-2 countries; empty array = abstain; unit defaults to celsius.", schema)
-        };
+            _chromeSide = new ChromeSide { Error = e.Message };
+        }
     }
+
+    private async Task RunNeedleAsync()
+    {
+        try
+        {
+            if (!Engines.NeedleInitialized && !await Engines.InitializeNeedleAsync())
+            {
+                _needleSide = new NeedleSide { Detail = null!, Error = Engines.NeedleError };
+                return;
+            }
+
+            var tools = BuildTools();
+            var token = Engines.BeginNeedleRun("comparison needle");
+            var detail = await Needle.CompileDetailedAsync(_input, tools,
+                new NeedleCompilationOptions { MaxNewTokens = _maxNewTokens });
+            if (!Engines.IsNeedleTokenCurrent(token)) return;
+
+            var side = new NeedleSide
+            {
+                Detail = detail,
+                Outcome = detail.Compilation.GetOutcome(),
+                Parsed = BuildParsed(detail),
+            };
+            if (side.Parsed is not null && _expectedJson is not null)
+                side.Comparison = ExpectedComparer.Compare(_expectedJson, side.Parsed);
+            _needleSide = side;
+            Engines.CompleteNeedleRun(token, detail.Compilation.Success ? "success" : "failed");
+        }
+        catch (Exception e)
+        {
+            _needleSide = new NeedleSide { Detail = null!, Error = e.Message };
+        }
+    }
+
+    private List<NeedleTool> BuildTools()
+    {
+        if (_mode == ExampleMode.Extraction)
+        {
+            using var doc = JsonDocument.Parse(_schemaText);
+            return [NeedleTool.Create("extract", "Extract the object described by the schema from the user's message. Never invent values.", doc.RootElement.Clone())];
+        }
+        var tools = JsonSerializer.Deserialize<List<NeedleTool>>(_toolsText,
+            new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+        if (tools is null || tools.Count == 0) throw new InvalidOperationException("tools JSON must be a non-empty array");
+        return tools;
+    }
+
+    private string? BuildParsed(BrowserNeedleResult detail)
+    {
+        var calls = detail.Compilation.Calls;
+        if (calls.Count == 0) return null;
+        var call = calls[0];
+        if (_mode == ExampleMode.Extraction)
+            return JsonSerializer.Serialize(call.Arguments, new JsonSerializerOptions { WriteIndented = true });
+        var node = new JsonObject { ["tool"] = call.Name, ["arguments"] = JsonNode.Parse(call.Arguments.GetRawText()) };
+        return node.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
+    }
+
+    private async Task StopChromeAsync()
+    {
+        if (Engines.CancelChromeRun("user aborted comparison chrome run"))
+        {
+            var session = _chromeSession;
+            if (session is not null) await session.AbortAsync();
+        }
+    }
+
+    private async Task ResetNeedleAsync()
+    {
+        try { await Engines.ResetNeedleEngineAsync(); }
+        catch (Exception e) { _error = e.Message; }
+    }
+
+    private async Task ExportAsync()
+    {
+        var env = await Environment.GetAsync();
+        var snapshot = ResultExporter.ToSnapshot(env);
+        ExperimentRecord? chromeRecord = null;
+        if (_chromeSide is not null)
+        {
+            chromeRecord = ExperimentSerializer.Build(
+                EngineId.Chrome, _example, _input, _systemPrompt,
+                _mode == ExampleMode.Extraction ? _schemaText : null,
+                _mode == ExampleMode.ToolSelection ? _toolsText : null,
+                _expectedJson, ChromeTaskText,
+                _chromeSide.Error is null ? "success" : "failed",
+                _chromeSide.Raw, _chromeSide.Parsed is null ? null : JsonNode.Parse(_chromeSide.Parsed),
+                new RunTiming { InitMs = _chromeSide.CreateMs, InferenceMs = _chromeSide.InferenceMs },
+                new ValidationSummary { Ran = _chromeSide.Parsed is not null, Valid = _chromeSide.Valid == true, Errors = string.IsNullOrWhiteSpace(_chromeSide.Validation) ? Array.Empty<string>() : new[] { _chromeSide.Validation! } },
+                chrome: new ChromeDetails { Availability = _chromeSide.Availability, Temperature = 0, TopK = 1, AbortSupported = true },
+                environment: snapshot);
+        }
+
+        ExperimentRecord? needleRecord = null;
+        if (_needleSide?.Detail is not null)
+        {
+            needleRecord = ExperimentSerializer.Build(
+                EngineId.Needle, _example, _input, "", _mode == ExampleMode.Extraction ? _schemaText : null,
+                _mode == ExampleMode.ToolSelection ? _toolsText : null, _expectedJson, NeedleTaskText,
+                _needleSide.Detail.Compilation.Success ? "success" : "failed",
+                _needleSide.Detail.RawEnvelope, _needleSide.Parsed is null ? null : JsonNode.Parse(_needleSide.Parsed),
+                new RunTiming { InitMs = (Engines.NeedleInitMs ?? 0) + _needleSide.Detail.SessionInitMs, InferenceMs = _needleSide.Detail.Ms },
+                new ValidationSummary { Ran = _needleSide.Parsed is not null, Valid = _needleSide.Comparison?.Match == true },
+                needle: new NeedleDetails
+                {
+                    Confidence = _needleSide.Detail.Compilation.Confidence,
+                    Rc = _needleSide.Detail.Rc,
+                    GeneratedTokens = _needleSide.Detail.Rc,
+                    MaxNewTokens = _needleSide.Detail.MaxNewTokens,
+                    ErrorCode = _needleSide.Detail.EnvelopeErrorCode,
+                    OutcomeClass = _needleSide.Outcome.ToString(),
+                    WasSuppressed = _needleSide.Detail.Compilation.SuppressedCalls.Count > 0,
+                    ToolCount = _needleSide.Detail.Compilation.Calls.Count,
+                },
+                environment: snapshot);
+        }
+
+        var stamp = DateTimeOffset.UtcNow.ToLocalTime().ToString("yyyyMMdd-HHmmss");
+        var payload = new
+        {
+            app_version = AppInfo.Version,
+            generated_at_utc = DateTimeOffset.UtcNow,
+            example = _example?.Id,
+            mode = _mode.ToString(),
+            input = _input,
+            expected = _expectedJson,
+            chrome = chromeRecord,
+            needle = needleRecord,
+            note = "Engines ran independently; no Chrome output was fed into Needle.",
+        };
+        if (chromeRecord is not null) Exporter.Add(chromeRecord);
+        if (needleRecord is not null) Exporter.Add(needleRecord);
+        await Exporter.ExportPayloadAsync($"lai-comparison-{_example?.Id ?? "run"}-{stamp}.json", payload);
+    }
+
+    public void Dispose() => Engines.Changed -= OnChanged;
 }

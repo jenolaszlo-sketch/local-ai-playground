@@ -7,8 +7,8 @@
     </Found>
     <NotFound>
         <LayoutView Layout="@typeof(Layout.MainLayout)">
-            <h1>Not found</h1>
-            <p>Go back to the <a href="">home page</a>.</p>
+            <h1>Page not found</h1>
+            <p>This is a static, fragment-routed playground. Use the navigation above, or start from the <a href="#/">overview</a>.</p>
         </LayoutView>
     </NotFound>
 </Router>
@@ -16,7 +16,7 @@
 @code {
     protected override async Task OnInitializedAsync()
     {
-        // Apply any fragment route (#/needle) on entry so deep links work on a static host.
+        // Apply any fragment route (#/needle?example=…) on entry so deep links work on a static host.
         await Routing.InitializeAsync();
     }
 }

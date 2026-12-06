@@ -1,0 +1,411 @@
+{
+  "experiment": "impl01-static-subpath-smoke",
+  "app": "LOCAL-AI-PLAYGROUND-IMPL-01",
+  "startedUtc": "2026-12-06T06:14:37.413Z",
+  "base": "http://127.0.0.1:8327/local-ai-playground",
+  "browser": "Chrome/158.0.8127.108",
+  "protocol": "1.3",
+  "steps": {
+    "static": {
+      "homeHeading": "Two local AI engines, one honest playground.",
+      "href": "http://127.0.0.1:8327/local-ai-playground/",
+      "baseHref": "/local-ai-playground/",
+      "baseUri": "http://127.0.0.1:8327/local-ai-playground/",
+      "secureContext": true,
+      "title": "Local AI Playground — Chrome Nano vs Cactus Needle",
+      "navItems": [
+        "Overview",
+        "Examples",
+        "Chrome",
+        "Structured",
+        "Needle",
+        "Compare",
+        "Diagnostics"
+      ],
+      "skipLink": "#main",
+      "landmarks": [
+        "header",
+        "nav",
+        "main",
+        "footer"
+      ],
+      "theme": "dark",
+      "laiChrome": "object",
+      "laiNeedle": "object",
+      "laiEnv": "object",
+      "favicon": "data:image/svg+xml,%3Csvg xmlns='http://",
+      "webdriver": false,
+      "screenshot": "D:\\projects\\local-ai-playground\\research\\impl-01\\screenshots\\01-overview-dark.png"
+    },
+    "theme": {
+      "theme": "light",
+      "screenshot": "D:\\projects\\local-ai-playground\\research\\impl-01\\screenshots\\02-overview-light.png"
+    },
+    "responsive": {
+      "screenshot": "D:\\projects\\local-ai-playground\\research\\impl-01\\screenshots\\03-overview-mobile.png"
+    },
+    "chromeProbe": {
+      "present": true,
+      "availability": "available",
+      "staticMembers": [
+        "length",
+        "name",
+        "prototype",
+        "availability",
+        "create"
+      ],
+      "prototypeMembers": [
+        "contextUsage",
+        "contextWindow",
+        "oncontextoverflow",
+        "append",
+        "clone",
+        "destroy",
+        "measureContextUsage",
+        "prompt",
+        "promptStreaming",
+        "constructor"
+      ],
+      "error": null
+    },
+    "chat": {
+      "turns": [
+        {
+          "role": "user",
+          "text": "In one short sentence: what is a local AI playground?",
+          "meta": "You"
+        },
+        {
+          "role": "assistant",
+          "text": "A local AI playground is a software setup that lets you experiment with AI models on your own computer without relying on the internet or cloud services.",
+          "meta": "Chrome· 3561 ms"
+        }
+      ],
+      "status": "3561 ms · 28 chunks",
+      "raw": "A local AI playground is a software setup that lets you experiment with AI models on your own computer without relying on the internet or cloud services.",
+      "error": null,
+      "screenshot": "D:\\projects\\local-ai-playground\\research\\impl-01\\screenshots\\04-chrome-chat.png"
+    },
+    "cancellation": {
+      "stopClick": "clicked",
+      "status": "response discarded (cancelled or superseded)"
+    },
+    "structured": {
+      "text": "Chrome structured response\n5221 ms inference · 701 ms session create · 5943 ms total\nRaw response\n{\"countries\": [\"HU\", \"AT\", \"PH\"], \"unit\": \"celsius\", \"clarification\": \"Temperature forecast for Hungary, Austria, and the Philippines.\"}\nParsed JSON\n{\n  \"countries\": [\n    \"HU\",\n    \"AT\",\n    \"PH\"\n  ],\n  \"unit\": \"celsius\",\n  \"clarification\": \"Temperature forecast for Hungary, Austria, and the Philippines.\"\n}\n\nvalid against the supplied schema (schema validity does not imply semantic correctness)\n\nSchema-valid is not the same as correct (R-03). The comparison is informational and never blocks a run.",
+      "raw": "{\"countries\": [\"HU\", \"AT\", \"PH\"], \"unit\": \"celsius\", \"clarification\": \"Temperature forecast for Hungary, Austria, and the Philippines.\"}",
+      "ok": true,
+      "screenshot": "D:\\projects\\local-ai-playground\\research\\impl-01\\screenshots\\05-chrome-structured.png"
+    },
+    "needleInit": {
+      "hasRun": true,
+      "enabled": true,
+      "initEnabled": true
+    },
+    "needle": {
+      "text": "Needle result\nengine init 441 ms · session init 622 ms · inference 477 ms\nRaw response\n{\"type\":\"call\",\"success\":true,\"error\":null,\"error_code\":null,\"reason\":null,\"function_calls\":[{\"name\":\"cancel_reservation\",\"arguments\":{\"reservation_id\":\"ABC-123\"}}],\"suppressed_calls\":[],\"reasoning\":\"reservation_id 'ABC-123' from query.\",\"confidence\":0.9660,\"prefill_tps\":131.6,\"decode_tps\":106.4,\"peak_ram_mb\":-2097152.0,\"validation\":{\"ungrounded\":[],\"negation\":false}}\nParsed JSON\n{\n  \"tool\": \"cancel_reservation\",\n  \"arguments\": {\n    \"reservation_id\": \"ABC-123\"\n  }\n}\n\nMatches the expected result semantically.\n\nOutcome and diagnostics\noutcome label: Success (policy minimum confidence 0.80; R-08)\nconfidence: 0.9660 · rc: 37 / 1024\nenvelope error_code: none · accepted calls: 1 · rejected: 0 · suppressed: 0\nnative validation: negation=False · ungrounded=[]\nAccepted calls (displayed, never executed)\ncancel_reservation({\"reservation_id\":\"ABC-123\"})\nReasoning\nreservation_id 'ABC-123' from query.\nExpected (semantic comparison)\n{\"tool\":\"cancel_reservation\",\"arguments\":{\"reservation_id\":\"ABC-123\"}}\nParsed compilation object\n\nGenerated tool calls are data. This application never executes them.",
+      "raw": "{\"type\":\"call\",\"success\":true,\"error\":null,\"error_code\":null,\"reason\":null,\"function_calls\":[{\"name\":\"cancel_reservation\",\"arguments\":{\"reservation_id\":\"ABC-123\"}}],\"suppressed_calls\":[],\"reasoning\":\"reservation_id 'ABC-123' from query.\",\"confidence\":0.9660,\"prefill_tps\":131.6,\"decode_tps\":106.4,\"peak_ram_mb\":-2097152.0,\"validation\":{\"ungrounded\":[],\"negation\":false}}",
+      "neverExecutedNotice": true,
+      "provenance": null,
+      "screenshot": "D:\\projects\\local-ai-playground\\research\\impl-01\\screenshots\\06-needle-result.png"
+    },
+    "compare": {
+      "text": "Chrome · structured\nChrome · ready\n\navailability available · session 541 ms · inference 7595 ms\n\nRaw response\n{\"tool\": \"cancel_reservation\", \"arguments\": {\"reservation_id\": \"ABC-123\"}, \"reasoning\": \"The user explicitly requested to cancel reservation ABC-123.  This falls directly under the 'cancel_reservation' tool's functionality.\"}\nParsed\n{\n  \"tool\": \"cancel_reservation\",\n  \"arguments\": {\n    \"reservation_id\": \"ABC-123\"\n  },\n  \"reasoning\": \"The user explicitly requested to cancel reservation ABC-123.  This falls directly under the \\u0027cancel_reservation\\u0027 tool\\u0027s functionality.\"\n}\n\nvalid against the supplied schema (schema validity does not imply semantic correctness)\n\nExpected: differs\n\n$.reasoning: unexpected property in actual\nNeedle · native tools\nNeedle · ready\n\nengine init 441 ms · session init 9 ms · inference 462 ms\n\nRaw envelope\n{\"type\":\"call\",\"success\":true,\"error\":null,\"error_code\":null,\"reason\":null,\"function_calls\":[{\"name\":\"cancel_reservation\",\"arguments\":{\"reservation_id\":\"ABC-123\"}}],\"suppressed_calls\":[],\"reasoning\":\"reservation_id 'ABC-123' from query.\",\"confidence\":0.9660,\"prefill_tps\":128.1,\"decode_tps\":107.7,\"peak_ram_mb\":-2097152.0,\"validation\":{\"ungrounded\":[],\"negation\":false}}\nParsed\n{\n  \"tool\": \"cancel_reservation\",\n  \"arguments\": {\n    \"reservation_id\": \"ABC-123\"\n  }\n}\n\noutcome Success · confidence 0.9660 · rc 37 / 1024\n\nExpected: semantic match",
+      "hasPipelineDefault": false,
+      "notes": true,
+      "screenshot": "D:\\projects\\local-ai-playground\\research\\impl-01\\screenshots\\07-compare.png"
+    },
+    "diagnostics": {
+      "exportClick": "clicked",
+      "exported": {
+        "file": "lai-diagnostics-20261206-071514.json",
+        "bytes": 15935
+      },
+      "tables": 4,
+      "screenshot": "D:\\projects\\local-ai-playground\\research\\impl-01\\screenshots\\08-diagnostics.png"
+    },
+    "deepLink": {
+      "hash": "#/needle?example=extract-invoice",
+      "input": "Invoice INV-2041 from Acme Kft dated 2026-12-01, net 14000 HUF plus 27% VAT, payment due 2026-12-15."
+    },
+    "offlineCache": {
+      "cachedArtifacts": [
+        "http://127.0.0.1:8327/local-ai-playground/artifacts/wasm-4.1.4/cactus.js",
+        "http://127.0.0.1:8327/local-ai-playground/artifacts/wasm-4.1.4/cactus.wasm",
+        "http://127.0.0.1:8327/local-ai-playground/artifacts/model/needle3.cact"
+      ],
+      "init": {
+        "ok": true,
+        "bootMs": 87.6,
+        "loadMs": 74.6,
+        "cached": true,
+        "provenanceJson": "{\"engine\":{\"name\":\"Cactus\",\"version\":\"4.1.4\",\"repository\":\"Cactus-Compute/cactus\",\"revision\":\"f4ab2741203a282c6e7b89983de2b5e5b2e805a8\",\"license\":\"Apache-2.0\",\"js\":{\"source\":\"cache:http://127.0.0.1:8327/local-ai-playground/artifacts/wasm-4.1.4/cactus.js\",\"size\":62247,\"sha256\":\"707341e44776ab0eb8dfc8f6a579ed5ac41e2ffc6419a18012f61619a6dfc70c\",\"cached\":true},\"wasm\":{\"source\":\"cache:http://127.0.0.1:8327/local-ai-playground/artifacts/wasm-4.1.4/cactus.wasm\",\"size\":1274011,\"sha256\":\"fae56a5aae883224e8b196d2bc2fcd6ba1db5347ed2fcfd733f545775c7d3be0\",\"cached\":true}},\"model\":{\"name\":\"needle3.cact\",\"repository\":\"Cactus-Compute/needle3\",\"revision\":\"d6c7d6a2e9655505e0f8e23339356dd1705900eb\",\"license\":\"Apache-2.0\",\"source\":\"cache:http://127.0.0.1:8327/local-ai-playground/artifacts/model/needle3.cact\",\"size\":35335380,\"sha256\":\"c9d915eca282ed42d1a09b143b592adb4cc6744ffe2d294adf5cfc5548170c38\",\"cached\":true},\"verifiedAgainst\":\"CactusNeedleSharp 0.3.0 pins (commit a6be373): size + SHA-256 match\",\"cache\":{\"name\":\"lai-artifacts-v1\",\"allCached\":true}}",
+        "error": null
+      },
+      "session": {
+        "ok": true,
+        "handle": 3,
+        "ms": 432.2,
+        "error": null
+      },
+      "complete": {
+        "ok": true,
+        "rc": 13,
+        "raw": "{\"type\":\"call\",\"success\":true,\"error\":null,\"error_code\":null,\"reason\":null,\"function_calls\":[],\"suppressed_calls\":[],\"reasoning\":\"No weather tool available.\",\"confidence\":0.8918,\"prefill_tps\":134.6,\"decode_tps\":103.1,\"peak_ram_mb\":0.0}",
+        "ms": 233.1,
+        "truncated": false
+      }
+    }
+  },
+  "assertions": [
+    {
+      "name": "boots under /local-ai-playground/",
+      "ok": true,
+      "detail": "Two local AI engines, one honest playground."
+    },
+    {
+      "name": "base href is the Pages subpath",
+      "ok": true,
+      "detail": "/local-ai-playground/"
+    },
+    {
+      "name": "interop surfaces loaded",
+      "ok": true,
+      "detail": {
+        "href": "http://127.0.0.1:8327/local-ai-playground/",
+        "baseHref": "/local-ai-playground/",
+        "baseUri": "http://127.0.0.1:8327/local-ai-playground/",
+        "secureContext": true,
+        "title": "Local AI Playground — Chrome Nano vs Cactus Needle",
+        "navItems": [
+          "Overview",
+          "Examples",
+          "Chrome",
+          "Structured",
+          "Needle",
+          "Compare",
+          "Diagnostics"
+        ],
+        "skipLink": "#main",
+        "landmarks": [
+          "header",
+          "nav",
+          "main",
+          "footer"
+        ],
+        "theme": "dark",
+        "laiChrome": "object",
+        "laiNeedle": "object",
+        "laiEnv": "object",
+        "favicon": "data:image/svg+xml,%3Csvg xmlns='http://",
+        "webdriver": false
+      }
+    },
+    {
+      "name": "seven primary routes",
+      "ok": true,
+      "detail": [
+        "Overview",
+        "Examples",
+        "Chrome",
+        "Structured",
+        "Needle",
+        "Compare",
+        "Diagnostics"
+      ]
+    },
+    {
+      "name": "Chrome Prompt API present",
+      "ok": true,
+      "detail": {
+        "present": true,
+        "availability": "available",
+        "staticMembers": [
+          "length",
+          "name",
+          "prototype",
+          "availability",
+          "create"
+        ],
+        "prototypeMembers": [
+          "contextUsage",
+          "contextWindow",
+          "oncontextoverflow",
+          "append",
+          "clone",
+          "destroy",
+          "measureContextUsage",
+          "prompt",
+          "promptStreaming",
+          "constructor"
+        ],
+        "error": null
+      }
+    },
+    {
+      "name": "chat send enabled",
+      "ok": true,
+      "detail": "clicked"
+    },
+    {
+      "name": "Chrome produced a non-empty streamed answer",
+      "ok": true,
+      "detail": {
+        "turns": [
+          {
+            "role": "user",
+            "text": "In one short sentence: what is a local AI playground?",
+            "meta": "You"
+          },
+          {
+            "role": "assistant",
+            "text": "A local AI playground is a software setup that lets you experiment with AI models on your own computer without relying on the internet or cloud services.",
+            "meta": "Chrome· 3561 ms"
+          }
+        ],
+        "status": "3561 ms · 28 chunks",
+        "raw": "A local AI playground is a software setup that lets you experiment with AI models on your own computer without relying on the internet or cloud services.",
+        "error": null,
+        "screenshot": "D:\\projects\\local-ai-playground\\research\\impl-01\\screenshots\\04-chrome-chat.png"
+      }
+    },
+    {
+      "name": "Stop control accepted the cancellation",
+      "ok": true,
+      "detail": "response discarded (cancelled or superseded)"
+    },
+    {
+      "name": "structured run enabled",
+      "ok": true,
+      "detail": "clicked"
+    },
+    {
+      "name": "structured response parsed",
+      "ok": true,
+      "detail": "Chrome structured response\n5221 ms inference · 701 ms session create · 5943 ms total\nRaw response\n{\"countries\": [\"HU\", \"AT\", \"PH\"], \"unit\": \"celsius\", \"clarification\": \"Temperature forecast for Hungary, Austria, and the Philippines.\"}\nParsed JSON\n{\n  \"countries\": [\n    \"HU\",\n    \"AT\",\n    \"PH\"\n  ],\n  \"unit\": \"celsius\",\n  \"clarification\": \"Temperature forecast for Hungary, Austria, and the Philippines.\"\n}\n\nvalid against the supplied schema (schema validity does not imply semantic correctness)\n\nSchema-valid is not the same as correct (R-03). The comparison is informational and never blocks a run"
+    },
+    {
+      "name": "needle run enabled",
+      "ok": true,
+      "detail": "clicked"
+    },
+    {
+      "name": "Needle returned an outcome",
+      "ok": true,
+      "detail": "Needle result\nengine init 441 ms · session init 622 ms · inference 477 ms\nRaw response\n{\"type\":\"call\",\"success\":true,\"error\":null,\"error_code\":null,\"reason\":null,\"function_calls\":[{\"name\":\"cancel_reservation\",\"arguments\":{\"reservation_id\":\"ABC-123\"}}],\"suppressed_calls\":[],\"reasoning\":\"reservation_id 'ABC-123' from query.\",\"confidence\":0.9660,\"prefill_tps\":131.6,\"decode_tps\":106.4,\"peak_ram_mb\":-2097152.0,\"validation\":{\"ungrounded\":[],\"negation\":false}}\nParsed JSON\n{\n  \"tool\": \"cancel_reservation\",\n  \"arguments\": {\n    \"reservation_id\": \"ABC-123\"\n  }\n}\n\nMatches the expected result semantically.\n\nOutcome and diagnostics\noutcome label: Success (policy minimum confidence 0.80; R-08)\nconfidence: 0.9660 · rc: 37 / 1024\nenvelope error_code: none · accepted calls: 1 · rejected: 0 · suppressed: 0\n"
+    },
+    {
+      "name": "Needle produced a typed, non-executed tool call",
+      "ok": true,
+      "detail": "Needle result\nengine init 441 ms · session init 622 ms · inference 477 ms\nRaw response\n{\"type\":\"call\",\"success\":true,\"error\":null,\"error_code\":null,\"reason\":null,\"function_calls\":[{\"name\":\"cancel_reservation\",\"arguments\":{\"reservation_id\":\"ABC-123\"}}],\"suppressed_calls\":[],\"reasoning\":\"reservation_id 'ABC-123' from query.\",\"confidence\":0.9660,\"prefill_tps\":131.6,\"decode_tps\":106.4,\"peak_ram_mb\":-2097152.0,\"validation\":{\"ungrounded\":[],\"negation\":false}}\nParsed JSON\n{\n  \"tool\": \"cancel_reservation\",\n  \"arguments\": {\n    \"reservation_id\": \"ABC-123\"\n  }\n}\n\nMatches the expected result semantically.\n\nOutcome and diagnostics\noutcome label: Success (policy minimum confidence 0.80; R-08)\nconfidence: 0.9660 · rc: 37 / 1024\nenvelope error_code: none · accepted calls: 1 · rejected: 0 · suppressed: 0\n"
+    },
+    {
+      "name": "Needle page states calls are never executed",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "comparison run enabled",
+      "ok": true,
+      "detail": "clicked"
+    },
+    {
+      "name": "comparison shows both engine columns",
+      "ok": true,
+      "detail": "Chrome · structured\nChrome · ready\n\navailability available · session 541 ms · inference 7595 ms\n\nRaw response\n{\"tool\": \"cancel_reservation\", \"arguments\": {\"reservation_id\": \"ABC-123\"}, \"reasoning\": \"The user explicitly requested to cancel reservation ABC-123.  This falls directly under the 'cancel_reservation' tool's functionality.\"}\nParsed\n{\n  \"tool\": \"cancel_reservation\",\n  \"arguments\": {\n    \"reservation_id\": \"ABC-123\"\n  },\n  \"reasoning\": \"The user explicitly requested to cancel reservation ABC-123.  This falls directly under the \\u0027cancel_reservation\\u0027 tool\\u0027s functionality.\"\n}\n\nvalid against the supplied schema (schema validity does not imply semantic correctness)\n\nExpected: differs\n\n$.reasoning: unexpected property in actual\nNeedle · native tools\nNeedle · ready\n\nengine ini"
+    },
+    {
+      "name": "diagnostics JSON export produced a local file",
+      "ok": true,
+      "detail": {
+        "exportClick": "clicked",
+        "exported": {
+          "file": "lai-diagnostics-20261206-071514.json",
+          "bytes": 15935
+        },
+        "tables": 4,
+        "screenshot": "D:\\projects\\local-ai-playground\\research\\impl-01\\screenshots\\08-diagnostics.png"
+      }
+    },
+    {
+      "name": "fragment deep link loads the example",
+      "ok": true,
+      "detail": {
+        "hash": "#/needle?example=extract-invoice",
+        "input": "Invoice INV-2041 from Acme Kft dated 2026-12-01, net 14000 HUF plus 27% VAT, payment due 2026-12-15."
+      }
+    },
+    {
+      "name": "artifacts were cached",
+      "ok": true,
+      "detail": [
+        "http://127.0.0.1:8327/local-ai-playground/artifacts/wasm-4.1.4/cactus.js",
+        "http://127.0.0.1:8327/local-ai-playground/artifacts/wasm-4.1.4/cactus.wasm",
+        "http://127.0.0.1:8327/local-ai-playground/artifacts/model/needle3.cact"
+      ]
+    },
+    {
+      "name": "offline re-initialization used cached, re-verified artifacts",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "bootMs": 87.6,
+        "loadMs": 74.6,
+        "cached": true,
+        "provenanceJson": "{\"engine\":{\"name\":\"Cactus\",\"version\":\"4.1.4\",\"repository\":\"Cactus-Compute/cactus\",\"revision\":\"f4ab2741203a282c6e7b89983de2b5e5b2e805a8\",\"license\":\"Apache-2.0\",\"js\":{\"source\":\"cache:http://127.0.0.1:8327/local-ai-playground/artifacts/wasm-4.1.4/cactus.js\",\"size\":62247,\"sha256\":\"707341e44776ab0eb8dfc8f6a579ed5ac41e2ffc6419a18012f61619a6dfc70c\",\"cached\":true},\"wasm\":{\"source\":\"cache:http://127.0.0.1:8327/local-ai-playground/artifacts/wasm-4.1.4/cactus.wasm\",\"size\":1274011,\"sha256\":\"fae56a5aae883224e8b196d2bc2fcd6ba1db5347ed2fcfd733f545775c7d3be0\",\"cached\":true}},\"model\":{\"name\":\"needle3.cact\",\"repository\":\"Cactus-Compute/needle3\",\"revision\":\"d6c7d6a2e9655505e0f8e23339356dd1705900eb\",\"license\":\"Apache-2.0\",\"source\":\"cache:http://127.0.0.1:8327/local-ai-playground/artifacts/model/needle3.cact\",\"size\":35335380,\"sha256\":\"c9d915eca282ed42d1a09b143b592adb4cc6744ffe2d294adf5cfc5548170c38\",\"cached\":true},\"verifiedAgainst\":\"CactusNeedleSharp 0.3.0 pins (commit a6be373): size + SHA-256 match\",\"cache\":{\"name\":\"lai-artifacts-v1\",\"allCached\":true}}",
+        "error": null
+      }
+    },
+    {
+      "name": "Needle still inferred offline",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "rc": 13,
+        "raw": "{\"type\":\"call\",\"success\":true,\"error\":null,\"error_code\":null,\"reason\":null,\"function_calls\":[],\"suppressed_calls\":[],\"reasoning\":\"No weather tool available.\",\"confidence\":0.8918,\"prefill_tps\":134.6,\"decode_tps\":103.1,\"peak_ram_mb\":0.0}",
+        "ms": 233.1,
+        "truncated": false
+      }
+    },
+    {
+      "name": "no non-200 static responses",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "no requests outside the app origin",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "no console errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "consoleErrors": [],
+  "network": {
+    "total": 60,
+    "non200": [],
+    "external": [],
+    "artifacts": [
+      {
+        "url": "/artifacts/wasm-4.1.4/cactus.js",
+        "status": 200,
+        "mime": "text/javascript"
+      },
+      {
+        "url": "/artifacts/wasm-4.1.4/cactus.wasm",
+        "status": 200,
+        "mime": "application/wasm"
+      },
+      {
+        "url": "/artifacts/model/needle3.cact",
+        "status": 200,
+        "mime": "application/octet-stream"
+      }
+    ],
+    "framework": 52
+  },
+  "finishedUtc": "2026-12-06T06:15:16.121Z",
+  "finished": true
+}

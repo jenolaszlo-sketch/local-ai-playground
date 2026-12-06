@@ -5,10 +5,11 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
-    <!-- Experimental feasibility prototype for LOCAL-AI-PLAYGROUND-FEAS-01.
-         Deployment target mirrors policy-playground's GitHub Pages project-site
-         subpath (/local-ai-playground/). No AOT, no native static linking: the
-         Cactus engine arrives as the upstream wasm artifact via JS interop. -->
+    <!-- Public-facing browser playground for LOCAL-AI-PLAYGROUND-IMPL-01.
+         Two independent local engines (Chrome Prompt API / Cactus Needle WASM),
+         no backend, static GitHub Pages project-site target
+         (/local-ai-playground/). No AOT, no native static linking: the Cactus
+         engine arrives as the pinned upstream WASM artifact via JS interop. -->
   </PropertyGroup>
 
   <ItemGroup>
@@ -17,6 +18,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\ExperimentalAdapters\ExperimentalAdapters.csproj" />
+    <ProjectReference Include="..\PlaygroundCore\PlaygroundCore.csproj" />
   </ItemGroup>
 
 </Project>

@@ -139,6 +139,16 @@ public sealed class ChromeAiSession : IAsyncDisposable
         catch (JSDisconnectedException) { /* runtime already gone */ }
     }
 
+    /// <summary>
+    /// Abort the in-flight prompt of this session (FEAS-01 E-01: the Prompt API honours
+    /// AbortSignal and rejects with AbortError). The session remains usable afterwards.
+    /// </summary>
+    public async ValueTask AbortAsync()
+    {
+        try { await _js.InvokeVoidAsync("laiChrome.abort", Handle); }
+        catch (JSDisconnectedException) { /* runtime already gone */ }
+    }
+
     public async ValueTask DisposeAsync() => await DestroyAsync();
 
     private sealed class StreamCallback

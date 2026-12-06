@@ -1,16 +1,70 @@
 @inherits LayoutComponentBase
+@inject BrowserEnvironment Environment
+
+<a class="skip-link" href="#main">Skip to content</a>
+
 <div class="page">
-    <nav class="nav">
-        <HashNavLink Route="" MatchAll="true">Local AI Playground (experimental)</HashNavLink>
-        <HashNavLink Route="chat">Chat</HashNavLink>
-        <HashNavLink Route="structured">Structured output</HashNavLink>
-        <HashNavLink Route="needle">Needle</HashNavLink>
-        <HashNavLink Route="compare">Compare</HashNavLink>
-        <HashNavLink Route="scenarios">Scenarios</HashNavLink>
-    </nav>
-    <main>@Body</main>
-    <footer>
-        LOCAL-AI-PLAYGROUND (FEAS-01 baseline + REFINE-01 refinements). All inference runs locally in the
-        browser (Chrome Prompt API / Cactus WASM + Needle 3). No generated tool call is ever executed.
+    <header class="site-header">
+        <a class="brand" href="#/" aria-label="Local AI Playground home">
+            <span class="brand-mark" aria-hidden="true">◇</span>
+            <span class="brand-text">
+                <strong>Local AI Playground</strong>
+                <small>Chrome Nano · Cactus Needle</small>
+            </span>
+        </a>
+        <nav class="nav" aria-label="Primary">
+            <HashNavLink Route="" MatchAll="true">Overview</HashNavLink>
+            <HashNavLink Route="examples">Examples</HashNavLink>
+            <HashNavLink Route="chat">Chrome</HashNavLink>
+            <HashNavLink Route="structured">Structured</HashNavLink>
+            <HashNavLink Route="needle">Needle</HashNavLink>
+            <HashNavLink Route="compare">Compare</HashNavLink>
+            <HashNavLink Route="diagnostics">Diagnostics</HashNavLink>
+        </nav>
+        <button class="theme-toggle" @onclick="ToggleThemeAsync"
+                aria-label="Toggle light and dark theme" title="Toggle theme">
+            <span aria-hidden="true">@(_theme == "light" ? "☾" : "☀")</span>
+        </button>
+    </header>
+
+    <div class="engine-strip" aria-label="Engine status">
+        <EngineBadge Engine="EngineId.Chrome" />
+        <EngineBadge Engine="EngineId.Needle" />
+        <span class="strip-note">both engines run locally · nothing is uploaded</span>
+    </div>
+
+    <main id="main">@Body</main>
+
+    <footer class="site-footer">
+        <div>
+            <p>
+                Built with Chrome's Prompt API and
+                <a href="https://github.com/Cactus-Compute/cactus" rel="noopener">Cactus</a> /
+                <a href="https://github.com/Cactus-Compute/needle3" rel="noopener">Needle</a> (Apache-2.0).
+                Independent project; no endorsement by Google or Cactus Compute is implied.
+            </p>
+            <p class="muted">Version @AppInfo.Version · generated tool calls are never executed · exports are user-initiated.</p>
+        </div>
+        <nav class="footer-links" aria-label="Secondary">
+            <a href="#/examples">Examples</a>
+            <a href="#/diagnostics">Diagnostics</a>
+            <a href="https://developer.chrome.com/docs/ai/prompt-api" rel="noopener">Prompt API docs</a>
+        </nav>
     </footer>
 </div>
+
+@code {
+    private string _theme = "dark";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        _theme = await Environment.GetThemeAsync();
+        StateHasChanged();
+    }
+
+    private async Task ToggleThemeAsync()
+    {
+        _theme = await Environment.ToggleThemeAsync();
+    }
+}

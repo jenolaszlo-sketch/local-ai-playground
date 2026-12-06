@@ -1,109 +1,249 @@
 @page "/structured"
-@inject ChromeAiClient Chrome
-@implements IAsyncDisposable
-@using System.Text.Json
+@inject EngineRegistry Engines
+@inject ResultExporter Exporter
+@inject BrowserEnvironment Environment
 
-<h1>Structured output — Chrome AI + JSON Schema</h1>
+<header class="page-head">
+    <p class="eyebrow">Chrome · responseConstraint</p>
+    <h1>Structured output</h1>
+    <p class="lede">
+        Force a JSON shape with a per-call <code>responseConstraint</code> — the only schema
+        mechanism Chrome 158 actually enforces (R-02). The response is parsed and validated
+        locally against the same schema; validation is deterministic and fail-closed.
+    </p>
+    <EngineBadge Engine="EngineId.Chrome" />
+</header>
 
-<div class="card">
-    <div class="label">System prompt</div>
-    <textarea rows="3" @bind="_system"></textarea>
-    <div class="label">Prompt</div>
-    <textarea rows="2" @bind="_prompt"></textarea>
-    <div class="label">JSON Schema (editable)</div>
-    <textarea rows="10" @bind="_schemaText"></textarea>
-    <button @onclick="RunAsync" disabled="@_busy">Run constrained (responseConstraint)</button>
-    <button class="secondary" @onclick="ResetAsync">New session</button>
-    <button class="secondary" @onclick="ShowContextAsync" disabled="@(_session is null)">Context</button>
-</div>
-@if (_context is not null)
+<ExamplePicker Id="structured-example" SelectedId="@_example?.Id" Engine="ExampleEngines.Chrome" OnSelect="LoadExampleAsync" />
+@if (_example is not null)
 {
-    <p class="label">contextUsage: @_context.ContextUsage / contextWindow: @_context.ContextWindow (session created in @_createMs ms)</p>
+    <p class="hint">@_example.Notes</p>
 }
+
+<section class="card">
+    <label class="field">
+        <span class="field-label">System prompt</span>
+        <textarea id="structured-system" rows="3" @bind="_systemPrompt"></textarea>
+    </label>
+    <label class="field">
+        <span class="field-label">Input</span>
+        <textarea id="structured-input" rows="2" @bind="_input"></textarea>
+    </label>
+    <label class="field">
+        <span class="field-label">JSON Schema (editable; core subset only)</span>
+        <textarea id="structured-schema" rows="14" @bind="_schemaText" spellcheck="false"></textarea>
+    </label>
+    <div class="row">
+        <label class="field inline">
+            <span class="field-label">temperature</span>
+            <input type="number" step="0.1" min="0" max="2" style="width:7rem" @bind="_temperature" />
+        </label>
+        <label class="field inline">
+            <span class="field-label">topK</span>
+            <input type="number" min="1" style="width:7rem" @bind="_topK" />
+        </label>
+        <span class="hint">Schema is applied per call; it is not a session-wide setting.</span>
+    </div>
+    <div class="actions">
+        <button id="btn-structured-run" @onclick="RunAsync" disabled="@_busy">Run constrained</button>
+        <button id="btn-structured-stop" class="secondary" @onclick="StopAsync" disabled="@(!_busy)">Stop</button>
+        <button class="secondary" @onclick="ClearAsync" disabled="@_busy">Clear result</button>
+        <button class="ghost" @onclick="ExportAsync" disabled="@(_parsed is null)">Export run</button>
+    </div>
+    @if (_error is not null)
+    {
+        <p class="callout err" role="alert">@_error</p>
+    }
+</section>
 
 @if (_result is not null)
 {
-    <div class="card">
-        <div class="label">Raw response (@_result.Ms ms)</div>
-        <pre>@_result.Text</pre>
-        @if (_parsed is not null)
-        {
-            <div class="label">Parsed JSON</div>
-            <pre>@_parsed</pre>
-        }
-        <div class="label">Schema validation (deterministic, vendored NeedleArgumentSchema)</div>
-        <p class="@( _schemaValid ? "ok" : "err")">@_validationMessage</p>
-        @if (_result.Error is not null) { <p class="err">@_result.Error</p> }
+    <div id="structured-result">
+        <ResultPanel Title="Chrome structured response"
+                     Timing="@($"{_result.Ms:0} ms inference · {_createMs:0} ms session create · {_totalMs:0} ms total")"
+                     Error="@(_result.Ok ? null : _result.Error)"
+                     Raw="@_result.Text"
+                     Parsed="@_parsed"
+                     Validation="@_validation"
+                     Valid="@_schemaValid">
+            @if (_expectedJson is not null)
+            {
+                <div class="label">Expected (semantic comparison)</div>
+                <pre>@_expectedJson</pre>
+                @if (_comparison is not null)
+                {
+                    <p class="@(_comparison.Match ? "callout ok" : "callout warn")">
+                        @(_comparison.Match ? "Matches the expected result semantically." : "Differs from the expected result:")
+                        @if (!_comparison.Match)
+                        {
+                            <ul class="tight">@foreach (var difference in _comparison.Differences) { <li>@difference</li> }</ul>
+                        }
+                    </p>
+                }
+            }
+            <p class="hint">Schema-valid is not the same as correct (R-03). The comparison is informational and never blocks a run.</p>
+        </ResultPanel>
     </div>
 }
 
+<section class="card">
+    <h2>What is and is not enforced</h2>
+    <ul class="tight">
+        <li><code>responseConstraint</code> is applied to this call only. <code>responseJSONSchema</code> is silently ignored on Chrome 158.</li>
+        <li>Only the core JSON-Schema subset is enforced; unsupported constructs are rejected or accepted-but-unenforced (R-04). The local validator reports what it can verify.</li>
+        <li>An enum or pattern can be grammatically satisfied by a semantically wrong value. Read the parsed result, not just the green tick.</li>
+        <li>The session is created for this run and destroyed afterwards; use the chat page for multi-turn context.</li>
+    </ul>
+</section>
+
 @code {
-    private string _system = "You are a precise extraction engine. Answer only with JSON matching the schema. If no country can be determined, return an empty countries array. Default unit: celsius.";
-    private string _prompt = "Weather in Hungary, Austria and the Philippines.";
-    private string _schemaText = """
-        {
-          "type": "object",
-          "properties": {
-            "countries": { "type": "array", "items": { "type": "string", "pattern": "^[A-Z]{2}$" } },
-            "unit": { "type": "string", "enum": ["celsius", "fahrenheit"] },
-            "clarification": { "type": "string" }
-          },
-          "required": ["countries", "unit"],
-          "additionalProperties": false
-        }
-        """;
+    [SupplyParameterFromQuery(Name = "example")]
+    public string? ExampleId { get; set; }
+
+    private PlaygroundExample? _example;
+    private string? _loadedExampleId;
+    private string _systemPrompt = "You are a precise extraction engine. Reply only with JSON that matches the schema. Never invent values.";
+    private string _input = "Weather in Hungary, Austria and the Philippines, but not Belgium.";
+    private string _schemaText = ExampleCatalogue.WeatherSchema;
+    private double? _temperature = 0;
+    private int? _topK = 1;
     private bool _busy;
-    private ChromeAiSession? _session;
     private ChromeStructuredResult? _result;
     private string? _parsed;
-    private bool _schemaValid;
-    private string _validationMessage = "";
-    private ChromeContextInfo? _context;
+    private string? _validation;
+    private bool? _schemaValid;
+    private string? _error;
+    private string? _expectedJson;
+    private ComparisonResult? _comparison;
     private double _createMs;
+    private double _totalMs;
+    private ChromeAiSession? _session;
+
+    protected override void OnParametersSet()
+    {
+        if (ExampleId == _loadedExampleId) return;
+        _loadedExampleId = ExampleId;
+        var example = ExampleCatalogue.Find(ExampleId);
+        if (example is null) return;
+        Apply(example);
+    }
+
+    private Task LoadExampleAsync(PlaygroundExample example)
+    {
+        _loadedExampleId = example.Id;
+        Apply(example);
+        return Task.CompletedTask;
+    }
+
+    private void Apply(PlaygroundExample example)
+    {
+        _example = example;
+        _systemPrompt = example.SystemPrompt;
+        _input = example.Input;
+        _expectedJson = example.ExpectedJson;
+        _schemaText = example.Mode == ExampleMode.Extraction
+            ? example.SchemaJson!
+            : ExampleTasks.BuildToolDecisionSchema(example.ToolsJson!);
+    }
 
     private async Task RunAsync()
     {
-        _busy = true; _result = null; _parsed = null; _validationMessage = ""; _context = null;
+        _busy = true;
+        _error = null;
+        _result = null;
+        _parsed = null;
+        _validation = null;
+        _schemaValid = null;
+        _comparison = null;
+        _totalMs = 0;
+
+        JsonDocument schemaDoc;
+        try { schemaDoc = JsonDocument.Parse(_schemaText); }
+        catch (JsonException e) { _error = $"schema is not valid JSON: {e.Message}"; _busy = false; return; }
+
+        var token = Engines.BeginChromeRun("structured prompt");
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        ChromeAiSession? session = null;
         try
         {
-            using var schemaDoc = JsonDocument.Parse(_schemaText);
-            if (_session is null)
+            using (schemaDoc)
             {
-                _session = await Chrome.CreateSessionAsync(_system, temperature: 0, topK: 1);
-                _createMs = _session.CreateMs;
-            }
-            // REFINE-01 (R-02/R-03): responseConstraint is the per-call option Chrome 158
-            // enforces; responseJSONSchema is silently ignored on this build.
-            _result = await _session.PromptStructuredAsync(_prompt, schemaDoc.RootElement);
-            if (_result.Ok)
-            {
+                session = await Engines.CreateChromeSessionAsync(_systemPrompt, _temperature, _topK);
+                _session = session;
+                _createMs = session.CreateMs;
+                if (!Engines.IsChromeTokenCurrent(token)) return;
+
+                _result = await session.PromptStructuredAsync(_input, schemaDoc.RootElement);
+                _totalMs = watch.Elapsed.TotalMilliseconds;
+                if (!Engines.IsChromeTokenCurrent(token)) return;
                 _parsed = _result.ParsedJson;
-                _schemaValid = _result.SchemaValid == true;
-                _validationMessage = _result.ValidationMessage ?? "";
-                _context = await _session.ContextAsync();
-            }
-            else
-            {
-                _validationMessage = $"error: {_result.Error}";
+                _validation = _result.ValidationMessage;
+                _schemaValid = _result.SchemaValid;
+                if (_result.Ok)
+                {
+                    Engines.CompleteChromeRun(token, "success");
+                    if (_expectedJson is not null && _parsed is not null)
+                        _comparison = ExpectedComparer.Compare(_expectedJson, _parsed);
+                }
+                else
+                {
+                    _error = _result.Error;
+                    Engines.CompleteChromeRun(token, IsAbort(_result.Error) ? "cancelled" : "failed");
+                }
             }
         }
-        catch (Exception e) { _validationMessage = $"error: {e.Message}"; }
-        finally { _busy = false; }
+        catch (Exception e)
+        {
+            _error = e.Message;
+            Engines.CompleteChromeRun(token, "failed");
+        }
+        finally
+        {
+            _session = null;
+            if (session is not null) await session.DisposeAsync();
+            _busy = false;
+            StateHasChanged();
+        }
     }
 
-    private async Task ResetAsync()
+    private async Task StopAsync()
     {
-        if (_session is not null) await _session.DestroyAsync();
-        _session = null; _result = null; _parsed = null; _context = null;
+        if (Engines.CancelChromeRun("user aborted structured run"))
+        {
+            var session = _session;
+            if (session is not null) await session.AbortAsync();
+        }
     }
 
-    private async Task ShowContextAsync()
+    private Task ClearAsync()
     {
-        if (_session is not null) _context = await _session.ContextAsync();
+        _result = null;
+        _parsed = null;
+        _validation = null;
+        _schemaValid = null;
+        _error = null;
+        _comparison = null;
+        return Task.CompletedTask;
     }
 
-    public async ValueTask DisposeAsync()
+    private async Task ExportAsync()
     {
-        if (_session is not null) await _session.DisposeAsync();
+        if (_result is null) return;
+        var env = await Environment.GetAsync();
+        var parsedNode = _parsed is null ? null : JsonNode.Parse(_parsed);
+        var record = ExperimentSerializer.Build(
+            EngineId.Chrome, _example, _input, _systemPrompt, _schemaText, _example?.ToolsJson,
+            _expectedJson, "Chrome Prompt API — responseConstraint with the example schema",
+            _result.Ok ? "success" : "failed", _result.Text, parsedNode,
+            new RunTiming { InitMs = _createMs, InferenceMs = _result.Ms, TotalMs = _totalMs },
+            new ValidationSummary { Ran = _parsed is not null, Valid = _schemaValid == true, Errors = string.IsNullOrWhiteSpace(_validation) ? Array.Empty<string>() : new[] { _validation! } },
+            chrome: new ChromeDetails { Availability = Engines.ChromeAvailability, Temperature = _temperature, TopK = _topK, AbortSupported = true },
+            environment: ResultExporter.ToSnapshot(env),
+            notes: _example is null ? Array.Empty<string>() : new[] { _example.Notes });
+        Exporter.Add(record);
+        await Exporter.ExportAsync(record);
     }
+
+    private static bool IsAbort(string? error) =>
+        error?.Contains("AbortError", StringComparison.OrdinalIgnoreCase) == true;
 }

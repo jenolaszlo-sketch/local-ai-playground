@@ -12,7 +12,9 @@ builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri(builder.
 builder.Services.AddScoped<ChromeAiClient>();
 builder.Services.AddScoped<NeedleWasmClient>();
 builder.Services.AddScoped<BrowserNeedleClient>();
-builder.Services.AddScoped<PlaygroundEngines>();
+builder.Services.AddScoped<BrowserEnvironment>();
+builder.Services.AddScoped<EngineRegistry>();
+builder.Services.AddScoped<ResultExporter>();
 builder.Services.AddScoped<HashRouting>();
 
 await builder.Build().RunAsync();

@@ -3,7 +3,13 @@ using Microsoft.JSInterop;
 namespace LocalAIPlayground.Adapters.Browser;
 
 /// <summary>DTOs mirroring the window.laiNeedle JS interop surface (wwwroot/js/lai-needle.js).</summary>
-public sealed record NeedleInitResult(bool Ok, double BootMs, double LoadMs, string? ProvenanceJson, string? Error);
+public sealed record NeedleInitResult(bool Ok, double BootMs, double LoadMs, string? ProvenanceJson, string? Error, bool? Cached);
+
+/// <summary>Progress of the artifact download/verification phase (reported only while fetching).</summary>
+public sealed record NeedleDownloadProgress(string Phase, long Loaded, long Total)
+{
+    public double? Percent => Total > 0 ? Math.Clamp((double)Loaded / Total, 0, 1) : null;
+}
 public sealed record NeedleSessionResult(bool Ok, int Handle, double Ms, string? Error);
 
 /// <summary>
@@ -27,17 +33,37 @@ public sealed class NeedleWasmClient
     private readonly IJSRuntime _js;
     private bool _initialized;
     public string? ProvenanceJson { get; private set; }
+    public double? LastBootMs { get; private set; }
+    public double? LastLoadMs { get; private set; }
+    public bool? LastCached { get; private set; }
 
     public NeedleWasmClient(IJSRuntime js) => _js = js;
 
-    public async ValueTask EnsureInitializedAsync(bool allowRemote = true, CancellationToken ct = default)
+    public async ValueTask EnsureInitializedAsync(bool allowRemote = true, CancellationToken ct = default) =>
+        await EnsureInitializedAsync(allowRemote, null, ct);
+
+    /// <summary>
+    /// Initialize the engine, optionally reporting byte-level progress while artifacts are
+    /// downloaded from the local mount or the pinned Hugging Face URLs. Cached artifacts are
+    /// re-verified by SHA-256 and produce no progress events.
+    /// </summary>
+    public async ValueTask EnsureInitializedAsync(bool allowRemote, IProgress<NeedleDownloadProgress>? progress, CancellationToken ct = default)
     {
         if (_initialized) return;
-        var result = await _js.InvokeAsync<NeedleInitResult>("laiNeedle.initialize",
-            new { allowRemote, engineVersion = NeedlePins.EngineVersion }, ct);
-        if (!result.Ok) throw new InvalidOperationException($"Needle WASM initialization failed: {result.Error}");
-        ProvenanceJson = result.ProvenanceJson;
-        _initialized = true;
+        DotNetObjectReference<ProgressCallback>? reference = null;
+        try
+        {
+            if (progress is not null) reference = DotNetObjectReference.Create(new ProgressCallback(progress));
+            var result = await _js.InvokeAsync<NeedleInitResult>("laiNeedle.initialize",
+                new { allowRemote, engineVersion = NeedlePins.EngineVersion }, reference, ct);
+            if (!result.Ok) throw new InvalidOperationException($"Needle WASM initialization failed: {result.Error}");
+            ProvenanceJson = result.ProvenanceJson;
+            LastBootMs = result.BootMs;
+            LastLoadMs = result.LoadMs;
+            LastCached = result.Cached;
+            _initialized = true;
+        }
+        finally { reference?.Dispose(); }
     }
 
     public async ValueTask<int> CreateSessionAsync(string? systemFacts, string toolsJson, CancellationToken ct = default)
@@ -61,5 +87,15 @@ public sealed class NeedleWasmClient
     {
         try { await _js.InvokeVoidAsync("laiNeedle.destroySession", handle, ct); }
         catch (JSDisconnectedException) { }
+    }
+
+    private sealed class ProgressCallback
+    {
+        private readonly IProgress<NeedleDownloadProgress> _progress;
+        public ProgressCallback(IProgress<NeedleDownloadProgress> progress) => _progress = progress;
+
+        [JSInvokable]
+        public void OnProgress(string phase, long loaded, long total) =>
+            _progress.Report(new NeedleDownloadProgress(phase, loaded, total));
     }
 }
