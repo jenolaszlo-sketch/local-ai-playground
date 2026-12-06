@@ -18,6 +18,43 @@
     </div>
 </header>
 
+@if (!Engines.ChromeProbed && !Engines.NeedleInitialized)
+{
+    <section class="card first-visit" aria-labelledby="first-visit-title">
+        <h2 id="first-visit-title">First visit?</h2>
+        <p>
+            This playground runs <strong>two independent local AI engines</strong> entirely in your browser:
+        </p>
+        <ul class="tight">
+            <li><strong>Chrome Prompt API (Gemini Nano)</strong> — Chrome's built-in on-device model.
+                On first use, Chrome downloads the model (~4 GB) into your browser profile.
+                This download can take several minutes depending on your connection
+                and cannot be cancelled or controlled by this page.
+                Once downloaded, the model stays in your profile for future visits.</li>
+            <li><strong>Cactus Needle 3 (WebAssembly)</strong> — A pinned Cactus 4.1.4 WASM engine
+                with Needle 3 weights (~35 MB total). Artifacts are fetched from a local mirror
+                or pinned Hugging Face URLs, SHA-256 verified, and cached for offline reuse.
+                First initialization typically completes in under a minute.</li>
+        </ul>
+        <p class="hint">
+            Each engine initializes independently. You can try one engine without initializing the other.
+            The cold-start times below are observations from this workstation; your experience may vary
+            based on network speed, disk speed, and Chrome version.
+        </p>
+        <details>
+            <summary>What to expect on first use</summary>
+            <ul class="tight">
+                <li>Click "Check availability" on the Chrome card to trigger the model download if needed.
+                    The badge will show <code>Downloading</code> while the browser fetches the model.</li>
+                <li>Click "Initialize engine + model" on the Needle card to fetch and verify artifacts.
+                    Progress is shown as bytes downloaded / total.</li>
+                <li>Once an engine shows <code>Ready</code>, you can open its playground and start experimenting.</li>
+                <li>You do <strong>not</strong> need to initialize both engines — each playground works independently.</li>
+            </ul>
+        </details>
+    </section>
+}
+
 <div class="grid-2">
     <section class="card engine-card" aria-labelledby="chrome-card-title">
         <div class="card-head">
@@ -48,6 +85,13 @@
         else if (Engines.ChromeAvailability == "available")
         {
             <p class="callout ok">The model is available for this profile.</p>
+        }
+        @if (Engines.ChromeLifecycle.State == EngineState.Downloading)
+        {
+            <div class="progress indeterminate" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Chrome model download in progress">
+                <div class="progress-bar"></div>
+            </div>
+            <p class="hint">Downloading on-device model (~4 GB) — this may take several minutes and cannot be cancelled by this page.</p>
         }
     </section>
 

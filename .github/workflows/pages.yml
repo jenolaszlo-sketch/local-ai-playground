@@ -1,0 +1,89 @@
+# Deploy to GitHub Pages
+#
+# This workflow builds the Blazor WebAssembly app, runs the test suites,
+# and deploys the published output to GitHub Pages under the project subpath
+# /local-ai-playground/.
+
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Restore dependencies
+        run: dotnet restore src/LocalAIPlayground
+
+      - name: Build
+        run: dotnet build src/LocalAIPlayground -c Release --no-restore
+
+      - name: Run PlaygroundCoreTests
+        run: dotnet run --project tests/PlaygroundCoreTests -c Release --no-build
+
+      - name: Run AdapterContractTests
+        run: dotnet run --project tests/AdapterContractTests -c Release --no-build
+
+      - name: Publish Blazor app
+        run: dotnet publish src/LocalAIPlayground/LocalAIPlayground.csproj -c Release -o ./out --no-build
+
+      - name: Verify publish output
+        run: |
+          if (-not (Test-Path "./out/wwwroot/index.html")) {
+            Write-Error "Publish output missing wwwroot/index.html"
+            exit 1
+          }
+          if (-not (Test-Path "./out/wwwroot/.nojekyll")) {
+            Write-Error "Publish output missing .nojekyll"
+            exit 1
+          }
+          $baseHref = (Get-Content "./out/wwwroot/index.html" -Raw) | Select-String '<base href="/local-ai-playground/" />'
+          if (-not $baseHref) {
+            Write-Error "Publish output missing correct base href"
+            exit 1
+          }
+          Write-Host "Publish output verified successfully"
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./out/wwwroot
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
