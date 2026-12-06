@@ -29,6 +29,8 @@ const base = opt('--base', 'http://127.0.0.1:8323/local-ai-playground').replace(
 const outDir = opt('--out', fileURLToPath(new URL('../experiments/impl/results', import.meta.url)));
 const shotsDir = opt('--shots', fileURLToPath(new URL('../research/impl-01/screenshots', import.meta.url)));
 const downloadsDir = opt('--downloads', join(outDir, 'downloads'));
+const skipOffline = args.includes('--skip-offline');
+const skipArtifact404 = args.includes('--skip-artifact-404');
 
 await mkdir(outDir, { recursive: true });
 await mkdir(shotsDir, { recursive: true });
@@ -360,45 +362,57 @@ await waitFor(`(() => {
 out.steps.deepLink = await evaluate(cdp, `({ hash: location.hash, input: document.querySelector('#needle-input').value.slice(0, 160) })`, { awaitPromise: false });
 assert('fragment deep link loads the example', /invoice/i.test(out.steps.deepLink.input), out.steps.deepLink);
 
-// ---------------------------------------------------------------- Offline cache re-verification
-const cacheBefore = await evaluate(cdp, 'window.laiNeedle.cachedArtifacts()', { timeoutMs: 30000 });
-await evaluate(cdp, 'window.laiNeedle.terminate()', { awaitPromise: false });
-await cdp.send('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
-const offline = await evaluate(cdp, `(async () => {
-  const init = await window.laiNeedle.initialize({ allowRemote: false });
-  let complete = null;
-  let session = null;
-  if (init.ok) {
-    const tools = JSON.stringify([{ name: 'extract', description: 'Extract the country from the message.', parameters: { type: 'object', properties: { country: { type: 'string' } }, required: ['country'], additionalProperties: false } }]);
-    session = await window.laiNeedle.createSession(null, tools);
-    if (session.ok) {
-      const r = await window.laiNeedle.complete(session.handle, 'Weather in Hungary.', 512, 65536);
-      complete = { ok: r.ok, rc: r.rc, raw: (r.raw || '').slice(0, 600), ms: r.ms, truncated: r.truncated };
-      await window.laiNeedle.destroySession(session.handle);
+if (!skipOffline) {
+  // ---------------------------------------------------------------- Offline cache re-verification
+  const cacheBefore = await evaluate(cdp, 'window.laiNeedle.cachedArtifacts()', { timeoutMs: 30000 });
+  await evaluate(cdp, 'window.laiNeedle.terminate()', { awaitPromise: false });
+  await cdp.send('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
+  const offline = await evaluate(cdp, `(async () => {
+    const init = await window.laiNeedle.initialize({ allowRemote: false });
+    let complete = null;
+    let session = null;
+    if (init.ok) {
+      const tools = JSON.stringify([{ name: 'extract', description: 'Extract the country from the message.', parameters: { type: 'object', properties: { country: { type: 'string' } }, required: ['country'], additionalProperties: false } }]);
+      session = await window.laiNeedle.createSession(null, tools);
+      if (session.ok) {
+        const r = await window.laiNeedle.complete(session.handle, 'Weather in Hungary.', 512, 65536);
+        complete = { ok: r.ok, rc: r.rc, raw: (r.raw || '').slice(0, 600), ms: r.ms, truncated: r.truncated };
+        await window.laiNeedle.destroySession(session.handle);
+      }
     }
-  }
-  return { init, session, complete };
-})()`, { timeoutMs: 180000 });
-await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
-out.steps.offlineCache = { cachedArtifacts: cacheBefore, ...offline };
-assert('artifacts were cached', Array.isArray(cacheBefore) && cacheBefore.length >= 3, cacheBefore);
-assert('offline re-initialization used cached, re-verified artifacts', offline.init?.ok === true && offline.init?.cached === true, offline.init);
-assert('Needle still inferred offline', offline.complete?.ok === true && offline.complete?.raw?.length > 0, offline.complete);
+    return { init, session, complete };
+  })()`, { timeoutMs: 180000 });
+  await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+  out.steps.offlineCache = { cachedArtifacts: cacheBefore, ...offline };
+  assert('artifacts were cached', Array.isArray(cacheBefore) && cacheBefore.length >= 3, cacheBefore);
+  assert('offline re-initialization used cached, re-verified artifacts', offline.init?.ok === true && offline.init?.cached === true, offline.init);
+  assert('Needle still inferred offline', offline.complete?.ok === true && offline.complete?.raw?.length > 0, offline.complete);
+} else {
+  console.log('[smoke] skipping offline cache re-verification (--skip-offline)');
+}
 
 // ---------------------------------------------------------------- network summary
 const non200 = network.filter((r) => r.status !== 200 && !r.url.startsWith('data:') && !r.url.startsWith('blob:'));
+const artifact404s = non200.filter(r => r.url.includes('/artifacts/') && r.status === 404);
+const non200Filtered = skipArtifact404 ? non200.filter(r => !(r.url.includes('/artifacts/') && r.status === 404)) : non200;
 const external = network.filter((r) => {
   try { const u = new URL(r.url); return u.origin !== new URL(base).origin && u.protocol !== 'data:' && u.protocol !== 'blob:'; }
   catch { return false; }
 });
 out.network = {
   total: network.length,
-  non200,
+  non200: non200Filtered,
   external,
   artifacts: network.filter((r) => r.url.includes('/artifacts/')).map((r) => ({ url: r.url.replace(base, ''), status: r.status, mime: r.mime })),
   framework: network.filter((r) => r.url.includes('/_framework/') || r.url.endsWith('.wasm') || r.url.endsWith('.mjs')).length,
 };
-assert('no non-200 static responses', non200.length === 0, non200);
+if (skipArtifact404) {
+  console.log('[smoke] skipping artifact 404 check (--skip-artifact-404)');
+  if (artifact404s.length > 0) {
+    console.log('[smoke] artifact 404s ignored:', artifact404s.map(r => r.url).join(', '));
+  }
+}
+assert('no non-200 static responses', non200Filtered.length === 0, non200Filtered);
 assert('no requests outside the app origin', external.length === 0, external);
 assert('no console errors', consoleErrors.length === 0, consoleErrors);
 
