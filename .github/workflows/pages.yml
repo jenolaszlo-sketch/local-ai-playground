@@ -39,6 +39,9 @@ jobs:
       - name: Build
         run: dotnet build src/LocalAIPlayground -c Release --no-restore
 
+      - name: Build test projects
+        run: dotnet build tests/PlaygroundCoreTests tests/AdapterContractTests -c Release --no-restore
+
       - name: Run PlaygroundCoreTests
         run: dotnet run --project tests/PlaygroundCoreTests -c Release --no-build
 
